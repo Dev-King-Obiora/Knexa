@@ -35,7 +35,8 @@ except Exception:  # pragma: no cover
 logging.basicConfig(level=os.getenv("LOG_LEVEL", "INFO"), format="%(asctime)s %(levelname)s %(message)s")
 log = logging.getLogger("knexa")
 BASE = Path(__file__).resolve().parent
-
+from dotenv import load_dotenv
+load_dotenv(BASE/".env")
 
 # ----------------------------------------------------------------------------- settings
 def _int(name: str, default: int) -> int:
