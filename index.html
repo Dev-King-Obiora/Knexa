@@ -22,7 +22,6 @@
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin="anonymous" integrity="sha384-7zkQWkzuo3B5mTepMUcHkMB5jZaolc2xDwL6VFqjFALcbeS9Ggm/Yr2r3Dy4lfFg"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" crossorigin="anonymous" integrity="sha384-43gviWU0YVjaDtb/GhzOouOXtZMP/7XUzwPTstBeZFe/+rCMvRwr4yROQP43s0Xk"></script>
 <script nonce="__NONCE__">try{var t=localStorage.getItem('km_theme')||(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light');document.documentElement.dataset.theme=t}catch(e){}</script>
-__TURNSTILE_SCRIPT__
 <style>
 @property --p{syntax:'<number>';inherits:true;initial-value:0}
 
@@ -917,7 +916,7 @@ body.drawer-open{overflow:hidden}
 </div>
 
 <nav class="tabbar" aria-label="Mobile navigation">
-  <button class="tab" data-go="dashboard"><svg class="ic"><use href="#i-cbt"/></svg>Home</button>
+  <button class="tab" data-go="dashboard"><svg class="ic"><use href="#i-cbt"/></svg>Dashboard</button>
   <button class="tab" data-go="solve"><svg class="ic"><use href="#i-solve"/></svg>Solve</button>
   <button class="tab" data-go="explore"><svg class="ic"><use href="#i-explore"/></svg>Practice</button>
   <button class="tab" data-go="cbt"><svg class="ic"><use href="#i-cbt"/></svg>Exam</button>
@@ -1024,7 +1023,7 @@ body.drawer-open{overflow:hidden}
       <form id="usernameForm" class="card pad mt" style="box-shadow:none">
         <div class="lbl2">Your username</div>
         <p class="hint" id="accountName" style="margin:4px 0 8px">Not set yet</p>
-        <div class="row wrap"><input class="field" id="usernameInput" maxlength="25" minlength="3" required placeholder="e.g. King Obi" aria-label="Username" style="flex:1;min-width:180px"><button class="btn sm primary" type="submit">Save username</button></div>
+        <div class="row wrap"><input class="field" id="usernameInput" maxlength="25" minlength="3" required placeholder="Username" aria-label="Username" style="flex:1;min-width:180px"><button class="btn sm primary" type="submit">Save username</button></div>
         <p class="hint">Shown on your dashboard and used in owner search. Usernames are not unique; your Knexa ID is your identity.</p>
       </form>
       <div class="card pad mt" id="proStatusCard" hidden>
@@ -1150,7 +1149,7 @@ body.drawer-open{overflow:hidden}
     <p class="hint">Knexa greets you with this name on your dashboard. You can change it later. Usernames are not unique, so pick one you like.</p>
     <form id="nameForm" class="mt">
       <label class="label" for="nameInput">Username</label>
-      <input id="nameInput" class="field" required minlength="3" maxlength="25" placeholder="e.g. King Obi" autocomplete="nickname">
+      <input id="nameInput" class="field" required minlength="3" maxlength="25" placeholder="Username" autocomplete="nickname">
       <div id="nameMsg" aria-live="polite"></div>
       <button class="btn primary block mt" type="submit">Save and continue</button>
     </form>
@@ -1242,7 +1241,7 @@ function setTheme(t){
 const VIEWS=['dashboard','solve','explore','cbt','about','premium'];
 let currentView=null;
 function route(){
-  const v=location.hash.slice(1),n=VIEWS.includes(v)?v:(token()?'dashboard':'solve');
+  const v=location.hash.slice(1),n=VIEWS.includes(v)?v:'solve';
   $$('.view').forEach(s=>{
     const show=s.dataset.view===n;
     if(show&&s.hidden){s.hidden=false;s.style.animation='none';void s.offsetWidth;s.style.animation=''}
