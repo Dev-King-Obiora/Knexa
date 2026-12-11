@@ -18,10 +18,11 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;0,6..72,700;1,6..72,400&display=swap">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous">
-<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin="anonymous"></script>
-<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" crossorigin="anonymous"></script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous" integrity="sha384-nB0miv6/jRmo5UMMR1wu3Gz6NLsoTkbqJghGIsx//Rlm+ZU03BU6SQNC66uf4l5+">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin="anonymous" integrity="sha384-7zkQWkzuo3B5mTepMUcHkMB5jZaolc2xDwL6VFqjFALcbeS9Ggm/Yr2r3Dy4lfFg"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" crossorigin="anonymous" integrity="sha384-43gviWU0YVjaDtb/GhzOouOXtZMP/7XUzwPTstBeZFe/+rCMvRwr4yROQP43s0Xk"></script>
 <script nonce="__NONCE__">try{var t=localStorage.getItem('km_theme')||(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light');document.documentElement.dataset.theme=t}catch(e){}</script>
+__TURNSTILE_SCRIPT__
 <style>
 @property --p{syntax:'<number>';inherits:true;initial-value:0}
 
@@ -536,6 +537,61 @@ body.drawer-open{overflow:hidden}
   .ps-row .btn{width:100%}
 }
 @media(prefers-reduced-motion:reduce){.drawer,.drawer-scrim{transition:none}}
+/* ---------- Dashboard (CBT home) ---------- */
+.dash-top{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;margin:0 0 14px}
+.dash-title{margin:0;font-family:'Newsreader',Georgia,serif;font-size:clamp(24px,3vw,34px);letter-spacing:-.02em;color:var(--ink)}
+.dash-me{display:flex;align-items:center;gap:10px;font-weight:600;color:var(--ink)}
+.avatar{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:var(--accent);color:#fff;font-weight:800}
+.dash-banner{position:relative;overflow:hidden;border-radius:var(--radius);padding:26px 28px;background:linear-gradient(120deg,#0f3d3a 0%,#1f6f66 55%,#2f8f82 100%);color:#fff;margin-bottom:18px;box-shadow:var(--shadow)}
+[data-theme=dark] .dash-banner{background:linear-gradient(120deg,#1d2c52 0%,#1f4f6b 55%,#2a6f7a 100%)}
+.dash-banner h2{margin:0 0 6px;font-size:clamp(20px,2.6vw,28px);color:#fff}
+.dash-banner p{margin:0;opacity:.92}
+.dash-banner::after{content:"";position:absolute;right:-40px;bottom:-60px;width:240px;height:240px;border-radius:50%;background:rgba(255,255,255,.08);pointer-events:none}
+.dash-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:22px}
+.dash-tile{padding:16px 18px;display:flex;gap:12px;align-items:center}
+.dash-tile .ti{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;background:var(--accent-soft);color:var(--accent);font-weight:800;flex:none}
+.dash-tile small{display:block;font-size:12px;color:var(--muted)}
+.dash-tile strong{font-size:22px;color:var(--ink)}
+.dash-grid{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:18px;align-items:start}
+.dash-sec-h{display:flex;justify-content:space-between;align-items:center;margin:4px 0 12px;gap:10px}
+.dash-sec-h h3{margin:0}
+.subj-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.subj{padding:18px;display:flex;flex-direction:column;gap:6px}
+.subj h4{margin:0;font-size:17px;color:var(--ink)}
+.subj .subj-ic{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;font-weight:800;margin-bottom:4px;font-size:16px}
+.subj.s-math .subj-ic{background:#eceefe;color:#3f44c7}
+.subj.s-eng .subj-ic{background:#e6f5ee;color:#1d7a57}
+.subj.s-phy .subj-ic{background:#e6f0fb;color:#1f6fb8}
+.subj.s-chem .subj-ic{background:#fbf3df;color:#8f6212}
+[data-theme=dark] .subj.s-math .subj-ic{background:#2a3064;color:#c3c6ff}
+[data-theme=dark] .subj.s-eng .subj-ic{background:#1d3d30;color:#9fe3c4}
+[data-theme=dark] .subj.s-phy .subj-ic{background:#1d3550;color:#a9d3ff}
+[data-theme=dark] .subj.s-chem .subj-ic{background:#3d3218;color:#f3d89a}
+.subj .btn{margin-top:auto;width:100%}
+.hist-list{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.hist-list li{display:flex;justify-content:space-between;gap:12px;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--surface2)}
+.hist-list small{display:block;color:var(--muted)}
+.dring{position:relative;width:220px;height:220px;margin:6px auto 14px}
+.dring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.dring .track{fill:none;stroke:var(--line);stroke-width:10}
+.dring .meter{fill:none;stroke:var(--good);stroke-width:10;stroke-linecap:round;transition:stroke-dashoffset .6s var(--ease)}
+.dring-c{position:absolute;inset:0;display:grid;place-content:center;text-align:center}
+.dring-c strong{font-size:28px;color:var(--ink)}
+.dring-c span{color:var(--muted);font-size:13px}
+.dash-legend{display:grid;grid-template-columns:auto 1fr auto;gap:8px 10px;align-items:center;font-size:14px;color:var(--muted)}
+.dash-legend b{color:var(--ink)}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:8px}
+.dot.a{background:var(--good)}
+.dot.n{background:var(--line)}
+.dash-side .btn{width:100%;margin-top:14px}
+.dash-note{font-size:12px;color:var(--muted);margin:14px 0 0}
+.nav-soon{opacity:.55;cursor:not-allowed}
+.nav-soon em{font-style:normal;font-size:10px;letter-spacing:.08em;text-transform:uppercase;margin-left:auto;padding:2px 6px;border-radius:999px;background:var(--gold-soft);color:var(--gold)}
+.side-upgrade small{display:block;font-size:11px;color:var(--muted);font-weight:500}
+.admin-row-actions .btn{margin:2px 2px}
+.tabbar{grid-template-columns:repeat(5,1fr)!important}
+@media (max-width:1100px){.dash-grid{grid-template-columns:1fr}.dring{width:200px;height:200px}}
+@media (max-width:760px){.dash-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.subj-grid{grid-template-columns:1fr}.dash-banner{padding:20px}.dash-tile{padding:14px}.dash-tile strong{font-size:19px}}
 </style>
 </head>
 <body>
@@ -569,6 +625,7 @@ body.drawer-open{overflow:hidden}
 <div class="shell">
 <aside class="side" aria-label="Main navigation">
   <div class="brand"><div class="mark" aria-hidden="true"><svg><use href="#i-knexa"/></svg></div><div>Knexa AI<small>LEARN WITH CLARITY</small></div></div>
+  <button class="nav-item" data-go="dashboard"><svg class="ic"><use href="#i-cbt"/></svg>Dashboard</button>
   <button class="nav-item" data-go="solve"><svg class="ic"><use href="#i-solve"/></svg>Solve</button>
   <button class="nav-item" data-go="explore"><svg class="ic"><use href="#i-explore"/></svg>Practice topics</button>
   <button class="nav-item" data-go="cbt"><svg class="ic"><use href="#i-cbt"/></svg>CBT exam</button>
@@ -576,6 +633,11 @@ body.drawer-open{overflow:hidden}
   <button class="nav-item" data-go="premium"><svg class="ic"><use href="#i-star"/></svg>Premium</button>
   <button class="nav-item" data-act="account-open"><svg class="ic"><use href="#i-user"/></svg>Account and Pro</button>
   <button class="nav-item" data-act="admin-open" id="adminNav" hidden><svg class="ic"><use href="#i-shield"/></svg>Private admin</button>
+  <button class="nav-item nav-soon" type="button" disabled><svg class="ic"><use href="#i-solve"/></svg>AI tutor<em>Soon</em></button>
+  <button class="nav-item nav-soon" type="button" disabled><svg class="ic"><use href="#i-about"/></svg>My progress<em>Soon</em></button>
+  <button class="nav-item nav-soon" type="button" disabled><svg class="ic"><use href="#i-explore"/></svg>Learning notebook<em>Soon</em></button>
+  <button class="nav-item nav-soon" type="button" disabled><svg class="ic"><use href="#i-cbt"/></svg>Study planner<em>Soon</em></button>
+  <button class="nav-item side-upgrade" id="sideUpgrade" data-go="premium" hidden><svg class="ic"><use href="#i-star"/></svg><span>Upgrade to Pro<small>Unlock more features</small></span></button>
   <div class="spacer"></div>
   <button class="nav-item" data-act="theme" aria-label="Toggle theme"></button>
 </aside>
@@ -589,6 +651,52 @@ body.drawer-open{overflow:hidden}
 <main class="page">
 
 <!-- SOLVE -->
+<section class="view dash" data-view="dashboard" id="view-dashboard" hidden>
+  <div class="dash-top">
+    <div><p class="eyebrow">Your CBT dashboard</p><h1 class="dash-title" id="dashGreeting">Welcome back!</h1></div>
+    <div class="dash-me"><span class="avatar" id="dashAvatar" aria-hidden="true">K</span><span id="dashHello">Hello</span></div>
+  </div>
+  <div class="dash-banner">
+    <h2>Welcome back, <span id="dashName">there</span>!</h2>
+    <p>Sharpen your knowledge with our CBT examinations.</p>
+  </div>
+  <div class="card pad dash-signed-out" id="dashSignedOut" hidden>
+    <h3 style="margin-top:0">Sign in to see your dashboard</h3>
+    <p class="hint">Your exam statistics, progress and history are saved to your Knexa account.</p>
+    <button class="btn primary" id="dashSignIn" type="button">Sign in or create a Knexa ID</button>
+  </div>
+  <div id="dashBody" hidden>
+    <div class="dash-stats">
+      <div class="card dash-tile"><span class="ti" aria-hidden="true">▮</span><div><small>Total attempts</small><strong id="dashAttempts">0</strong></div></div>
+      <div class="card dash-tile"><span class="ti" aria-hidden="true">✓</span><div><small>Average score</small><strong id="dashAverage">—</strong></div></div>
+      <div class="card dash-tile"><span class="ti" aria-hidden="true">◷</span><div><small>Time spent</small><strong id="dashTime">0m</strong></div></div>
+      <div class="card dash-tile"><span class="ti" aria-hidden="true">★</span><div><small>Best score</small><strong id="dashBest">—</strong></div></div>
+    </div>
+    <div class="dash-grid">
+      <div class="dash-main">
+        <div class="dash-sec-h"><h3>Available examinations</h3><button class="btn sm ghost" data-go="cbt" type="button">View all →</button></div>
+        <div class="subj-grid" id="dashSubjects"></div>
+        <div class="dash-sec-h mt2"><h3>Examination history</h3></div>
+        <div id="dashHistory"></div>
+      </div>
+      <aside class="dash-side">
+        <div class="card pad">
+          <div class="dash-sec-h"><h3>Your exam progress</h3></div>
+          <div class="dring" aria-hidden="true">
+            <svg viewBox="0 0 120 120"><circle class="track" cx="60" cy="60" r="50"/><circle class="meter" id="dashMeter" cx="60" cy="60" r="50" stroke-dasharray="314.16" stroke-dashoffset="314.16"/></svg>
+            <div class="dring-c"><strong id="dashRingText">—</strong><span>Questions</span></div>
+          </div>
+          <div class="dash-legend">
+            <span><i class="dot a"></i>Answered</span><b id="dashAnswered">0</b>
+            <span><i class="dot n"></i>Not answered</span><b id="dashNotAnswered">0</b>
+          </div>
+          <button class="btn primary" id="dashContinue" type="button">Start an exam ▶</button>
+          <p class="dash-note">Progress shows your current exam. Statistics count completed exams from the date this dashboard was added.</p>
+        </div>
+      </aside>
+    </div>
+  </div>
+</section>
 <section class="view" data-view="solve" id="view-solve">
   <div class="pagehead"><p class="eyebrow">AI tutor</p><h1>Understand the why, not just the answer.</h1><p class="lead">Type a question or photograph it. Receive a clear, textbook-style worked solution.</p></div>
   <div class="grid2">
@@ -744,7 +852,8 @@ body.drawer-open{overflow:hidden}
     <div class="card pad prem-checkout mt" id="premCheckout">
       <div class="row between wrap"><div><div class="lbl2">Selected plan</div><strong id="premSelected">—</strong></div><span class="badge plan">Paystack</span></div>
       <label class="label mt" for="premEmail">Email for your receipt</label>
-      <input class="field" id="premEmail" type="email" maxlength="320" placeholder="you@example.com" autocomplete="email">
+      <input class="field" id="premEmail" type="email" maxlength="320" placeholder="you@example.com" autocomplete="email" required aria-describedby="premEmailHint">
+      <p class="hint" id="premEmailHint">Required. Paystack sends your receipt to this address.</p>
       <button class="btn primary block mt" id="premPayBtn" type="button" disabled>Continue with Paystack</button>
       <p class="hint mt2">You will finish payment on Paystack's secure checkout and return to Knexa. Pro activates once Knexa verifies the payment.</p>
       <div id="premMsg" aria-live="polite"></div>
@@ -808,6 +917,7 @@ body.drawer-open{overflow:hidden}
 </div>
 
 <nav class="tabbar" aria-label="Mobile navigation">
+  <button class="tab" data-go="dashboard"><svg class="ic"><use href="#i-cbt"/></svg>Home</button>
   <button class="tab" data-go="solve"><svg class="ic"><use href="#i-solve"/></svg>Solve</button>
   <button class="tab" data-go="explore"><svg class="ic"><use href="#i-explore"/></svg>Practice</button>
   <button class="tab" data-go="cbt"><svg class="ic"><use href="#i-cbt"/></svg>Exam</button>
@@ -826,6 +936,7 @@ body.drawer-open{overflow:hidden}
     <span class="badge plan" id="drawerBadge" data-plan="free" hidden>FREE</span>
   </div>
   <nav class="drawer-nav" aria-label="Menu">
+  <button class="nav-item" data-go="dashboard"><svg class="ic"><use href="#i-cbt"/></svg>Dashboard</button>
     <p class="drawer-sec">Account</p>
     <button class="drawer-item" type="button" data-act="drawer-account"><span class="di-ic"><svg class="ic"><use href="#i-user"/></svg></span><span class="di-txt"><b>Profile / Account</b><small>Knexa ID, sign-in and recovery</small></span><svg class="ic di-go" aria-hidden="true"><use href="#i-chev"/></svg></button>
     <button class="drawer-item" type="button" data-act="drawer-mode"><span class="di-ic"><svg class="ic"><use href="#i-switch"/></svg></span><span class="di-txt"><b>Account mode</b><small>Sign in with a different Knexa ID</small></span><svg class="ic di-go" aria-hidden="true"><use href="#i-chev"/></svg></button>
@@ -884,6 +995,7 @@ body.drawer-open{overflow:hidden}
         <div id="createFields" hidden><p class="hint">Knexa creates your unique ID, access code and private recovery code automatically. Save them securely when they appear.</p></div>
         <button class="btn primary block mt" id="authSubmit" type="submit">Sign in</button>
         <button class="btn ghost block mt2" id="showRecovery" type="button">Recover account or reset access code</button>
+        <div id="tsBox" class="mt" hidden></div>
       </form>
       <form id="recoveryForm" class="mt" hidden>
         <h3>Secure account recovery</h3>
@@ -909,6 +1021,12 @@ body.drawer-open{overflow:hidden}
         </div>
       </div>
 
+      <form id="usernameForm" class="card pad mt" style="box-shadow:none">
+        <div class="lbl2">Your username</div>
+        <p class="hint" id="accountName" style="margin:4px 0 8px">Not set yet</p>
+        <div class="row wrap"><input class="field" id="usernameInput" maxlength="25" minlength="3" required placeholder="e.g. King Obi" aria-label="Username" style="flex:1;min-width:180px"><button class="btn sm primary" type="submit">Save username</button></div>
+        <p class="hint">Shown on your dashboard and used in owner search. Usernames are not unique; your Knexa ID is your identity.</p>
+      </form>
       <div class="card pad mt" id="proStatusCard" hidden>
         <div class="row between"><div><div class="lbl2">Membership</div><h3 style="margin:4px 0 0">Knexa Pro</h3></div><span class="badge correct">PRO ACTIVE</span></div>
         <p class="hint mt2">Your premium learning access is active.</p>
@@ -947,7 +1065,30 @@ body.drawer-open{overflow:hidden}
 
     <div class="card pad mt">
       <div class="row between"><h3>User management</h3><button class="btn sm" id="refreshUsers" type="button">Load users</button></div>
-      <div id="adminUsers" class="tbl-wrap"><p class="hint">Load the latest registered accounts.</p></div>
+      <form id="adminSearchForm" class="row wrap mt" style="gap:8px">
+        <input id="adminSearch" class="field" placeholder="Search by username or Knexa ID" maxlength="60" aria-label="Search users" style="flex:1;min-width:220px">
+        <button class="btn sm primary" type="submit">Search</button>
+        <button class="btn sm ghost" id="adminSearchClear" type="button">Show all</button>
+      </form>
+      <div id="adminUsers" class="tbl-wrap mt"><p class="hint">Load the latest registered accounts.</p></div>
+    </div>
+
+    <div class="card pad mt">
+      <div class="row between wrap"><h3>Restricted accounts and devices</h3><button class="btn sm" id="loadRestricted" type="button">Load restricted</button></div>
+      <div id="adminRestricted" class="tbl-wrap mt"><p class="hint">Accounts and devices that are currently restricted appear here.</p></div>
+    </div>
+
+    <div class="card pad mt">
+      <div class="row between wrap"><h3>Devices</h3>
+        <div class="row wrap" style="gap:8px"><select id="deviceFilter" class="field" style="width:auto" aria-label="Device filter"><option value="all">All devices</option><option value="restricted">Restricted only</option></select><button class="btn sm" id="loadDevices" type="button">Load devices</button></div>
+      </div>
+      <p class="hint">Each sign-in creates a device record. Only a keyed hash of the IP address is stored, never the raw address.</p>
+      <div id="adminDevices" class="tbl-wrap mt"><p class="hint">Use “Devices” on an account, or load all devices above.</p></div>
+    </div>
+
+    <div class="card pad mt">
+      <div class="row between wrap"><h3>Owner audit log</h3><button class="btn sm" id="loadAudit" type="button">Load audit log</button></div>
+      <div id="adminAudit" class="tbl-wrap mt"><p class="hint">Restrictions, restores, Pro grants, revocations and settings changes are recorded here.</p></div>
     </div>
 
     <div class="card pad mt">
@@ -1002,6 +1143,19 @@ body.drawer-open{overflow:hidden}
   </div>
 </dialog>
 
+<dialog id="nameDlg" aria-labelledby="nameTitle" style="width:min(460px,calc(100% - 24px))">
+  <div class="dlg">
+    <p class="eyebrow">First sign-in</p>
+    <h3 id="nameTitle">Choose your username</h3>
+    <p class="hint">Knexa greets you with this name on your dashboard. You can change it later. Usernames are not unique, so pick one you like.</p>
+    <form id="nameForm" class="mt">
+      <label class="label" for="nameInput">Username</label>
+      <input id="nameInput" class="field" required minlength="3" maxlength="25" placeholder="e.g. King Obi" autocomplete="nickname">
+      <div id="nameMsg" aria-live="polite"></div>
+      <button class="btn primary block mt" type="submit">Save and continue</button>
+    </form>
+  </div>
+</dialog>
 <div id="toast" role="status" aria-live="polite"></div>
 
 <script nonce="__NONCE__">
@@ -1009,7 +1163,7 @@ body.drawer-open{overflow:hidden}
 
 /* ---------- helpers ---------- */
 const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
-const API_BASE=(document.querySelector('meta[name=knexa-api]')?.content||'').trim().replace(/\/$/,'');
+const API_BASE=(['localhost','127.0.0.1'].includes(location.hostname)?'':(document.querySelector('meta[name=knexa-api]')?.content||'')).trim().replace(/\/$/,'');
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const icon=n=>`<svg class="ic" aria-hidden="true"><use href="#i-${n}"/></svg>`;
 const store={get(k){try{return localStorage.getItem(k)}catch{return null}},set(k,v){try{localStorage.setItem(k,v)}catch{}},del(k){try{localStorage.removeItem(k)}catch{}}};
@@ -1085,10 +1239,10 @@ function setTheme(t){
 }
 
 /* ---------- router ---------- */
-const VIEWS=['solve','explore','cbt','about','premium'];
+const VIEWS=['dashboard','solve','explore','cbt','about','premium'];
 let currentView=null;
 function route(){
-  const v=location.hash.slice(1),n=VIEWS.includes(v)?v:'solve';
+  const v=location.hash.slice(1),n=VIEWS.includes(v)?v:(token()?'dashboard':'solve');
   $$('.view').forEach(s=>{
     const show=s.dataset.view===n;
     if(show&&s.hidden){s.hidden=false;s.style.animation='none';void s.offsetWidth;s.style.animation=''}
@@ -1098,6 +1252,7 @@ function route(){
   // Scroll to the top only when the view changes, so in-page jumps (help, install) are not undone.
   if(n!==currentView){window.scrollTo(0,0);currentView=n}
   if(n==='premium')loadPremium();
+  if(n==='dashboard')loadDashboard();
   syncDrawer();
 }
 function go(n){location.hash==='#'+n?route():(location.hash=n)}
@@ -1674,6 +1829,7 @@ $('#premPlans').addEventListener('change',e=>{
 });
 $('#premPayBtn').addEventListener('click',async()=>{
   if(!token()){openAccount();return}
+  if(!emailOK($('#premEmail').value)){premMsg('Enter a valid email address for your receipt.',true);return}
   const btn=$('#premPayBtn');btn.disabled=true;btn.textContent='Opening secure checkout…';premMsg('');
   try{
     const d=await api('/api/payments/paystack/initialize',{method:'POST',body:{email:$('#premEmail').value.trim(),plan_id:selectedPlan}});
@@ -1690,6 +1846,11 @@ async function refreshAccount(){
   }
   try{
     accountData=await api('/api/me',{quiet:true});
+    $('#accountName').textContent=accountData.username?`Username: ${accountData.username}`:'Not set yet';
+    $('#usernameInput').value=accountData.username||'';
+    if(accountData.receipt_email&&!$('#premEmail').value)$('#premEmail').value=accountData.receipt_email;
+    $('#sideUpgrade').hidden=accountData.plan==='pro';
+    if(accountData.needs_username)openNameDialog();
     $('#authForms').hidden=true;$('#signedPanel').hidden=false;
     $('#accountStatus').textContent=accountData.expiry_notice||'Your Knexa account is active.';
     $('#accountStatus').className=accountData.expiry_notice?'notice':'notice success';
@@ -1741,7 +1902,11 @@ $('#authForm').addEventListener('submit',async e=>{
   e.preventDefault();accountMsg('');
   try{
     if(authMode==='signup'){
-      const d=await api('/api/auth/create',{method:'POST',body:{}});
+      const tsToken=(TS_SITE&&window.turnstile&&tsWidget!==null)?window.turnstile.getResponse(tsWidget):'';
+      if(TS_SITE&&!tsToken)throw new Error('Please complete the security check first.');
+      let d;
+      try{d=await api('/api/auth/create',{method:'POST',body:{turnstile_token:tsToken}})}
+      catch(err){if(TS_SITE&&tsWidget!==null)window.turnstile.reset(tsWidget);throw err}
       setToken(d.access_token);
       await refreshAccount();showCredentials(d);
     }else{
@@ -1909,6 +2074,174 @@ if('serviceWorker' in navigator && (location.protocol==='https:'||location.hostn
 
 /* ---------- startup ---------- */
 setTheme(document.documentElement.dataset.theme==='dark'?'dark':'light');
+/* ---------- Receipt email, bot check and account configuration ---------- */
+const EMAIL_RE=/^[a-z0-9._%+\-]+@[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?)*\.[a-z]{2,24}$/;
+const emailOK=v=>{const x=String(v||'').trim().toLowerCase();return x.length>=3&&x.length<=254&&!x.includes('..')&&EMAIL_RE.test(x)};
+let TS_SITE='',tsWidget=null;
+function syncTsBox(){const box=$('#tsBox');if(box)box.hidden=!TS_SITE||authMode!=='signup'}
+function mountTurnstile(){
+  let tries=0;
+  const tick=()=>{
+    if(window.turnstile&&$('#tsBox')){
+      if(tsWidget===null)tsWidget=window.turnstile.render('#tsBox',{sitekey:TS_SITE,theme:'auto'});
+      syncTsBox();return;
+    }
+    if(++tries<100)setTimeout(tick,150);
+  };
+  tick();
+}
+async function initConfig(){
+  try{const c=await api('/api/config',{quiet:true});TS_SITE=c.turnstile_site_key||''}catch{TS_SITE=''}
+  if(TS_SITE)mountTurnstile();
+}
+$('#showLogin').addEventListener('click',syncTsBox);
+$('#showSignup').addEventListener('click',syncTsBox);
+$('#premEmail').addEventListener('input',()=>updateCheckout());
+
+/* ---------- Dashboard ---------- */
+const SUBJECTS=[{name:'Mathematics',cls:'s-math',ic:'∑'},{name:'English Language',cls:'s-eng',ic:'Aa'},
+                {name:'Physics',cls:'s-phy',ic:'⚛'},{name:'Chemistry',cls:'s-chem',ic:'⚗'}];
+const fmtDur=s=>{s=Math.max(0,Math.round(Number(s)||0));const h=Math.floor(s/3600),m=Math.floor(s%3600/60);return h?`${h}h ${m}m`:`${m}m`};
+const pctTxt=v=>v==null?'—':`${Number(v).toFixed(Number(v)%1?1:0)}%`;
+const shortDate=t=>t?new Date(t).toLocaleDateString(undefined,{day:'numeric',month:'short',year:'numeric'}):'';
+function loadDashboardIfVisible(){if(!$('#view-dashboard').hidden)loadDashboard()}
+async function loadDashboard(){
+  const signed=!!token();
+  $('#dashSignedOut').hidden=signed;$('#dashBody').hidden=!signed;
+  if(!signed)return;
+  try{renderDashboard(await api('/api/me/stats',{quiet:true}))}
+  catch(e){$('#dashHistory').innerHTML=`<p class="notice error">${esc(e.message)}</p>`}
+}
+function renderDashboard(d){
+  const name=d.username||accountData?.username||'there';
+  $('#dashGreeting').textContent=`Welcome back, ${name}!`;
+  $('#dashName').textContent=name;
+  $('#dashHello').textContent=`Hello, ${name}`;
+  $('#dashAvatar').textContent=String(name).charAt(0).toUpperCase()||'K';
+  const s=d.stats;
+  $('#dashAttempts').textContent=s.total_attempts;
+  $('#dashAverage').textContent=pctTxt(s.average_score);
+  $('#dashTime').textContent=fmtDur(s.time_spent_seconds);
+  $('#dashBest').textContent=pctTxt(s.best_score);
+  $('#dashSubjects').innerHTML=SUBJECTS.map(sub=>{
+    const row=d.subjects.find(x=>x.name===sub.name)||{attempts:0,average:null};
+    const line=`${row.attempts} attempt${row.attempts===1?'':'s'}${row.average!=null?` · average ${pctTxt(row.average)}`:''}`;
+    return `<article class="card pad subj ${sub.cls}"><div class="subj-ic" aria-hidden="true">${sub.ic}</div><h4>${esc(sub.name)}</h4><p class="hint" style="margin:0">${esc(line)}</p><button class="btn sm" type="button" data-dash-start="${esc(sub.name)}">Start Exam →</button></article>`;
+  }).join('');
+  const a=d.active_exam,total=a?Number(a.total)||0:0,answered=a?Number(a.answered)||0:0;
+  $('#dashRingText').textContent=a?`${answered} / ${total}`:'—';
+  $('#dashAnswered').textContent=answered;
+  $('#dashNotAnswered').textContent=a?Math.max(0,total-answered):0;
+  const C=2*Math.PI*50;
+  $('#dashMeter').style.strokeDasharray=C;
+  $('#dashMeter').style.strokeDashoffset=a&&total?C*(1-answered/total):C;
+  $('#dashContinue').textContent=a?'Continue exam ▶':'Start an exam ▶';
+  $('#dashHistory').innerHTML=d.recent.length?`<ul class="hist-list">${d.recent.map(r=>`<li><div><strong>${esc(r.title||r.subject)}</strong><small>${esc(r.subject)}${r.completed_at?' · '+esc(shortDate(r.completed_at)):''}${r.timed_out?' · time ran out':''}</small></div><div style="text-align:right"><strong>${pctTxt(r.percentage)}</strong><small>${esc(r.score)}/${esc(r.total)} · ${esc(fmtDur(r.time_used_seconds))}</small></div></li>`).join('')}</ul>`:'<p class="hint">No completed exams yet. Start an exam and your history will appear here.</p>';
+}
+$('#view-dashboard').addEventListener('click',e=>{
+  const start=e.target.closest('[data-dash-start]');
+  if(start){const t=$('#examTopic');if(t)t.value=start.dataset.dashStart;go('cbt');return}
+  if(e.target.closest('#dashContinue')){go('cbt');return}
+  if(e.target.closest('#dashSignIn')){openAccount();return}
+});
+
+/* ---------- Username (required at first sign-in, changeable later) ---------- */
+async function saveUsername(value){
+  const name=String(value||'').trim().replace(/\s+/g,' ');
+  if(name.length<3)throw new Error('Use at least 3 characters for your username.');
+  await api('/api/me/username',{method:'POST',body:{username:name}});
+}
+function openNameDialog(){const d=$('#nameDlg');if(!d.open)d.showModal();setTimeout(()=>$('#nameInput').focus(),50)}
+$('#nameDlg').addEventListener('cancel',e=>e.preventDefault());
+$('#nameForm').addEventListener('submit',async e=>{
+  e.preventDefault();$('#nameMsg').textContent='';
+  try{
+    await saveUsername($('#nameInput').value);
+    $('#nameDlg').close();await refreshAccount();
+    toast(`Welcome to Knexa, ${accountData?.username||''}.`);loadDashboardIfVisible();
+  }catch(err){$('#nameMsg').innerHTML=`<div class="notice error mt">${esc(err.message)}</div>`}
+});
+$('#usernameForm').addEventListener('submit',async e=>{
+  e.preventDefault();
+  try{await saveUsername($('#usernameInput').value);accountMsg('Username saved.');await refreshAccount();loadDashboardIfVisible()}
+  catch(err){accountMsg(err.message,true)}
+});
+
+/* ---------- Owner: search, restrictions, devices, audit ---------- */
+const DEVICE_HEAD='<thead><tr><th>Device</th><th>Browser</th><th>First sign-in</th><th>Last seen</th><th>Status</th><th>Action</th></tr></thead>';
+const deviceRow=d=>`<tr><td><b>${esc(String(d.id).slice(0,8))}…</b><small> ${esc(d.user_id||'')}</small></td><td>${esc(d.user_agent||'—')}</td><td>${esc(d.created_at?new Date(d.created_at).toLocaleString():'—')}</td><td>${esc(d.last_seen?new Date(d.last_seen).toLocaleString():'—')}</td><td><span class="badge ${d.status==='active'?'correct':'incorrect'}">${d.status==='active'?'Active':'Restricted'}</span>${d.restricted_reason?`<small> ${esc(d.restricted_reason)}</small>`:''}</td><td class="admin-row-actions">${d.status==='active'?`<button class="btn sm" data-restrict-device="${esc(d.id)}">Restrict device</button>`:`<button class="btn sm" data-restore-device="${esc(d.id)}">Restore device</button>`}</td></tr>`;
+const deviceTable=rows=>rows.length?`<table class="tbl">${DEVICE_HEAD}<tbody>${rows.map(deviceRow).join('')}</tbody></table>`:'<p class="hint">No devices match this view.</p>';
+function renderAdminUsers(users){
+  $('#adminUsers').innerHTML=users.length?`<table class="tbl"><thead><tr><th>Username</th><th>Knexa ID</th><th>Plan</th><th>Status</th><th>Devices</th><th>Actions</th></tr></thead><tbody>${users.map(u=>{
+    const uid=esc(u.knexa_id||u.id),restricted=u.status&&u.status!=='active';
+    return `<tr><td>${esc(u.username||'—')}</td><td><b>${uid}</b></td><td>${esc(u.subscription?.status||'free')}${u.subscription?.expires_at?`<small> until ${esc(shortDate(u.subscription.expires_at))}</small>`:''}</td><td><span class="badge ${restricted?'incorrect':'correct'}">${restricted?'Restricted':'Active'}</span>${restricted&&u.restricted_reason?`<small> ${esc(u.restricted_reason)}</small>`:''}</td><td>${Number(u.devices||0)}</td><td class="admin-row-actions"><button class="btn sm" data-user-devices="${uid}">Devices</button> <button class="btn sm" data-grant-user="${uid}">Grant Pro</button> <button class="btn sm" data-revoke-user="${uid}">Revoke Pro</button> ${restricted?`<button class="btn sm" data-restore-user="${uid}">Restore</button>`:`<button class="btn sm" data-restrict-user="${uid}">Restrict</button>`}</td></tr>`;
+  }).join('')}</tbody></table>`:'<p class="hint">No accounts match this search.</p>';
+}
+async function searchAdminUsers(q){renderAdminUsers(await api('/api/admin/users'+(q?'?q='+encodeURIComponent(q):'')))}
+$('#adminSearchForm').addEventListener('submit',async e=>{e.preventDefault();try{await searchAdminUsers($('#adminSearch').value.trim())}catch(err){adminMsg(err.message,true)}});
+$('#adminSearchClear').addEventListener('click',async()=>{$('#adminSearch').value='';try{await searchAdminUsers('')}catch(err){adminMsg(err.message,true)}});
+async function loadUserDevices(uid){
+  const rows=await api(`/api/admin/users/${encodeURIComponent(uid)}/devices`);
+  $('#adminDevices').innerHTML=`<p class="hint">Devices for <b>${esc(uid)}</b></p>`+deviceTable(rows);
+  $('#adminDevices').scrollIntoView({behavior:'smooth',block:'nearest'});
+}
+async function loadRestricted(){
+  const d=await api('/api/admin/restricted');
+  $('#adminRestricted').dataset.loaded='1';
+  $('#adminRestricted').innerHTML=`<h4 style="margin:0 0 6px">Accounts (${d.accounts.length})</h4>${d.accounts.length?`<table class="tbl"><thead><tr><th>Username</th><th>Knexa ID</th><th>Reason</th><th>Since</th><th>Action</th></tr></thead><tbody>${d.accounts.map(u=>`<tr><td>${esc(u.username||'—')}</td><td><b>${esc(u.knexa_id)}</b></td><td>${esc(u.restricted_reason||'—')}</td><td>${esc(u.restricted_at?new Date(u.restricted_at).toLocaleString():'—')}</td><td class="admin-row-actions"><button class="btn sm" data-restore-user="${esc(u.knexa_id)}">Restore</button></td></tr>`).join('')}</tbody></table>`:'<p class="hint">No restricted accounts.</p>'}<h4 style="margin:14px 0 6px">Devices (${d.devices.length})</h4>${deviceTable(d.devices)}`;
+}
+$('#loadRestricted').addEventListener('click',()=>loadRestricted().catch(err=>adminMsg(err.message,true)));
+$('#loadDevices').addEventListener('click',async()=>{try{renderDevices(await api('/api/admin/devices?status='+encodeURIComponent($('#deviceFilter').value)))}catch(err){adminMsg(err.message,true)}});
+function renderDevices(rows){$('#adminDevices').innerHTML=deviceTable(rows)}
+$('#loadAudit').addEventListener('click',async()=>{
+  try{
+    const rows=await api('/api/admin/audit?limit=200');
+    $('#adminAudit').innerHTML=rows.length?`<table class="tbl"><thead><tr><th>When</th><th>Action</th><th>Target</th><th>Detail</th></tr></thead><tbody>${rows.map(r=>`<tr><td>${esc(new Date(r.at*1000).toLocaleString())}</td><td>${esc(r.action)}</td><td>${esc(r.target)}</td><td>${esc(r.detail||'')}</td></tr>`).join('')}</tbody></table>`:'<p class="hint">No owner actions recorded yet.</p>';
+  }catch(err){adminMsg(err.message,true)}
+});
+async function handleAdminAction(e){
+  const b=e.target.closest('[data-restrict-user],[data-restore-user],[data-user-devices],[data-restrict-device],[data-restore-device]');
+  if(!b)return;
+  const ds=b.dataset;
+  try{
+    if(ds.userDevices){await loadUserDevices(ds.userDevices);return}
+    if(ds.restrictUser){
+      const reason=prompt('Reason for restricting this account (kept in the audit log):','');
+      if(reason===null)return;
+      await api('/api/admin/users/restrict',{method:'POST',body:{user_id:ds.restrictUser,reason}});
+      adminMsg('Account restricted. Its sessions stop working immediately. Records and payment history are kept.');
+    }else if(ds.restoreUser){
+      if(!confirm('Restore access for this account?'))return;
+      await api('/api/admin/users/restore',{method:'POST',body:{user_id:ds.restoreUser}});
+      adminMsg('Account access restored.');
+    }else if(ds.restrictDevice){
+      const reason=prompt('Reason for restricting this device (kept in the audit log):','');
+      if(reason===null)return;
+      await api('/api/admin/devices/restrict',{method:'POST',body:{device_id:ds.restrictDevice,reason}});
+      adminMsg('Device restricted. Only that device is blocked.');
+    }else if(ds.restoreDevice){
+      if(!confirm('Restore access for this device?'))return;
+      await api('/api/admin/devices/restore',{method:'POST',body:{device_id:ds.restoreDevice}});
+      adminMsg('Device access restored.');
+    }
+    await searchAdminUsers($('#adminSearch').value.trim());
+    if($('#adminRestricted').dataset.loaded)await loadRestricted();
+  }catch(err){adminMsg(err.message,true)}
+}
+['#adminUsers','#adminRestricted','#adminDevices'].forEach(sel=>$(sel).addEventListener('click',handleAdminAction));
+
+/* ---------- Checkout: receipt email is mandatory ---------- */
+const _updateCheckoutBase=updateCheckout;
+updateCheckout=function(){
+  _updateCheckoutBase();
+  const btn=$('#premPayBtn'),sel=availablePlans.find(p=>p.plan_id===selectedPlan);
+  if(!sel||!token()||isPro())return;
+  if(!emailOK($('#premEmail').value)){btn.disabled=true;btn.textContent='Enter your receipt email to continue';$('#premEmailHint').textContent='Required. Paystack sends your receipt to this address.';return}
+  $('#premEmailHint').textContent='Paystack sends your receipt to this address.';
+  btn.disabled=false;btn.textContent=`Continue with Paystack · ${moneyNGN(sel.price_ngn)}`;
+};
+initConfig();
+
 route();
 resume();
 (async()=>{

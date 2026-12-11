@@ -56,13 +56,35 @@ def _clamp(v: int, lo: int, hi: int) -> int:
 
 TRUST_PROXY = _bool("TRUST_PROXY", False)
 PROXY_HOPS = _int("PROXY_HOPS", 1)
-SECRET = os.getenv("SECRET_KEY") or secrets.token_hex(32)
+# Production = Render (sets RENDER automatically) or KNEXA_ENV=production. Refuse to run there without a secret.
+IS_PROD = bool(os.getenv("RENDER") or os.getenv("KNEXA_ENV", "").strip().lower() == "production")
+_secret_env = os.getenv("SECRET_KEY", "").strip()
+if not _secret_env:
+    if IS_PROD:
+        raise RuntimeError("SECRET_KEY must be set in the production environment.")
+    log.warning("SECRET_KEY is not set. Using a temporary development key; sessions reset on restart.")
+    _secret_env = secrets.token_hex(32)
+SECRET = _secret_env
+# Separate derived keys: a session cookie can never be replayed as a bearer token, and hashes never share a key.
+COOKIE_KEY = hmac.new(SECRET.encode(), b"knexa:cookie:v1", hashlib.sha256).digest()
+TOKEN_KEY = hmac.new(SECRET.encode(), b"knexa:token:v1", hashlib.sha256).digest()
+PRIVACY_KEY = hmac.new(SECRET.encode(), b"knexa:privacy:v1", hashlib.sha256).digest()
 API_PER_MIN = _int("API_PER_MINUTE", 90)
 AI_PER_MIN = _int("AI_PER_MINUTE", 10)
 AI_PER_DAY = _int("AI_PER_DAY", 150)
 EXAM_PER_HOUR = _int("EXAMS_PER_HOUR", 5)
 AI_CONCURRENCY = _int("AI_CONCURRENCY", 6)
 EXAM_TTL = _int("EXAM_TTL_SECONDS", 4 * 3600)
+ACCOUNTS_PER_HOUR = _int("ACCOUNTS_PER_HOUR", 5)
+LOGIN_PER_ACCOUNT_HOUR = _int("LOGIN_PER_ACCOUNT_HOUR", 20)
+RECOVER_PER_ACCOUNT_HOUR = _int("RECOVER_PER_ACCOUNT_HOUR", 6)
+PENDING_PAYMENT_TTL = 24 * 3600
+TURNSTILE_SECRET_KEY = os.getenv("TURNSTILE_SECRET_KEY", "").strip()
+TURNSTILE_SITE_KEY = os.getenv("TURNSTILE_SITE_KEY", "").strip()
+# Optional: comma-separated IPs allowed to reach owner/admin APIs. Empty = owner identity check only.
+ADMIN_IP_ALLOWLIST = {x.strip() for x in os.getenv("ADMIN_IP_ALLOWLIST", "").split(",") if x.strip()}
+RESTRICTED_MSG = "This Knexa account has been restricted. Contact the Knexa team for help."
+DEVICE_RESTRICTED_MSG = "This device has been restricted from using Knexa. Contact the Knexa team for help."
 MAX_IMAGE = 7 * 1024 * 1024
 MAX_JSON_BODY = 64 * 1024
 ALLOWED_MIME = {"image/jpeg", "image/png", "image/webp"}
@@ -148,16 +170,40 @@ def client_ip(request: Request) -> str:
     return (request.client.host if request.client else "unknown")[:64]
 
 
-def ai_gate(request: Request, heavy: bool = False) -> None:
+def _ip_key(value: str) -> str:
+    """Keyed hash for rate-limit and device keys. Raw IPs and session ids are never written to Redis."""
+    return hmac.new(PRIVACY_KEY, value.encode(), hashlib.sha256).hexdigest()[:24]
+
+
+async def rate_hit(name: str, key: str, limit: int, window: int) -> int:
+    """Shared fixed-window limit kept in Redis, so every instance agrees. Returns 0 if allowed, else seconds to wait.
+    If Redis is unavailable, falls back to the per-process limiter rather than blocking everyone."""
+    if _redis_ready():
+        rkey = f"knexa:rl:{name}:{key}"
+        try:
+            n = int(await _redis("INCR", rkey) or 0)
+            if n == 1:
+                await _redis("EXPIRE", rkey, str(window))
+            if n > limit:
+                ttl = await _redis("TTL", rkey)
+                return max(1, int(ttl or window))
+            return 0
+        except Exception:
+            log.warning("Shared rate limit unavailable for %s; using local fallback.", name)
+    return LIM.check(f"{name}:{key}", limit, window)
+
+
+async def ai_gate(request: Request, heavy: bool = False) -> None:
     """Call at the top of every endpoint that spends AI credits."""
     ip, sid = request.state.ip, request.state.sid
-    checks = [(f"aim:{ip}", AI_PER_MIN, 60, "You're going a bit fast. Please wait a moment."),
-              (f"aims:{sid}", AI_PER_MIN, 60, "You're going a bit fast. Please wait a moment."),
-              (f"aid:{ip}", AI_PER_DAY, 86400, "Daily AI limit reached. Please come back tomorrow.")]
+    ipk, sidk = _ip_key(ip), _ip_key(sid)
+    checks = [("aim", ipk, AI_PER_MIN, 60, "You're going a bit fast. Please wait a moment."),
+              ("aims", sidk, AI_PER_MIN, 60, "You're going a bit fast. Please wait a moment."),
+              ("aid", ipk, AI_PER_DAY, 86400, "Daily AI limit reached. Please come back tomorrow.")]
     if heavy:
-        checks.append((f"exam:{ip}", EXAM_PER_HOUR, 3600, "Exam generation limit reached. Try again later."))
-    for key, limit, window, msg in checks:
-        wait = LIM.check(key, limit, window)
+        checks.append(("exam", ipk, EXAM_PER_HOUR, 3600, "Exam generation limit reached. Try again later."))
+    for name, key, limit, window, msg in checks:
+        wait = await rate_hit(name, key, limit, window)
         if wait:
             raise HTTPException(429, f"{msg} (retry in about {wait}s)", headers={"Retry-After": str(wait)})
 
@@ -184,18 +230,32 @@ if _cors_origins:
                        allow_methods=["GET", "POST", "PUT", "OPTIONS"],
                        allow_headers=["Authorization", "Content-Type", "X-Session-ID"])
 
-# Scripts: nonce + the jsDelivr host (KaTeX). Styles: 'unsafe-inline' is required because KaTeX
-# writes inline style attributes; browsers ignore 'unsafe-inline' whenever a nonce is present,
-# so the style directive deliberately has no nonce.
-CSP = ("default-src 'none'; script-src 'self' 'nonce-{nonce}' https://cdn.jsdelivr.net; "
-       "style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://fonts.googleapis.com; "
-       "font-src https://cdn.jsdelivr.net https://fonts.gstatic.com data:; "
+# Scripts and styles are pinned to the exact KaTeX release (path-level, not the whole CDN).
+# Scripts: nonce. Styles: 'unsafe-inline' is required because KaTeX writes inline style attributes;
+# browsers ignore 'unsafe-inline' whenever a nonce is present, so the style directive has no nonce.
+# Turnstile (bot check) is allowed only when a site key is configured.
+_KATEX = "https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/"
+_TS = "https://challenges.cloudflare.com"
+CSP = ("default-src 'none'; "
+       f"script-src 'self' 'nonce-{{nonce}}' {_KATEX}{' ' + _TS if TURNSTILE_SITE_KEY else ''}; "
+       f"style-src 'self' 'unsafe-inline' {_KATEX}katex.min.css https://fonts.googleapis.com; "
+       f"font-src {_KATEX}fonts/ https://fonts.gstatic.com data:; "
+       f"frame-src {_TS if TURNSTILE_SITE_KEY else chr(39) + 'none' + chr(39)}; "
        "img-src 'self' blob: data:; media-src 'self' blob:; connect-src 'self'; "
        "worker-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'; object-src 'none'")
 
 
 def _sign(sid: str) -> str:
-    return hmac.new(SECRET.encode(), sid.encode(), hashlib.sha256).hexdigest()[:32]
+    return hmac.new(COOKIE_KEY, sid.encode(), hashlib.sha256).hexdigest()[:32]
+
+
+def _render_index(request: Request) -> str:
+    """Fill the per-response CSP nonce and, when configured, the Turnstile loader."""
+    ts = ""
+    if TURNSTILE_SITE_KEY:
+        ts = (f'<script nonce="{request.state.nonce}" async defer '
+              'src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit"></script>')
+    return INDEX_HTML.replace("__TURNSTILE_SCRIPT__", ts).replace("__NONCE__", request.state.nonce)
 
 
 def _read_sid(request: Request) -> Optional[str]:
@@ -226,7 +286,7 @@ async def guard(request: Request, call_next):
 
     resp: Optional[Response] = None
     if path.startswith("/api/"):
-        wait = LIM.check(f"api:{request.state.ip}", API_PER_MIN, 60)
+        wait = await rate_hit("api", _ip_key(request.state.ip), API_PER_MIN, 60)
         if wait:
             resp = JSONResponse({"detail": "You are sending requests too quickly. Please wait a moment."},
                                 status_code=429, headers={"Retry-After": str(wait)})
@@ -307,7 +367,7 @@ class AnswerRequest(BaseModel):
 
 
 class CreateAccountPayload(BaseModel):
-    pass
+    turnstile_token: str = Field(default="", max_length=2048)
 
 
 class LoginPayload(BaseModel):
@@ -541,7 +601,7 @@ def home(request: Request):
     if not INDEX_HTML:
         return JSONResponse({"detail": "API is running. The frontend is hosted separately."}, status_code=404,
                             headers={"Cache-Control": "no-store"})
-    return HTMLResponse(INDEX_HTML.replace("__NONCE__", request.state.nonce), headers={"Cache-Control": "no-store"})
+    return HTMLResponse(_render_index(request), headers={"Cache-Control": "no-store"})
 
 
 @app.get("/admin", response_class=HTMLResponse)
@@ -549,14 +609,14 @@ def private_admin_shell(request: Request):
     # The shell contains no admin data; every admin API independently checks owner identity.
     if not INDEX_HTML:
         raise HTTPException(404, "Not found.")
-    return HTMLResponse(INDEX_HTML.replace("__NONCE__", request.state.nonce), headers={"Cache-Control": "no-store"})
+    return HTMLResponse(_render_index(request), headers={"Cache-Control": "no-store"})
 
 
 @app.get("/index.html", response_class=HTMLResponse)
 def index_file(request: Request):
     if not INDEX_HTML:
         raise HTTPException(404, "Not found.")
-    return HTMLResponse(INDEX_HTML.replace("__NONCE__", request.state.nonce), headers={"Cache-Control": "no-store"})
+    return HTMLResponse(_render_index(request), headers={"Cache-Control": "no-store"})
 
 
 @app.get("/manifest.json")
@@ -595,9 +655,9 @@ def pwa_icon(filename: str):
 
 
 # ----------------------------------------------------------------------------- solver
-async def _require_ai(request: Request, feature: str, heavy: bool = False) -> None:
-    ai_gate(request, heavy=heavy)
-    await quota_gate(request, feature)
+async def _require_ai(request: Request, feature: str, heavy: bool = False) -> dict:
+    await ai_gate(request, heavy=heavy)
+    return await quota_gate(request, feature)
 
 
 @app.post("/api/solve")
@@ -731,17 +791,52 @@ def _exam_key(exam_id: str) -> str:
     return f"knexa:exam:{exam_id}"
 
 
+async def _record_result(uid: str, result: dict[str, Any]) -> None:
+    """Append a summary of a completed exam to the account's history (kept for the dashboard)."""
+    entry = {"exam_id": result["exam_id"], "title": result["title"], "subject": result["subject"],
+             "topic": result["topic"], "score": result["score"], "total": result["total"],
+             "percentage": result["percentage"], "time_used_seconds": result["time_used_seconds"],
+             "duration_seconds": result["duration_seconds"], "timed_out": result["timed_out"],
+             "completed_at": time.time()}
+    key = f"knexa:results:{uid}"
+    await _redis("LPUSH", key, json.dumps(entry, separators=(",", ":"), ensure_ascii=False))
+    await _redis("LTRIM", key, "0", "999")
+
+
 async def save_exam(ex: dict[str, Any]) -> None:
+    # Record each completed exam exactly once. If recording fails, the error propagates and nothing is marked saved.
+    if ex.get("status") == "completed" and ex.get("owner_user") and not ex.get("recorded") and ex.get("result"):
+        await _record_result(ex["owner_user"], ex["result"])
+        ex["recorded"] = True
     stored = dict(ex)
     stored["review"] = sorted(ex.get("review", set()))
     await _rset(_exam_key(ex["id"]), stored, ex=EXAM_TTL)
 
 
+async def _locked_exam(exam_id: str, fn):
+    """Serialise writes to one exam so concurrent requests cannot overwrite each other's answers."""
+    if not re.fullmatch(r"[a-f0-9]{32}", exam_id or ""):
+        raise HTTPException(404, "This examination session has expired. Please generate a new examination.")
+    key = f"knexa:lock:exam:{exam_id}"
+    for _ in range(60):
+        if await _redis("SET", key, "1", "NX", "PX", "5000") == "OK":
+            break
+        await asyncio.sleep(0.05)
+    else:
+        raise HTTPException(409, "Please wait a moment and try again.")
+    try:
+        return await fn()
+    finally:
+        await _redis("DEL", key)
+
+
 async def get_exam(exam_id: str, request: Request) -> dict[str, Any]:
+    user = await _auth_user(request)
     if not re.fullmatch(r"[a-f0-9]{32}", exam_id or ""):
         raise HTTPException(404, "This examination session has expired. Please generate a new examination.")
     ex = await _rget(_exam_key(exam_id))
-    if not ex or ex.get("owner") != request.state.sid:
+    if (not ex or ex.get("owner") != request.state.sid
+            or (ex.get("owner_user") and ex.get("owner_user") != user["knexa_id"])):
         raise HTTPException(404, "This examination session has expired. Please generate a new examination.")
     ex["review"] = set(ex.get("review", []))
     if ex["status"] == "active" and time.time() >= ex["deadline"]:
@@ -762,7 +857,7 @@ def public_exam(ex: dict[str, Any]) -> dict[str, Any]:
 
 @app.post("/api/exam/generate")
 async def generate_exam(req: ExamGenerateRequest, request: Request):
-    await _require_ai(request, "cbt", heavy=True)
+    user = await _require_ai(request, "cbt", heavy=True)
     sid = request.state.sid
     topic, level = clean_text(req.topic, 300), clean_level(req.level)
     prompt = (f"Generate exactly {req.question_count} fresh multiple-choice questions for a CBT practice examination. "
@@ -791,16 +886,22 @@ async def generate_exam(req: ExamGenerateRequest, request: Request):
     if not exam:
         raise HTTPException(502, "Knexa AI could not generate the requested number of valid questions. Please retry with a more specific topic.")
     eid = uuid.uuid4().hex
-    created = {"id": eid, "owner": sid, "title": exam["title"], "subject": exam["subject"], "topic": topic,
-               "difficulty": req.difficulty, "duration": req.duration_minutes * 60, "questions": exam["questions"],
-               "answers": {}, "review": set(), "started_at": None, "deadline": None, "status": "ready",
-               "created_at": time.time(), "result": None, "analysis": None}
+    created = {"id": eid, "owner": sid, "owner_user": user["knexa_id"], "title": exam["title"], "subject": exam["subject"],
+               "topic": topic, "difficulty": req.difficulty, "duration": req.duration_minutes * 60,
+               "questions": exam["questions"], "answers": {}, "review": set(), "started_at": None, "deadline": None,
+               "status": "ready", "created_at": time.time(), "result": None, "analysis": None, "recorded": False}
     await save_exam(created)
+    # Pointer to the account's most recent exam, used by the dashboard progress ring.
+    await _redis("SET", f"knexa:user_exam:{user['knexa_id']}", eid, "EX", str(EXAM_TTL))
     return public_exam(created)
 
 
 @app.post("/api/exam/{exam_id}/start")
 async def start_exam(exam_id: str, request: Request):
+    return await _locked_exam(exam_id, lambda: _start_exam(exam_id, request))
+
+
+async def _start_exam(exam_id: str, request: Request):
     ex = await get_exam(exam_id, request)
     if ex["status"] != "ready":
         raise HTTPException(409, "This examination has already started or finished.")
@@ -818,6 +919,10 @@ async def exam_state(exam_id: str, request: Request):
 
 @app.post("/api/exam/{exam_id}/answer")
 async def save_answer(exam_id: str, req: AnswerRequest, request: Request):
+    return await _locked_exam(exam_id, lambda: _save_answer(exam_id, req, request))
+
+
+async def _save_answer(exam_id: str, req: AnswerRequest, request: Request):
     ex = await get_exam(exam_id, request)
     if ex["status"] != "active":
         raise HTTPException(409, "This examination is no longer accepting answers.")
@@ -891,6 +996,10 @@ def finalize(ex: dict[str, Any], timed_out: bool = False) -> dict[str, Any]:
 
 @app.post("/api/exam/{exam_id}/submit")
 async def submit_exam(exam_id: str, request: Request):
+    return await _locked_exam(exam_id, lambda: _submit_exam(exam_id, request))
+
+
+async def _submit_exam(exam_id: str, request: Request):
     ex = await get_exam(exam_id, request)
     if ex["status"] == "completed":
         return ex["result"]
@@ -996,14 +1105,19 @@ async def _rset(key: str, value, *, ex: Optional[int] = None, nx: bool = False):
     return await _redis(*args)
 
 
-async def _throttle(name: str, request: Request, limit: int, window: int, msg: str) -> str:
-    key = f"knexa:throttle:{name}:" + hashlib.sha256(client_ip(request).encode()).hexdigest()
+async def _throttle_on(name: str, identifier_key: str, limit: int, window: int, msg: str) -> str:
+    """Fixed-window counter on any keyed identifier (client IP hash, or Knexa ID hash)."""
+    key = f"knexa:throttle:{name}:{identifier_key}"
     n = int(await _redis("INCR", key) or 0)
     if n == 1:
         await _redis("EXPIRE", key, str(window))
     if n > limit:
         raise HTTPException(429, msg)
     return key
+
+
+async def _throttle(name: str, request: Request, limit: int, window: int, msg: str) -> str:
+    return await _throttle_on(name, _ip_key(client_ip(request)), limit, window, msg)
 
 
 def _utc_iso(ts: float | int | None):
@@ -1038,27 +1152,94 @@ def _new_recovery_code() -> str:
     return "KNX-REC-" + secrets.token_urlsafe(24).replace("-", "").replace("_", "")[:28].upper()
 
 
-def _token_for(user_id: str, credential_version: int = 0) -> str:
-    payload = {"sub": user_id, "cv": int(credential_version), "iat": int(time.time()),
+def _token_for(user_id: str, credential_version: int = 0, device_id: str = "") -> str:
+    payload = {"sub": user_id, "cv": int(credential_version), "dev": device_id or "", "iat": int(time.time()),
                "exp": int(time.time()) + 60 * 60 * 24 * 30}
     body = base64.urlsafe_b64encode(json.dumps(payload, separators=(",", ":")).encode()).decode().rstrip("=")
-    sig = hmac.new(SECRET.encode(), body.encode(), hashlib.sha256).digest()
+    sig = hmac.new(TOKEN_KEY, body.encode(), hashlib.sha256).digest()
     return body + "." + base64.urlsafe_b64encode(sig).decode().rstrip("=")
 
 
-def _token_user(token: str) -> Optional[tuple[str, int]]:
+def _token_user(token: str) -> Optional[tuple[str, int, str]]:
     try:
         body, signature = token.split(".", 1)
-        expected = hmac.new(SECRET.encode(), body.encode(), hashlib.sha256).digest()
+        expected = hmac.new(TOKEN_KEY, body.encode(), hashlib.sha256).digest()
         actual = base64.urlsafe_b64decode(signature + "=" * (-len(signature) % 4))
         if not hmac.compare_digest(expected, actual):
             return None
         payload = json.loads(base64.urlsafe_b64decode(body + "=" * (-len(body) % 4)))
         if int(payload.get("exp", 0)) < int(time.time()):
             return None
-        return str(payload.get("sub", "")), int(payload.get("cv", 0))
+        return str(payload.get("sub", "")), int(payload.get("cv", 0)), str(payload.get("dev", "") or "")
     except Exception:
         return None
+
+
+async def _create_device(user_id: str, request: Request) -> str:
+    """Register a sign-in as a device. Only a keyed hash of the IP is stored, never the raw address."""
+    dev = secrets.token_hex(16)
+    now = time.time()
+    ua = re.sub(r"[\x00-\x1f\x7f]", " ", request.headers.get("user-agent", ""))[:160]
+    rec = {"id": dev, "user_id": user_id, "created_at": now, "ip_hash": _ip_key(client_ip(request))[:16],
+           "user_agent": ua, "status": "active", "restricted_at": None, "restricted_reason": ""}
+    await _rset(f"knexa:device:{dev}", rec)
+    await _redis("SET", f"knexa:devlast:{dev}", str(now))
+    await _redis("SADD", f"knexa:user_devices:{user_id}", dev)
+    await _redis("SADD", "knexa:devices", dev)
+    return dev
+
+
+async def _patch_json(key: str, set_fields: dict[str, Any], conds: Optional[dict[str, Any]] = None) -> str:
+    """Atomically update fields of a stored JSON document inside Redis (no lost updates against payment writes).
+    `conds` must match current values, otherwise nothing is written and 'CHANGED' is returned."""
+    raw = await _redis("EVAL", PATCH_JSON_LUA, "1", key,
+                       json.dumps(conds or {}, separators=(",", ":")),
+                       json.dumps(set_fields, separators=(",", ":"), ensure_ascii=False))
+    return str(raw)
+
+
+PATCH_JSON_LUA = r"""
+local raw = redis.call('GET', KEYS[1])
+if not raw then return 'NOT_FOUND' end
+local u = cjson.decode(raw)
+local conds = cjson.decode(ARGV[1])
+for k, v in pairs(conds) do
+  local cur = u[k]
+  if cur == nil or cur == cjson.null then cur = '' end
+  if tostring(cur) ~= tostring(v) then return 'CHANGED' end
+end
+local set = cjson.decode(ARGV[2])
+for k, v in pairs(set) do u[k] = v end
+redis.call('SET', KEYS[1], cjson.encode(u))
+return 'OK'
+"""
+
+
+_EMAIL_RE = re.compile(r"[a-z0-9._%+\-]+@[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?)*\.[a-z]{2,24}")
+
+
+def valid_email(value: str) -> bool:
+    if not (3 <= len(value) <= 254) or ".." in value or value.split("@")[0].startswith(".") or value.split("@")[0].endswith("."):
+        return False
+    return bool(_EMAIL_RE.fullmatch(value))
+
+
+async def verify_turnstile(request: Request, token: str) -> None:
+    """Bot check for account creation. Enforced only when TURNSTILE_SECRET_KEY is configured."""
+    if not TURNSTILE_SECRET_KEY:
+        return
+    if not token or len(token) > 2048:
+        raise HTTPException(400, "Please complete the security check and try again.")
+    async with httpx.AsyncClient(timeout=10) as client:
+        response = await client.post("https://challenges.cloudflare.com/turnstile/v0/siteverify",
+                                     data={"secret": TURNSTILE_SECRET_KEY, "response": token,
+                                           "remoteip": client_ip(request)})
+    try:
+        ok = bool(response.json().get("success"))
+    except Exception:
+        ok = False
+    if not ok:
+        raise HTTPException(400, "The security check failed. Please try again.")
 
 
 # Atomic account creation: the account and its login index are claimed together.
@@ -1146,10 +1327,23 @@ async def _auth_user(request: Request) -> dict:
     token_data = _token_user(auth[7:].strip())
     if not token_data:
         raise HTTPException(401, "Your Knexa session has expired. Please sign in again.")
-    user_id, token_version = token_data
+    user_id, token_version, device_id = token_data
     user = await _rget(f"knexa:user:{user_id}")
-    if not user or user.get("status") != "active" or int(user.get("credential_version", 0)) != token_version:
+    if not user or int(user.get("credential_version", 0)) != token_version:
         raise HTTPException(401, "This Knexa account is unavailable. Please sign in again.")
+    # Restrictions are checked on every protected call, so they also apply to sessions already signed in.
+    if user.get("status", "active") != "active":
+        raise HTTPException(401, RESTRICTED_MSG)
+    if device_id:
+        device = await _rget(f"knexa:device:{device_id}")
+        if not device or device.get("user_id") != user_id:
+            raise HTTPException(401, "This device is no longer signed in. Please sign in again.")
+        if device.get("status", "active") != "active":
+            raise HTTPException(401, DEVICE_RESTRICTED_MSG)
+        # Heartbeat without read-modify-write on the device record: at most one write per 5 minutes.
+        if await _redis("SET", f"knexa:devseen:{device_id}", "1", "NX", "EX", "300") == "OK":
+            await _redis("SET", f"knexa:devlast:{device_id}", str(time.time()))
+    request.state.device_id = device_id
     return user
 
 
@@ -1168,6 +1362,8 @@ async def _profile(user: dict) -> dict:
     expiry = float(user.get("subscription_expires_at") or 0)
     days_left = max(0, int((expiry - time.time() + 86399) // 86400)) if active else 0
     return {"user_id": user["knexa_id"], "knexa_id": user["knexa_id"], "plan": "pro" if active else "free",
+            "username": user.get("username") or None, "needs_username": not user.get("username"),
+            "receipt_email": user.get("receipt_email") or None,
             "subscription": sub, "is_admin": bool(OWNER_KNEXA_ID and user["knexa_id"] == OWNER_KNEXA_ID),
             "limits": dict(FREE_LIMITS),
             "expiry_notice": (f"Your Pro access expires in {days_left} day(s). Renew to keep Pro access."
@@ -1238,16 +1434,26 @@ async def _quota(user: dict, feature: str) -> None:
         raise HTTPException(429, f"Daily {feature.replace('_', ' ')} limit reached ({used}/{limit}). Upgrade to Pro or try again tomorrow.")
 
 
-async def quota_gate(request: Request, feature: str) -> None:
+async def quota_gate(request: Request, feature: str) -> dict:
     user = await _auth_user(request)
     await _quota(user, feature)
+    return user
 
 
 async def _admin(request: Request) -> dict:
     user = await _auth_user(request)
     if not OWNER_KNEXA_ID or user["knexa_id"] != OWNER_KNEXA_ID:
         raise HTTPException(403, "This private Knexa owner dashboard is restricted.")
+    if ADMIN_IP_ALLOWLIST and request.state.ip not in ADMIN_IP_ALLOWLIST:
+        raise HTTPException(403, "This private Knexa owner dashboard is restricted.")
     return user
+
+
+async def _audit(actor: str, action: str, target: str, detail: str = "") -> None:
+    """Append an owner action to the audit trail (newest first, capped at 5,000 entries)."""
+    entry = {"at": time.time(), "actor": actor, "action": action, "target": target, "detail": detail[:300]}
+    await _redis("LPUSH", "knexa:audit", json.dumps(entry, separators=(",", ":"), ensure_ascii=False))
+    await _redis("LTRIM", "knexa:audit", "0", "4999")
 
 
 def _add_calendar_months(timestamp: float, months: int) -> float:
@@ -1307,21 +1513,30 @@ async def public_plans():
 
 
 @app.post("/api/auth/create")
-async def auth_create(_: CreateAccountPayload = CreateAccountPayload()):
+async def auth_create(request: Request, payload: CreateAccountPayload = CreateAccountPayload()):
+    await _throttle("create", request, ACCOUNTS_PER_HOUR, 3600,
+                    "Too many new accounts were created from this network. Please try again later.")
+    await verify_turnstile(request, payload.turnstile_token)
     credentials = await _create_account_record()
+    device_id = await _create_device(credentials["knexa_id"], request)
     return {"message": "Your Knexa account is ready. Save these credentials somewhere private; they are shown only once.",
-            **credentials, "access_token": _token_for(credentials["knexa_id"], 0), "token_type": "bearer"}
+            **credentials, "access_token": _token_for(credentials["knexa_id"], 0, device_id), "token_type": "bearer"}
 
 
 @app.post("/api/auth/login")
 async def auth_login(payload: LoginPayload, request: Request):
     knexa_id = payload.knexa_id.strip().upper()
     key = await _throttle("login", request, 12, 600, "Too many sign-in attempts. Wait ten minutes and try again.")
+    await _throttle_on("login-account", _ip_key(knexa_id), LOGIN_PER_ACCOUNT_HOUR, 3600,
+                       "Too many sign-in attempts for this Knexa ID. Try again later.")
     user = await _rget(f"knexa:user:{knexa_id}")
     if not user or not _credential_check(payload.access_code, user.get("access_hash", "")):
         raise HTTPException(401, "Knexa ID or access code is incorrect.")
+    if user.get("status", "active") != "active":
+        raise HTTPException(403, RESTRICTED_MSG)
     await _redis("DEL", key)
-    return {"access_token": _token_for(knexa_id, int(user.get("credential_version", 0))),
+    device_id = await _create_device(knexa_id, request)
+    return {"access_token": _token_for(knexa_id, int(user.get("credential_version", 0)), device_id),
             "token_type": "bearer", "expires_in": 2592000}
 
 
@@ -1329,15 +1544,23 @@ async def auth_login(payload: LoginPayload, request: Request):
 async def auth_recover(payload: RecoverPayload, request: Request):
     await _throttle("recover", request, 8, 900, "Too many recovery attempts. Wait fifteen minutes and try again.")
     knexa_id = payload.knexa_id.strip().upper()
+    await _throttle_on("recover-account", _ip_key(knexa_id), RECOVER_PER_ACCOUNT_HOUR, 3600,
+                       "Too many recovery attempts for this Knexa ID. Try again later.")
     user_key = f"knexa:user:{knexa_id}"
     user = await _rget(user_key)
     if not user or not _credential_check(payload.recovery_code, user.get("recovery_hash", "")):
         raise HTTPException(401, "Knexa ID or private recovery code is incorrect.")
+    if user.get("status", "active") != "active":
+        raise HTTPException(403, RESTRICTED_MSG)
     new_recovery = _new_recovery_code()
-    user["access_hash"] = _credential_hash(payload.new_access_code)
-    user["recovery_hash"] = _credential_hash(new_recovery)
-    user["credential_version"] = int(user.get("credential_version", 0)) + 1
-    await _rset(user_key, user)
+    old_version = int(user.get("credential_version", 0))
+    outcome = await _patch_json(user_key,
+                                {"access_hash": _credential_hash(payload.new_access_code),
+                                 "recovery_hash": _credential_hash(new_recovery),
+                                 "credential_version": old_version + 1},
+                                {"credential_version": old_version})
+    if outcome != "OK":
+        raise HTTPException(409, "Your account changed while resetting. Please try again.")
     return {"recovered": True, "new_recovery_code": new_recovery,
             "message": "Your access code has been reset. Save your new recovery code securely."}
 
@@ -1345,13 +1568,87 @@ async def auth_recover(payload: RecoverPayload, request: Request):
 @app.post("/api/auth/refresh")
 async def auth_refresh(request: Request):
     user = await _auth_user(request)
-    return {"access_token": _token_for(user["knexa_id"], int(user.get("credential_version", 0))),
+    return {"access_token": _token_for(user["knexa_id"], int(user.get("credential_version", 0)), request.state.device_id),
             "token_type": "bearer", "expires_in": 2592000}
 
 
 @app.get("/api/me")
 async def my_account(request: Request):
     return await _profile(await _auth_user(request))
+
+
+SUBJECT_CARDS = [("Mathematics", ("math", "algebra", "calculus", "trigonometr", "geometr", "statistic")),
+                 ("English Language", ("english", "grammar", "literature", "comprehension")),
+                 ("Physics", ("physic",)),
+                 ("Chemistry", ("chemi",))]
+
+
+def _subject_of(entry: dict) -> str:
+    text = f"{entry.get('subject', '')} {entry.get('topic', '')} {entry.get('title', '')}".lower()
+    for name, words in SUBJECT_CARDS:
+        if any(word in text for word in words):
+            return name
+    return "Other"
+
+
+@app.get("/api/me/stats")
+async def my_stats(request: Request):
+    """Dashboard statistics computed from this account's real completed exams (no sample data)."""
+    user = await _auth_user(request)
+    uid = user["knexa_id"]
+    raw = await _redis("LRANGE", f"knexa:results:{uid}", "0", "999") or []
+    results = []
+    for item in raw:
+        try:
+            results.append(json.loads(item))
+        except Exception:
+            continue
+    pct = [float(r.get("percentage") or 0) for r in results]
+    subjects = []
+    for name, _words in SUBJECT_CARDS:
+        mine = [float(r.get("percentage") or 0) for r in results if _subject_of(r) == name]
+        subjects.append({"name": name, "attempts": len(mine),
+                         "average": round(sum(mine) / len(mine), 1) if mine else None})
+    active = None
+    eid = await _redis("GET", f"knexa:user_exam:{uid}")
+    if eid and re.fullmatch(r"[a-f0-9]{32}", str(eid)):
+        ex = await _rget(_exam_key(eid))
+        if ex and ex.get("owner") == request.state.sid and ex.get("status") == "active":
+            active = {"exam_id": eid, "title": ex.get("title"), "answered": len(ex.get("answers", {})),
+                      "total": len(ex.get("questions", [])),
+                      "remaining_seconds": max(0, int(float(ex.get("deadline") or 0) - time.time()))}
+    return {
+        "username": user.get("username") or None,
+        "stats": {"total_attempts": len(results),
+                  "average_score": round(sum(pct) / len(pct), 1) if pct else None,
+                  "best_score": round(max(pct), 1) if pct else None,
+                  "time_spent_seconds": sum(int(r.get("time_used_seconds") or 0) for r in results)},
+        "subjects": subjects,
+        "recent": [{"exam_id": r.get("exam_id"), "title": r.get("title"), "subject": _subject_of(r),
+                    "score": r.get("score"), "total": r.get("total"), "percentage": r.get("percentage"),
+                    "time_used_seconds": r.get("time_used_seconds"), "timed_out": bool(r.get("timed_out")),
+                    "completed_at": _utc_iso(r.get("completed_at"))} for r in results[:10]],
+        "active_exam": active,
+    }
+
+
+USERNAME_RE = re.compile(r"[A-Za-z0-9](?:[A-Za-z0-9 _.\-]{1,23}[A-Za-z0-9])")
+
+
+class UsernamePayload(BaseModel):
+    username: str = Field(min_length=3, max_length=25)
+
+
+@app.post("/api/me/username")
+async def set_username(payload: UsernamePayload, request: Request):
+    """Display name shown on the dashboard and in the owner's user search. Not unique; Knexa IDs are the identity."""
+    user = await _auth_user(request)
+    name = " ".join(payload.username.split())
+    if not USERNAME_RE.fullmatch(name):
+        raise HTTPException(422, "Use 3 to 25 letters, numbers, spaces, dots, dashes or underscores. Start and end with a letter or number.")
+    await _patch_json(f"knexa:user:{user['knexa_id']}", {"username": name, "username_set_at": time.time()})
+    user["username"] = name
+    return await _profile(user)
 
 
 @app.post("/api/auth/logout")
@@ -1387,10 +1684,13 @@ async def paystack_initialize(payload: PaystackInitPayload, request: Request):
     configured = PLAN_SETTINGS.get(plan_id)
     if not defaults or not configured or not configured.get("enabled"):
         raise HTTPException(400, "That subscription plan is currently unavailable. Please choose another plan.")
-    typed = payload.email.strip().lower()
-    email = typed or f"{user['knexa_id'].lower()}@accounts.knexa.ai"
-    if not re.fullmatch(r"[^@\s]+@[^@\s]+\.[^@\s]+", email):
+    # A real receipt address is mandatory. There is no placeholder fallback.
+    email = payload.email.strip().lower()
+    if not valid_email(email):
         raise HTTPException(400, "Enter a valid email address for your Paystack receipt.")
+    if IS_PROD and not PUBLIC_APP_URL:
+        raise HTTPException(503, "Payments are not configured yet: PUBLIC_APP_URL must be set on the server.")
+    await _expire_stale_payments(user["knexa_id"])
     # The server selects and stores the authoritative amount and term. Client prices are never accepted.
     amount = int(configured["price_ngn"]) * 100
     duration_months = int(defaults["months"])
@@ -1405,6 +1705,8 @@ async def paystack_initialize(payload: PaystackInitPayload, request: Request):
         raise HTTPException(503, "Could not reserve a payment reference. Please retry.")
     await _redis("SADD", "knexa:payments", reference)
     await _redis("SADD", f"knexa:user_payments:{user['knexa_id']}", reference)
+    # Remember the receipt address on the account so checkout can prefill it next time.
+    await _patch_json(f"knexa:user:{user['knexa_id']}", {"receipt_email": email})
     callback = (PUBLIC_APP_URL or str(request.base_url).rstrip("/")) + "/?payment=paystack"
     async with httpx.AsyncClient(timeout=25) as client:
         response = await client.post(
@@ -1420,6 +1722,16 @@ async def paystack_initialize(payload: PaystackInitPayload, request: Request):
         raise HTTPException(502, "Paystack could not start checkout. Please retry.")
     return {"authorization_url": data["data"]["authorization_url"], "reference": reference,
             "plan_id": plan_id, "amount_ngn": int(configured["price_ngn"])}
+
+async def _expire_stale_payments(user_id: str) -> None:
+    """Mark abandoned checkouts as expired so they stop accumulating and can never activate late."""
+    refs = await _redis("SMEMBERS", f"knexa:user_payments:{user_id}") or []
+    cutoff = time.time() - PENDING_PAYMENT_TTL
+    for ref in refs[:50]:
+        payment = await _rget(f"knexa:payment:{ref}")
+        if payment and payment.get("status") == "pending" and float(payment.get("created_at") or 0) < cutoff:
+            await _patch_json(f"knexa:payment:{ref}", {"status": "expired"}, {"status": "pending"})
+
 
 async def verify_paystack(reference: str, user_id: Optional[str] = None) -> dict:
     if not PAYSTACK_SECRET_KEY:
@@ -1470,7 +1782,14 @@ async def paystack_webhook(request: Request):
             payment = await _rget(f"knexa:payment:{reference}")
             if (payment and tx.get("status") == "success"
                     and int(tx.get("amount", -1)) == int(payment["amount_kobo"]) and tx.get("currency") == "NGN"):
-                await _activate_payment(reference)
+                try:
+                    await _activate_payment(reference)
+                except HTTPException as exc:
+                    # Already paid, expired or not payable: acknowledge so Paystack stops retrying.
+                    # Temporary failures (5xx) are re-raised so Paystack retries them.
+                    if exc.status_code not in (404, 409):
+                        raise
+                    return {"received": True, "ignored": exc.detail}
     return {"received": True}
 
 
@@ -1494,23 +1813,44 @@ async def admin_overview(request: Request):
             "payments": recent[:100]}
 
 
+class RestrictPayload(BaseModel):
+    user_id: str = Field(min_length=4, max_length=40)
+    reason: str = Field(default="", max_length=300)
+
+
+class DeviceRestrictPayload(BaseModel):
+    device_id: str = Field(min_length=8, max_length=64, pattern="^[a-f0-9]+$")
+    reason: str = Field(default="", max_length=300)
+
+
+async def _user_row(uid: str, u: dict) -> dict:
+    active = _plan(u) == "pro"
+    devices = await _redis("SCARD", f"knexa:user_devices:{uid}")
+    return {"id": uid, "user_id": uid, "knexa_id": uid, "username": u.get("username") or None,
+            "created_at": _utc_iso(u.get("created_at")), "status": u.get("status", "active"),
+            "restricted_at": _utc_iso(u["restricted_at"]) if u.get("restricted_at") else None,
+            "restricted_reason": u.get("restricted_reason") or "", "devices": int(devices or 0),
+            "subscription": ({"id": u.get("subscription_id"),
+                              "status": "active" if active else ("expired" if u.get("subscription_id") else "free"),
+                              "expires_at": _utc_iso(u.get("subscription_expires_at"))}
+                             if u.get("subscription_id") else None)}
+
+
 @app.get("/api/admin/users")
-async def admin_users(request: Request):
+async def admin_users(request: Request, q: str = ""):
     await _admin(request)
+    term = " ".join(q.split()).strip().lower()[:60]
     user_ids = await _redis("SMEMBERS", "knexa:users") or []
     rows = []
     for uid in user_ids:
         u = await _rget(f"knexa:user:{uid}")
         if not u:
             continue
-        active = _plan(u) == "pro"
-        rows.append({"id": uid, "user_id": uid, "knexa_id": uid, "created_at": _utc_iso(u.get("created_at")),
-                     "subscription": ({"id": u.get("subscription_id"),
-                                       "status": "active" if active else ("expired" if u.get("subscription_id") else "free"),
-                                       "expires_at": _utc_iso(u.get("subscription_expires_at"))}
-                                      if u.get("subscription_id") else None)})
+        if term and term not in (u.get("username") or "").lower() and term not in uid.lower():
+            continue
+        rows.append(await _user_row(uid, u))
     rows.sort(key=lambda x: x.get("created_at") or "", reverse=True)
-    return rows[:1000]
+    return rows[:500]
 
 
 @app.get("/api/admin/payments")
@@ -1546,7 +1886,7 @@ async def admin_settings(request: Request):
 @app.put("/api/admin/settings")
 async def update_admin_settings(payload: AdminSettings, request: Request):
     global _SETTINGS_TS
-    await _admin(request)
+    owner = await _admin(request)
     if set(payload.plans.keys()) != set(PLAN_DEFAULTS.keys()):
         raise HTTPException(422, "All four subscription plans must be supplied.")
     new_plans = {}
@@ -1566,46 +1906,180 @@ async def update_admin_settings(payload: AdminSettings, request: Request):
              "free_cbt_daily": payload.free_cbt_daily}
     await _rset("knexa:settings", saved)
     _SETTINGS_TS = time.time()
+    await _audit(owner["knexa_id"], "settings.update", "plans", "")
     return {"saved": True, "plans": _public_plans(), "free_cbt_daily": FREE_LIMITS["cbt"]}
 
 @app.post("/api/admin/subscription/grant")
 async def admin_grant_subscription(payload: UserRef, request: Request):
-    await _admin(request)
+    owner = await _admin(request)
     uid = payload.user_id.strip().upper()
     user = await _rget(f"knexa:user:{uid}")
     if not user:
         raise HTTPException(404, "Knexa account not found.")
+    old_expiry = float(user.get("subscription_expires_at") or 0)
     now = time.time()
-    start = max(now, float(user.get("subscription_expires_at") or 0))
+    start = max(now, old_expiry)
     finish = start + PRO_PERIOD_SECONDS
     sub_id = "KSUB-ADMIN-" + secrets.token_hex(6).upper()
-    user.update({"subscription_id": sub_id, "subscription_starts_at": start,
-                 "subscription_expires_at": finish, "subscription_source": "admin"})
-    await _rset(f"knexa:user:{uid}", user)
+    outcome = await _patch_json(f"knexa:user:{uid}",
+                                {"subscription_id": sub_id, "subscription_starts_at": start,
+                                 "subscription_expires_at": finish, "subscription_source": "admin"},
+                                {"subscription_expires_at": old_expiry})
+    if outcome != "OK":
+        raise HTTPException(409, "This account changed while granting access. Please try again.")
     await _rset(f"knexa:subscription:{sub_id}", {"id": sub_id, "user_id": uid, "status": "active",
                                                  "starts_at": start, "expires_at": finish, "source": "admin"})
     await _redis("SADD", "knexa:subscriptions", sub_id)
+    await _audit(owner["knexa_id"], "subscription.grant", uid, f"{sub_id} until {_utc_iso(finish)}")
     return {"granted": True, "subscription_id": sub_id, "expires_at": _utc_iso(finish)}
 
 
 @app.post("/api/admin/subscription/revoke")
 async def admin_revoke_subscription(payload: UserRef, request: Request):
-    await _admin(request)
+    owner = await _admin(request)
     uid = payload.user_id.strip().upper()
     user = await _rget(f"knexa:user:{uid}")
     if not user:
         raise HTTPException(404, "Knexa account not found.")
-    user["subscription_expires_at"] = 0
-    user["subscription_id"] = None
-    await _rset(f"knexa:user:{uid}", user)
+    sub_id = user.get("subscription_id")
+    await _patch_json(f"knexa:user:{uid}", {"subscription_expires_at": 0, "subscription_id": None})
+    if sub_id:
+        await _patch_json(f"knexa:subscription:{sub_id}", {"status": "revoked"})
+    await _audit(owner["knexa_id"], "subscription.revoke", uid, sub_id or "")
     return {"revoked": True}
+
+
+@app.post("/api/admin/users/restrict")
+async def admin_restrict_account(payload: RestrictPayload, request: Request):
+    """Suspend an account. Records are kept; every protected call (including existing sessions) is refused."""
+    owner = await _admin(request)
+    uid = payload.user_id.strip().upper()
+    if uid == owner["knexa_id"]:
+        raise HTTPException(400, "The owner account cannot be restricted.")
+    if not await _rget(f"knexa:user:{uid}"):
+        raise HTTPException(404, "Knexa account not found.")
+    reason = clean_text(payload.reason, 300)
+    await _patch_json(f"knexa:user:{uid}", {"status": "restricted", "restricted_at": time.time(),
+                                             "restricted_reason": reason, "restricted_by": owner["knexa_id"]})
+    await _audit(owner["knexa_id"], "account.restrict", uid, reason)
+    return {"restricted": True, "user_id": uid, "status": "restricted"}
+
+
+@app.post("/api/admin/users/restore")
+async def admin_restore_account(payload: UserRef, request: Request):
+    owner = await _admin(request)
+    uid = payload.user_id.strip().upper()
+    if not await _rget(f"knexa:user:{uid}"):
+        raise HTTPException(404, "Knexa account not found.")
+    await _patch_json(f"knexa:user:{uid}", {"status": "active", "restricted_at": None,
+                                             "restricted_reason": "", "restricted_by": None})
+    await _audit(owner["knexa_id"], "account.restore", uid)
+    return {"restored": True, "user_id": uid, "status": "active"}
+
+
+async def _device_view(dev_id: str) -> Optional[dict]:
+    d = await _rget(f"knexa:device:{dev_id}")
+    if not d:
+        return None
+    last = await _redis("GET", f"knexa:devlast:{dev_id}")
+    return {"id": dev_id, "user_id": d.get("user_id"), "status": d.get("status", "active"),
+            "created_at": _utc_iso(d.get("created_at")), "last_seen": _utc_iso(float(last)) if last else None,
+            "ip_hash": d.get("ip_hash"), "user_agent": d.get("user_agent") or "",
+            "restricted_at": _utc_iso(d["restricted_at"]) if d.get("restricted_at") else None,
+            "restricted_reason": d.get("restricted_reason") or ""}
+
+
+@app.get("/api/admin/users/{uid}/devices")
+async def admin_user_devices(uid: str, request: Request):
+    await _admin(request)
+    uid = uid.strip().upper()[:40]
+    ids = await _redis("SMEMBERS", f"knexa:user_devices:{uid}") or []
+    rows = [v for v in [await _device_view(d) for d in ids[:200]] if v]
+    return sorted(rows, key=lambda v: v.get("last_seen") or "", reverse=True)
+
+
+@app.get("/api/admin/devices")
+async def admin_all_devices(request: Request, status: str = "all"):
+    await _admin(request)
+    if status not in ("all", "restricted", "active"):
+        raise HTTPException(422, "Status must be all, restricted or active.")
+    ids = await _redis("SMEMBERS", "knexa:devices") or []
+    rows = []
+    for dev in ids[:2000]:
+        view = await _device_view(dev)
+        if view and (status == "all" or view["status"] == status or (status == "restricted" and view["status"] != "active")):
+            rows.append(view)
+    return sorted(rows, key=lambda v: v.get("last_seen") or "", reverse=True)[:1000]
+
+
+@app.post("/api/admin/devices/restrict")
+async def admin_restrict_device(payload: DeviceRestrictPayload, request: Request):
+    owner = await _admin(request)
+    dev = await _rget(f"knexa:device:{payload.device_id}")
+    if not dev:
+        raise HTTPException(404, "Device not found.")
+    if dev.get("user_id") == owner["knexa_id"]:
+        raise HTTPException(400, "Owner devices cannot be restricted from here.")
+    reason = clean_text(payload.reason, 300)
+    await _patch_json(f"knexa:device:{payload.device_id}", {"status": "restricted", "restricted_at": time.time(),
+                                                            "restricted_reason": reason})
+    await _audit(owner["knexa_id"], "device.restrict", payload.device_id, f"account {dev.get('user_id')}: {reason}")
+    return {"restricted": True, "device_id": payload.device_id}
+
+
+@app.post("/api/admin/devices/restore")
+async def admin_restore_device(payload: DeviceRestrictPayload, request: Request):
+    owner = await _admin(request)
+    dev = await _rget(f"knexa:device:{payload.device_id}")
+    if not dev:
+        raise HTTPException(404, "Device not found.")
+    await _patch_json(f"knexa:device:{payload.device_id}", {"status": "active", "restricted_at": None,
+                                                            "restricted_reason": ""})
+    await _audit(owner["knexa_id"], "device.restore", payload.device_id, f"account {dev.get('user_id')}")
+    return {"restored": True, "device_id": payload.device_id}
+
+
+@app.get("/api/admin/restricted")
+async def admin_restricted(request: Request):
+    """Restricted accounts and restricted devices, for the owner's review list."""
+    await _admin(request)
+    accounts = []
+    for uid in (await _redis("SMEMBERS", "knexa:users") or [])[:2000]:
+        u = await _rget(f"knexa:user:{uid}")
+        if u and u.get("status", "active") != "active":
+            accounts.append(await _user_row(uid, u))
+    devices = []
+    for dev in (await _redis("SMEMBERS", "knexa:devices") or [])[:2000]:
+        view = await _device_view(dev)
+        if view and view["status"] != "active":
+            devices.append(view)
+    return {"accounts": accounts, "devices": devices}
+
+
+@app.get("/api/admin/audit")
+async def admin_audit(request: Request, limit: int = 100):
+    await _admin(request)
+    limit = max(1, min(limit, 500))
+    raw = await _redis("LRANGE", "knexa:audit", "0", str(limit - 1)) or []
+    rows = []
+    for item in raw:
+        try:
+            rows.append(json.loads(item))
+        except Exception:
+            continue
+    return rows
 
 
 @app.get("/health")
 def knexa_health():
-    return {"status": "ok", "app": "Knexa AI", "redis_configured": _redis_ready(),
-            "groq_configured": bool(os.getenv("GROQ_API_KEY")), "gemini_configured": bool(os.getenv("GEMINI_API_KEY")),
-            "paystack_configured": bool(PAYSTACK_SECRET_KEY)}
+    # Deliberately minimal: configuration state is not published to the internet.
+    return {"status": "ok"}
+
+
+@app.get("/api/config")
+def public_config():
+    # Only the public Turnstile site key (safe to expose by design). Never a secret.
+    return {"turnstile_site_key": TURNSTILE_SITE_KEY or None}
 
 
 # Keep this block LAST: the previous version started uvicorn before the account routes were defined,

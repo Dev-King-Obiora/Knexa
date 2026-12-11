@@ -40,3 +40,24 @@ The subscription expiry is an epoch timestamp. Every authenticated profile and q
 - Redis data persistence/backup settings should be enabled in the Upstash console.
 - Admin scans are bounded and intended for a small-to-medium launch; add cursor pagination for large-scale reporting.
 - For multi-worker/multi-instance CBT continuity, migrate exam session objects to Redis before scaling Render beyond one worker.
+
+## Added in the security and admin update
+
+| Key | Type | Purpose |
+|---|---|---|
+| `knexa:results:{uid}` | list (LPUSH, LTRIM 999) | Completed exam results for dashboard stats |
+| `knexa:user_exam:{uid}` | string, TTL EXAM_TTL | Pointer to the user's most recent exam |
+| `knexa:device:{dev}` | hash | Device record: user, ip_hash, user_agent (≤160), status, restricted fields |
+| `knexa:user_devices:{uid}` | set | Device ids owned by a user |
+| `knexa:devices` | set | All device ids (owner device list) |
+| `knexa:devseen` | string, SET NX EX 300 | Heartbeat throttle for device last-seen writes |
+| `knexa:devlast:{dev}` | string | Last-seen timestamp per device |
+| `knexa:audit` | list (LPUSH, capped 5,000) | Owner-admin audit trail |
+| `knexa:rl:*` | string, INCR + EXPIRE | Shared rate-limit counters (fallback to in-memory if Redis fails) |
+| `knexa:throttle:*` | string, SET NX | Per-account throttles (login, recovery, account creation) |
+
+Notes:
+- IP addresses are never stored raw. They are HMAC'd with PRIVACY_KEY (`_ip_key`).
+- Usernames are stored on the user record (`username`, `username_set_at`). They are not unique, so there is no username index key.
+- Payment patches use the atomic `PATCH_JSON_LUA` script with conditions, so a webhook cannot overwrite a concurrent change.
+- Pending payments older than `PENDING_PAYMENT_TTL` (24 h) are expired by a conditional patch when next touched.
