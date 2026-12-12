@@ -681,7 +681,7 @@ body.drawer-open{overflow:hidden}
   </div>
   <button class="dash-tutor" type="button" data-go="solve">
     <span class="dt-ic" aria-hidden="true">✦</span>
-    <span class="dt-txt"><strong>Knex aAI tutor</strong><small>Ask any question, and get a worked solution</small></span>
+    <span class="dt-txt"><strong>Open Knexa AI tutor</strong><small>Ask any question, get a worked solution, then follow-up suggestions</small></span>
     <span class="dt-go" aria-hidden="true">→</span>
   </button>
   <div class="card pad dash-signed-out" id="dashSignedOut" hidden>
@@ -722,7 +722,7 @@ body.drawer-open{overflow:hidden}
   </div>
 </section>
 <section class="view" data-view="solve" id="view-solve">
-  <div class="pagehead"><p class="eyebrow">AI tutor</p><h1>Understand the why, not just the answer.</h1><p class="lead">Type a question or photograph it. Receive a clear, worked solution.</p></div>
+  <div class="pagehead"><p class="eyebrow">AI tutor</p><h1>Understand the why, not just the answer.</h1><p class="lead">Type a question or photograph it. Receive a clear, textbook-style worked solution.</p></div>
   <div class="grid2">
     <div class="card pad">
       <label class="label" for="question">Your question</label>
@@ -904,7 +904,7 @@ body.drawer-open{overflow:hidden}
     <div class="card"><div class="sym">▣</div><h3 class="mt2">Camera and photos</h3><p>Photograph a printed or handwritten question and receive a worked solution.</p></div>
     <div class="card"><div class="sym">✓</div><h3 class="mt2">Instant CBT marking</h3><p>See your score, topic breakdown, strengths, focus areas and explanations at once.</p></div>
   </div>
-  <div class="card pad mt"><h3>A tutor.</h3><p class="muted" style="margin:0">Use Knexa AI as a personal tutor: ask why a step works, request a simpler explanation, and practise until the method feels natural.</p></div>
+  <div class="card pad mt"><h3>A tutor</h3><p class="muted" style="margin:0">Use Knexa AI as a personal tutor: ask why a step works, request a simpler explanation, and practise until the method feels natural.</p></div>
   <div class="card pad mt" id="pwaInstallCard">
     <div class="row between wrap"><div><p class="eyebrow">Your learning space</p><h2>Install Knexa AI</h2><p class="lead" style="font-size:14px;margin-top:6px">Add Knexa to your device for a focused, app-like experience from your home screen or desktop.</p></div><button class="btn primary" id="installBtn" type="button">Install Knexa</button></div>
     <p class="hint mt2" id="installStatus" aria-live="polite">Installation options will appear here based on your browser.</p>
@@ -930,7 +930,7 @@ body.drawer-open{overflow:hidden}
     Email: <a class="link" href="mailto:kingobiora16@gmail.com">kingobiora16@gmail.com</a>
   </p>
   <p style="margin:0;font-size:14px">
-    Phone: <a class="link" href="tel:+2348168199487">+2348168199487</a> 
+    Phone: <a class="link" href="tel:+2348168199487">+2348168199487</a>
   </p>
   <p class="hint" style="margin:10px 0 0">Copyright © 2026 Knexa Technologies. All rights reserved.</p>
     </div>
@@ -2245,6 +2245,7 @@ function paymentTable(rows){return `<table class="tbl"><thead><tr><th>Paid at</t
 function showAdminTab(name){
   document.querySelectorAll('[data-adm-panel]').forEach(p=>{p.hidden=p.dataset.admPanel!==name});
   document.querySelectorAll('[data-adm-tab]').forEach(t=>t.setAttribute('aria-selected',String(t.dataset.admTab===name)));
+  if(name==='users')$('#refreshUsers').click();
 }
 $('.adm-tabs').addEventListener('click',e=>{const t=e.target.closest('[data-adm-tab]');if(t)showAdminTab(t.dataset.admTab)});
 $('#admProfileBack').addEventListener('click',()=>showAdminTab('users'));
