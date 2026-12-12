@@ -1,138 +1,2355 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="Developer portfolio dashboard — projects, profile, and daily coding activity.">
-    <title>Dashboard — Developer Workspace</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="GitHub style.css">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="knexa-api" content="https://knexa-backend.onrender.com">
+<meta name="theme-color" content="#f5f3ee">
+<meta name="referrer" content="no-referrer">
+<meta name="description" content="Knexa AI helps students understand mathematics and science through clear worked solutions, practice and timed CBT exams.">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Knexa AI">
+<link rel="manifest" href="/manifest.json">
+<link rel="icon" type="image/png" sizes="192x192" href="/icons/knexa-192.png">
+<link rel="apple-touch-icon" href="/icons/knexa-192.png">
+<title>Knexa AI · Learn with clarity</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;0,6..72,700;1,6..72,400&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous" integrity="sha384-nB0miv6/jRmo5UMMR1wu3Gz6NLsoTkbqJghGIsx//Rlm+ZU03BU6SQNC66uf4l5+">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin="anonymous" integrity="sha384-7zkQWkzuo3B5mTepMUcHkMB5jZaolc2xDwL6VFqjFALcbeS9Ggm/Yr2r3Dy4lfFg"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" crossorigin="anonymous" integrity="sha384-43gviWU0YVjaDtb/GhzOouOXtZMP/7XUzwPTstBeZFe/+rCMvRwr4yROQP43s0Xk"></script>
+<script nonce="__NONCE__">try{var t=localStorage.getItem('km_theme')||(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light');document.documentElement.dataset.theme=t}catch(e){}</script>
+<style>
+@property --p{syntax:'<number>';inherits:true;initial-value:0}
+
+:root{
+  --bg:#f5f3ee;--surface:#ffffff;--surface2:#faf8f4;--paper:#fffdf9;--ink:#121c2b;--muted:#5d6878;
+  --line:#e5dfd2;--accent:#1c3556;--accent-2:#2c4f7c;--accent-soft:#e9eef6;
+  --gold:#a8843f;--gold-hi:#d7b573;--gold-soft:#f7f0de;
+  --good:#1d7a57;--good-soft:#e6f4ee;--bad:#b13d4a;--bad-soft:#fbeaec;--warn:#9a6a12;--warn-soft:#fcf3de;
+  --shadow:0 1px 2px rgba(20,32,46,.05),0 24px 48px -28px rgba(20,32,46,.30);
+  --shadow-lg:0 2px 4px rgba(20,32,46,.05),0 40px 80px -36px rgba(20,32,46,.38);
+  --radius:20px;--sans:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --serif:"Newsreader",Georgia,"Times New Roman",serif;
+  --ease:cubic-bezier(.2,.7,.2,1);
+  color-scheme:light;font-family:var(--sans);
+}
+[data-theme=dark]{
+  --bg:#08101b;--surface:#101a2a;--surface2:#152237;--paper:#0f1a2b;--ink:#ece8df;--muted:#9aa6b8;
+  --line:#243349;--accent:#a9c5ea;--accent-2:#7fa6d6;--accent-soft:#1b2c44;
+  --gold:#d7b573;--gold-hi:#e9cd8e;--gold-soft:#2a2415;
+  --good:#70cba2;--good-soft:#14302a;--bad:#f0939d;--bad-soft:#38212a;--warn:#e8bf70;--warn-soft:#342b17;
+  --shadow:0 24px 60px -30px rgba(0,0,0,.75);--shadow-lg:0 40px 90px -40px rgba(0,0,0,.9);
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{margin:0;background:var(--bg);color:var(--ink)}
+body{
+  font-size:15px;line-height:1.6;-webkit-font-smoothing:antialiased;min-height:100vh;overflow-x:hidden;
+  background:
+    radial-gradient(900px 420px at 92% -8%,color-mix(in srgb,var(--gold) 12%,transparent),transparent 62%),
+    radial-gradient(700px 380px at -6% 102%,color-mix(in srgb,var(--accent) 10%,transparent),transparent 60%),
+    var(--bg);
+  background-attachment:fixed;
+}
+button,input,textarea,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid color-mix(in srgb,var(--gold) 55%,transparent);outline-offset:2px}
+.ic{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}
+.sprite{position:absolute;width:0;height:0;overflow:hidden}
+
+/* ---------- Shell ---------- */
+.shell{display:grid;grid-template-columns:272px minmax(0,1fr);min-height:100vh}
+.side{position:sticky;top:0;height:100vh;overflow-y:auto;display:flex;flex-direction:column;gap:6px;padding:26px 16px;background:color-mix(in srgb,var(--surface) 92%,transparent);backdrop-filter:blur(14px);border-right:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:12px;padding:2px 10px 26px;font-weight:800;font-size:19px;letter-spacing:-.02em}
+.brand small{display:block;font-size:9.5px;letter-spacing:.18em;color:var(--muted);font-weight:700;margin-top:1px}
+.mark{width:42px;height:42px;border-radius:13px;display:grid;place-items:center;flex-shrink:0;background:linear-gradient(150deg,#1d3557,#0a1729);box-shadow:inset 0 0 0 1px rgba(215,181,115,.5),0 10px 22px -10px rgba(10,23,41,.7);transition:transform .4s var(--ease)}
+.brand:hover .mark{transform:rotate(-6deg) scale(1.04)}
+.mark svg{width:30px;height:30px;color:#f1ead8}
+.nav-item{display:flex;align-items:center;gap:12px;width:100%;border:0;background:none;color:var(--muted);padding:12px 13px;border-radius:13px;font-weight:600;text-align:left;position:relative;transition:background .2s,color .2s,transform .2s var(--ease)}
+.nav-item:hover{background:var(--surface2);color:var(--ink);transform:translateX(3px)}
+.nav-item[aria-current=page]{background:var(--accent-soft);color:var(--accent)}
+.nav-item[aria-current=page]::before{content:"";position:absolute;left:-16px;top:22%;bottom:22%;width:3px;border-radius:0 3px 3px 0;background:var(--gold)}
+[data-theme=dark] .nav-item[aria-current=page]{color:var(--gold-hi)}
+.side .spacer{flex:1}
+.main{min-width:0}
+.mtop{display:none}
+.page{max-width:1180px;margin:0 auto;padding:44px 40px 96px}
+
+/* ---------- Type ---------- */
+.eyebrow{margin:0 0 10px;font-size:11px;font-weight:800;letter-spacing:.18em;text-transform:uppercase;color:var(--gold)}
+.pagehead{margin-bottom:30px;animation:rise .6s var(--ease) both}
+h1{font-family:var(--serif);font-weight:600;font-size:clamp(32px,4.2vw,46px);letter-spacing:-.025em;line-height:1.06;margin:0 0 12px}
+h2{font-size:18px;margin:0;letter-spacing:-.01em}
+h3{font-size:16px;margin:0 0 8px;letter-spacing:-.01em}
+.lead{color:var(--muted);max-width:660px;margin:0;font-size:15.5px}
+.muted{color:var(--muted)}
+.hint{font-size:12.5px;color:var(--muted)}
+.label{display:block;font-size:12.5px;font-weight:700;margin:0 0 8px}
+.lbl2{font-size:11px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+
+/* ---------- Layout ---------- */
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:24px;align-items:start}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);animation:rise .6s var(--ease) both}
+.pad{padding:26px}
+.row{display:flex;align-items:center;gap:10px}
+.between{justify-content:space-between}
+.wrap{flex-wrap:wrap}
+.mt{margin-top:18px}.mt2{margin-top:10px}.mt3{margin-top:30px}
+.block{width:100%}
+.only-m{display:none}
+.center{justify-content:center}
+
+/* ---------- Controls ---------- */
+.field,textarea,select{width:100%;background:var(--surface);border:1px solid var(--line);border-radius:13px;padding:12px 14px;transition:border-color .2s,box-shadow .2s,background .2s}
+textarea{min-height:156px;resize:vertical;line-height:1.6}
+.field:hover,textarea:hover,select:hover{border-color:color-mix(in srgb,var(--gold) 45%,var(--line))}
+.field:focus,textarea:focus,select:focus{outline:none;border-color:var(--gold);box-shadow:0 0 0 4px color-mix(in srgb,var(--gold) 16%,transparent)}
+.btn{position:relative;display:inline-flex;align-items:center;justify-content:center;gap:8px;border:1px solid var(--line);background:var(--surface);padding:11px 18px;border-radius:13px;font-weight:700;overflow:hidden;transition:transform .15s var(--ease),border-color .2s,background .2s,box-shadow .25s,filter .2s}
+.btn::after{content:"";position:absolute;inset:0;background:linear-gradient(105deg,transparent 30%,rgba(255,255,255,.22) 50%,transparent 70%);transform:translateX(-120%);transition:transform .7s var(--ease);pointer-events:none}
+.btn:hover::after{transform:translateX(120%)}
+.btn:hover{border-color:var(--gold);box-shadow:0 10px 24px -14px color-mix(in srgb,var(--gold) 70%,transparent)}
+.btn:active{transform:scale(.98)}
+.btn:disabled{opacity:.5;cursor:not-allowed;box-shadow:none}
+.btn:disabled::after{display:none}
+.btn.primary{background:linear-gradient(160deg,var(--accent-2),var(--accent));border-color:var(--accent);color:#fff;box-shadow:0 14px 28px -16px color-mix(in srgb,var(--accent) 80%,transparent)}
+[data-theme=dark] .btn.primary{background:linear-gradient(160deg,var(--gold-hi),var(--gold));border-color:var(--gold);color:#0a1220;box-shadow:0 14px 30px -14px rgba(215,181,115,.55)}
+.btn.primary:hover{filter:brightness(1.07)}
+.btn.soft{background:var(--accent-soft);border-color:transparent;color:var(--accent)}
+[data-theme=dark] .btn.soft{color:var(--gold-hi)}
+.btn.ghost{background:transparent;border-color:transparent;color:var(--muted)}
+.btn.ghost:hover{background:var(--surface2);box-shadow:none}
+.btn.sm{padding:8px 13px;font-size:13px;border-radius:11px}
+.btn.block{width:100%}
+.link{border:0;background:none;color:var(--accent);font-weight:700;padding:0}
+[data-theme=dark] .link{color:var(--gold-hi)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1px solid var(--line);background:var(--surface);color:var(--muted);border-radius:99px;padding:7px 14px;font-size:13px;font-weight:600;transition:all .2s var(--ease)}
+.chip:hover{transform:translateY(-1px);border-color:var(--gold);color:var(--ink)}
+.chip.on{border-color:var(--gold);color:var(--ink);background:var(--gold-soft)}
+.actions{display:flex;flex-wrap:wrap;gap:9px;margin-top:22px}
+.attach{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:16px;padding:16px;border:1.5px dashed var(--line);border-radius:16px;background:var(--surface2);transition:border-color .2s,background .2s}
+.attach.drag{border-color:var(--gold);background:var(--gold-soft)}
+.attach .hint{flex:1;min-width:160px}
+.preview{display:flex;gap:12px;align-items:center;margin-top:12px;padding:10px;border:1px solid var(--line);border-radius:15px;background:var(--surface);animation:rise .4s var(--ease) both}
+.preview img{width:72px;height:72px;object-fit:cover;border-radius:11px}
+.preview div{flex:1;min-width:0;font-size:13px}
+.notice{border:1px solid var(--line);background:var(--surface2);border-radius:14px;padding:12px 15px;margin:12px 0;font-size:14px;animation:rise .4s var(--ease) both}
+.notice.error{background:var(--bad-soft);color:var(--bad);border-color:transparent}
+.notice.success{background:var(--good-soft);color:var(--good);border-color:transparent}
+.loading{display:flex;align-items:center;gap:12px;padding:20px;color:var(--muted)}
+.spin{width:18px;height:18px;border-radius:50%;border:2px solid var(--line);border-top-color:var(--gold);animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes rise{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+@keyframes shimmer{0%{background-position:-400px 0}100%{background-position:400px 0}}
+.empty{min-height:360px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:30px;color:var(--muted);animation:fade .6s ease both}
+.empty .big{width:64px;height:64px;border-radius:22px;display:grid;place-items:center;font-family:var(--serif);font-size:32px;background:linear-gradient(150deg,var(--gold-soft),transparent);color:var(--gold);margin-bottom:18px;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--gold) 35%,transparent)}
+.empty h3{color:var(--ink);font-size:18px;font-family:var(--serif)}
+.badge{display:inline-flex;align-items:center;gap:6px;font-size:11.5px;font-weight:800;padding:4px 11px;border-radius:99px;letter-spacing:.02em}
+.badge.correct{background:var(--good-soft);color:var(--good)}
+.badge.incorrect{background:var(--bad-soft);color:var(--bad)}
+.badge.unanswered,.badge.flagged{background:var(--warn-soft);color:var(--warn)}
+.badge.plan{background:var(--accent-soft);color:var(--accent)}
+.badge.plan[data-plan=pro]{background:var(--gold-soft);color:var(--gold)}
+
+/* ---------- Skeleton ---------- */
+.skel{height:14px;border-radius:8px;background:linear-gradient(90deg,var(--surface2) 25%,var(--line) 45%,var(--surface2) 65%);background-size:800px 100%;animation:shimmer 1.4s linear infinite;margin:12px 0}
+
+/* ---------- Textbook solution page ---------- */
+.tb{position:relative;overflow:hidden;background:var(--paper);border:1px solid var(--line);border-radius:24px;padding:clamp(22px,3.4vw,44px);box-shadow:var(--shadow-lg);animation:rise .7s var(--ease) both}
+.tb::before{content:"";position:absolute;inset:0 0 auto 0;height:4px;background:linear-gradient(90deg,var(--gold),var(--gold-hi) 40%,transparent 85%)}
+.tb::after{content:"";position:absolute;right:-120px;top:-120px;width:320px;height:320px;border-radius:50%;background:radial-gradient(circle,color-mix(in srgb,var(--gold) 12%,transparent),transparent 70%);pointer-events:none}
+.tb-head{border-bottom:1px solid var(--line);padding-bottom:20px;margin-bottom:26px}
+.tb-kicker{font-size:11px;font-weight:800;letter-spacing:.18em;text-transform:uppercase;color:var(--gold)}
+.tb-title{font-family:var(--serif);font-size:clamp(28px,3.4vw,38px);font-weight:600;line-height:1.14;letter-spacing:-.02em;margin:10px 0 0}
+.tb-sec{margin:30px 0;animation:rise .6s var(--ease) both}
+.tb-label{display:flex;align-items:center;gap:12px;font-size:11px;font-weight:800;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);margin-bottom:14px}
+.tb-label::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,var(--line),transparent)}
+.prose{font-family:var(--serif);font-size:18px;line-height:1.75;color:var(--ink);overflow-wrap:anywhere}
+.prose p{margin:0 0 .85em}
+.prose p:last-child{margin-bottom:0}
+.theorem{position:relative;background:linear-gradient(135deg,var(--accent-soft),transparent 90%);border:1px solid color-mix(in srgb,var(--accent) 16%,transparent);border-left:3px solid var(--accent);border-radius:0 16px 16px 0;padding:18px 22px;font-family:var(--serif);font-size:17.5px;line-height:1.7;overflow-wrap:anywhere}
+.theorem p{margin:0 0 .6em}.theorem p:last-child{margin:0}
+.steps{display:flex;flex-direction:column}
+.step{display:grid;grid-template-columns:44px minmax(0,1fr);gap:18px;padding:30px 0;border-top:1px dashed var(--line);animation:rise .6s var(--ease) both}
+.step:first-child{border-top:0;padding-top:4px}
+.step-num{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(150deg,var(--accent-2),var(--accent));color:#fff;font-weight:800;font-size:14px;box-shadow:0 0 0 5px var(--gold-soft),0 8px 18px -8px var(--accent)}
+[data-theme=dark] .step-num{background:linear-gradient(150deg,var(--gold-hi),var(--gold));color:#0a1220}
+.step-title{font-family:var(--serif);font-size:22px;font-weight:600;margin:6px 0 12px;letter-spacing:-.01em;line-height:1.25;overflow-wrap:anywhere}
+.step-body{min-width:0}
+.eqcard{position:relative;background:var(--surface2);border:1px solid var(--line);border-radius:18px;padding:12px 18px;margin:10px 0 16px;overflow:hidden;text-align:center;transition:border-color .3s,box-shadow .3s}
+.eqcard:hover{border-color:color-mix(in srgb,var(--gold) 40%,var(--line));box-shadow:0 14px 30px -22px var(--gold)}
+.eqcard p{margin:.35em 0}
+.answer{position:relative;margin-top:34px;border-radius:22px;padding:24px 26px;background:linear-gradient(135deg,var(--gold-soft),var(--surface) 88%);border:1.5px solid var(--gold);box-shadow:0 22px 42px -26px var(--gold);overflow:hidden;animation:glow 2.4s ease-out .3s both}
+.answer::after{content:"";position:absolute;inset:0;background:linear-gradient(105deg,transparent 35%,rgba(255,255,255,.18) 50%,transparent 65%);transform:translateX(-100%);animation:sheen 1.8s var(--ease) .5s 1 both;pointer-events:none}
+@keyframes sheen{to{transform:translateX(100%)}}
+@keyframes glow{from{box-shadow:0 0 0 0 color-mix(in srgb,var(--gold) 45%,transparent),0 22px 42px -26px var(--gold)}to{box-shadow:0 0 0 10px transparent,0 22px 42px -26px var(--gold)}}
+.answer-tag{display:inline-flex;align-items:center;gap:8px;font-size:11px;font-weight:800;letter-spacing:.16em;text-transform:uppercase;color:var(--gold)}
+.answer-body{font-family:var(--serif);font-size:clamp(21px,2.6vw,26px);font-weight:600;margin-top:12px;line-height:1.5;overflow-wrap:anywhere}
+.answer-body p{margin:0 0 .4em}
+.verify{border:1px dashed color-mix(in srgb,var(--good) 60%,transparent);background:var(--good-soft);border-radius:18px;padding:18px 22px;font-family:var(--serif);font-size:17px;overflow-wrap:anywhere}
+.verify p{margin:0 0 .5em}.verify p:last-child{margin:0}
+
+/* ---------- Math typography ---------- */
+.katex{font-size:1.08em;color:inherit;overflow-wrap:anywhere}
+.katex-display{margin:.85em 0;overflow:visible;padding:4px 0;text-align:center}
+.prose .katex,.theorem .katex,.answer .katex,.qtext .katex,.bigq .katex,.qq .katex{font-size:1.1em}
+.opt .t .katex{font-size:1.08em}
+.katex-display>.katex{white-space:normal}
+
+/* ---------- Solve layout ---------- */
+.solcard{position:sticky;top:28px}
+.solcard .pad{padding:26px 28px}
+.solcard-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:20px}
+
+/* ---------- Explore ---------- */
+.tgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:12px 0 28px}
+.tcard{position:relative;padding:20px;border:1px solid var(--line);background:var(--surface);border-radius:18px;text-align:left;transition:transform .25s var(--ease),border-color .25s,box-shadow .25s}
+.tcard:hover{border-color:var(--gold);transform:translateY(-3px);box-shadow:var(--shadow-lg)}
+.tcard b{display:block;margin-top:14px;font-size:15px}
+.tcard .d{font-size:12.5px;color:var(--muted)}
+.sym{width:40px;height:40px;border-radius:13px;display:grid;place-items:center;background:var(--gold-soft);color:var(--gold);font-family:var(--serif);font-weight:600;font-size:19px;transition:transform .3s var(--ease)}
+.tcard:hover .sym{transform:scale(1.08) rotate(-4deg)}
+.ctrl{display:grid;grid-template-columns:1fr 170px auto;gap:10px}
+
+/* ---------- CBT setup ---------- */
+.setup{max-width:800px;margin:0 auto;overflow:hidden}
+.setup .block-s{padding:26px;border-bottom:1px solid var(--line)}
+.setup .block-s:last-child{border-bottom:0}
+.choices{display:flex;flex-wrap:wrap;gap:8px}
+.choice{border:1px solid var(--line);background:var(--surface);border-radius:13px;padding:10px 16px;font-weight:700;transition:all .2s var(--ease)}
+.choice:hover{transform:translateY(-1px);border-color:var(--gold)}
+.choice.on{border-color:var(--gold);background:var(--gold-soft);box-shadow:0 8px 18px -12px var(--gold)}
+.sum{background:var(--surface2);border-radius:13px;padding:13px 16px;font-size:13.5px;font-weight:600;border:1px solid var(--line)}
+
+/* ---------- Exam ---------- */
+.examtop{position:sticky;top:0;z-index:15;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(12px);padding:14px 0;margin:-14px 0 16px}
+.examtop .inner{display:flex;gap:12px;align-items:center;justify-content:space-between}
+.examtitle{min-width:0}
+.examtitle b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-family:var(--serif);font-size:19px}
+.timer{font-variant-numeric:tabular-nums;font-weight:800;font-size:18px;border:1px solid var(--line);background:var(--surface);border-radius:13px;padding:8px 14px;display:flex;gap:8px;align-items:center;transition:color .3s,border-color .3s}
+.timer.urgent{color:var(--bad);border-color:var(--bad);animation:pulse 1s ease-in-out infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 6px color-mix(in srgb,var(--bad) 14%,transparent)}}
+.bar{height:6px;background:var(--line);border-radius:99px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--gold),var(--gold-hi));border-radius:9px;transition:width .5s var(--ease)}
+.bar.good i{background:var(--good)}.bar.bad i{background:var(--bad)}.bar.mid i{background:var(--warn)}
+.exgrid{display:grid;grid-template-columns:minmax(0,1fr) 270px;gap:20px;align-items:start}
+.exgrid>.card{animation:none}
+.qmeta{display:flex;justify-content:space-between;gap:12px;font-size:11.5px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.qmeta span:last-child{text-align:right}
+.qtext{font-family:var(--serif);font-size:clamp(20px,2.3vw,24px);line-height:1.6;margin:20px 0 8px;overflow-wrap:anywhere;animation:fade .35s ease both}
+.qtext p{margin:0 0 .5em}
+#qOpts{animation:fade .4s ease both}
+.opt{width:100%;display:flex;gap:14px;align-items:flex-start;text-align:left;padding:14px 16px;margin:10px 0;border:1.5px solid var(--line);border-radius:17px;background:var(--surface);transition:border-color .2s,background .2s,transform .2s var(--ease),box-shadow .2s}
+.opt:hover{border-color:var(--gold);transform:translateX(3px)}
+.opt .l{width:32px;height:32px;border-radius:11px;border:1px solid var(--line);display:grid;place-items:center;font-weight:800;flex-shrink:0;font-size:13px;transition:all .2s}
+.opt.sel{border-color:var(--accent);background:var(--accent-soft);box-shadow:0 12px 26px -18px var(--accent)}
+[data-theme=dark] .opt.sel{border-color:var(--gold)}
+.opt.sel .l{background:var(--accent);color:#fff;border-color:var(--accent)}
+[data-theme=dark] .opt.sel .l{background:var(--gold);color:#0a1220;border-color:var(--gold)}
+.opt .t{overflow-wrap:anywhere;padding-top:4px;min-width:0;flex:1;font-family:var(--serif);font-size:18px;line-height:1.5}
+.opt .t p{margin:0}
+.flag{display:flex;gap:9px;align-items:center;font-size:14px;margin-top:16px;cursor:pointer;width:fit-content}
+.flag input{width:18px;height:18px;accent-color:var(--gold)}
+.numgrid{display:grid;grid-template-columns:repeat(5,1fr);gap:7px;margin:14px 0}
+.qn{aspect-ratio:1;border:1px solid var(--line);border-radius:11px;background:var(--surface);color:var(--muted);font-weight:700;font-size:13px;transition:transform .15s,background .2s}
+.qn:hover{transform:translateY(-1px)}
+.qn.ans{background:var(--accent-soft);border-color:var(--accent);color:var(--accent)}
+.qn.flg{box-shadow:inset 0 -3px 0 var(--warn)}
+.qn.cur{outline:2px solid var(--ink);outline-offset:1px}
+.legend{display:flex;gap:12px;flex-wrap:wrap;font-size:11.5px;color:var(--muted)}
+.examfoot{display:flex;gap:10px;margin-top:20px}
+.examfoot .btn{flex:1}
+
+/* ---------- Results ---------- */
+.hero-r{text-align:center;padding:34px 22px 12px}
+.ring{--p:0;width:164px;height:164px;border-radius:50%;margin:16px auto;display:grid;place-items:center;background:conic-gradient(var(--rc,var(--gold)) calc(var(--p)*1%),var(--line) 0);transition:--p 1.4s var(--ease);animation:ringIn 1.4s var(--ease) both}
+@keyframes ringIn{from{--p:0}}
+.ring>div{width:130px;height:130px;border-radius:50%;background:var(--surface);display:flex;flex-direction:column;align-items:center;justify-content:center;box-shadow:inset 0 0 0 1px var(--line)}
+.ring strong{font-size:32px;line-height:1;font-family:var(--serif)}
+.ring.good{--rc:var(--good)}.ring.mid{--rc:var(--warn)}.ring.bad{--rc:var(--bad)}
+.band{display:inline-block;padding:6px 14px;border-radius:99px;font-weight:800;font-size:12.5px;letter-spacing:.04em;background:var(--gold-soft);color:var(--gold)}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.stat{padding:16px;border:1px solid var(--line);border-radius:17px;background:var(--surface);transition:transform .25s var(--ease)}
+.stat:hover{transform:translateY(-2px)}
+.stat strong{font-size:26px;display:block;line-height:1.1;font-family:var(--serif)}
+.stat span{font-size:12px;color:var(--muted)}
+.stat.g strong{color:var(--good)}.stat.b strong{color:var(--bad)}.stat.w strong{color:var(--warn)}
+.tp{margin:14px 0}.tp .row{margin-bottom:6px;font-size:14px}
+.tabs{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;margin:16px 0;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tabs .chip{white-space:nowrap}
+.ritem{border:1px solid var(--line);border-radius:19px;padding:20px;margin:14px 0;background:var(--surface);animation:rise .5s var(--ease) both;transition:box-shadow .25s}
+.ritem:hover{box-shadow:var(--shadow)}
+.ritem.correct{border-left:4px solid var(--good)}
+.ritem.incorrect{border-left:4px solid var(--bad)}
+.ritem.unanswered{border-left:4px solid var(--warn)}
+.ropt{padding:11px 13px;border-radius:13px;margin:6px 0;background:var(--surface2);font-size:14.5px;overflow-wrap:anywhere;display:flex;gap:8px;align-items:flex-start}
+.ropt .t{flex:1;min-width:0}
+.ropt.good{background:var(--good-soft);color:var(--good);font-weight:650}
+.ropt.bad{background:var(--bad-soft);color:var(--bad);font-weight:650}
+.expl{background:var(--surface2);border-radius:15px;padding:14px 16px;margin-top:14px;font-size:14.5px;border:1px solid var(--line)}
+.tips{margin:6px 0 0;padding-left:18px}
+.tips li{margin:4px 0}
+.qq{margin:12px 0;font-family:var(--serif);font-size:18px;line-height:1.6;overflow-wrap:anywhere}
+.qq p{margin:0 0 .4em}
+.bigq{font-family:var(--serif);font-size:20px;line-height:1.65;overflow-wrap:anywhere}
+.bigq p{margin:0 0 .5em}
+.center-p{max-width:540px;margin:12px auto 0}
+
+/* ---------- About ---------- */
+.about{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.about .card{padding:24px;transition:transform .3s var(--ease),box-shadow .3s}
+.about .card:hover{transform:translateY(-4px);box-shadow:var(--shadow-lg)}
+.about p{color:var(--muted);font-size:14px;margin:0}
+
+/* ---------- Mobile chrome ---------- */
+.tabbar{display:none}
+
+/* ---------- Dialogs ---------- */
+dialog{border:0;padding:0;border-radius:24px;background:var(--surface);color:var(--ink);width:min(580px,calc(100% - 24px));max-height:90vh;overflow:auto;box-shadow:var(--shadow-lg)}
+dialog[open]{animation:rise .4s var(--ease) both}
+dialog::backdrop{background:rgba(6,12,22,.6);backdrop-filter:blur(5px);animation:fade .3s ease both}
+.dlg{padding:26px}
+.dlg-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:8px}
+.dactions{display:flex;gap:9px;justify-content:flex-end;margin-top:20px;flex-wrap:wrap}
+.cam video,.cam img{width:100%;max-height:60vh;border-radius:17px;background:#000;object-fit:contain;display:block}
+.plan-card{background:linear-gradient(145deg,var(--surface),var(--surface2));border:1px solid color-mix(in srgb,var(--gold) 35%,var(--line));border-radius:19px;padding:22px}
+.plan-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:16px}
+.plan-option{position:relative;text-align:left;display:flex;flex-direction:column;gap:6px;border:1px solid var(--line);background:var(--surface);border-radius:15px;padding:14px;min-width:0;transition:border-color .2s,background .2s,box-shadow .2s}
+.plan-option:hover{border-color:var(--gold)}
+.plan-option.selected{border:1.5px solid var(--gold);background:var(--gold-soft);box-shadow:0 8px 24px -18px var(--gold)}
+.plan-option:disabled{opacity:.55;cursor:not-allowed}
+.plan-option .plan-name{font-weight:800;font-size:13px}
+.plan-option .plan-price{font-family:var(--serif);font-size:24px;font-weight:700;line-height:1.2}
+.plan-option .plan-period,.plan-option .plan-description{font-size:11.5px;color:var(--muted);line-height:1.45}
+.plan-option .plan-promo{align-self:flex-start;border-radius:30px;background:var(--accent-soft);color:var(--accent);padding:3px 8px;font-size:10px;font-weight:800}
+.plan-option.selected .plan-promo{background:var(--surface);color:var(--gold)}
+.admin-plan-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:16px 0}
+.admin-plan{min-width:0;border:1px solid var(--line);border-radius:15px;padding:14px;background:var(--surface2)}
+.admin-plan legend{font-size:13px;font-weight:800;padding:0 6px}
+.admin-plan .field{margin-bottom:9px}
+.admin-plan textarea.field{min-height:64px;resize:vertical}
+.admin-plan .enabled{display:flex;gap:8px;align-items:center;font-size:12px;font-weight:700;margin:4px 0 10px}
+.install-steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:18px}
+.install-step{background:var(--surface2);border:1px solid var(--line);border-radius:14px;padding:14px;font-size:13px}
+.install-step b{display:block;margin-bottom:5px}
+@media(max-width:560px){.plan-options,.admin-plan-grid,.install-steps{grid-template-columns:1fr}}
+.price{font-family:var(--serif);font-size:32px;font-weight:600;margin:8px 0 0}
+.price span{font-family:var(--sans);font-size:13px;color:var(--muted);font-weight:600}
+.tbl-wrap{overflow-x:auto;margin-top:12px}
+.tbl{width:100%;border-collapse:collapse;font-size:13px}
+.tbl th{font-size:10.5px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);font-weight:800;text-align:left}
+.tbl th,.tbl td{padding:11px 9px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+.tbl tr:last-child td{border-bottom:0}
+.tbl button{margin:2px}
+#toast{position:fixed;left:50%;bottom:100px;transform:translate(-50%,24px);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:14px;font-size:14px;opacity:0;pointer-events:none;transition:opacity .3s,transform .4s var(--ease);z-index:60;max-width:90vw;box-shadow:var(--shadow-lg)}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+
+/* ---------- Responsive ---------- */
+@media(max-width:1100px){.grid2{grid-template-columns:1fr}.solcard{position:static}}
+@media(max-width:860px){
+  .shell{display:block}
+  .side{display:none}
+  .mtop{display:flex;align-items:center;justify-content:space-between;gap:10px;position:sticky;top:0;z-index:20;padding:12px 16px;background:color-mix(in srgb,var(--surface) 88%,transparent);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+  .mtop .brand{padding:0;font-size:17px}
+  .mtop .brand small{display:none}
+  .mtop .mark{width:36px;height:36px;border-radius:11px}
+  .mtop .mark svg{width:27px;height:27px}
+  .only-m{display:inline-flex}
+  .page{padding:26px 16px calc(116px + env(safe-area-inset-bottom))}
+  .pagehead{margin-bottom:24px}
+  .exgrid{grid-template-columns:1fr}
+  .aside-nav{display:none}
+  .tgrid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .about{grid-template-columns:1fr}
+  .stats{grid-template-columns:repeat(2,1fr)}
+  .ctrl{grid-template-columns:1fr}
+  .pad{padding:20px}
+  .tb{border-radius:20px;padding:22px 18px}
+  .step{grid-template-columns:34px minmax(0,1fr);gap:12px;padding:22px 0}
+  .step-num{width:32px;height:32px;font-size:13px}
+  .step-title{font-size:19px}
+  .prose{font-size:17px}
+  .answer{padding:20px 18px}
+  .eqcard{padding:10px 12px}
+  .katex{font-size:1em}
+  .katex-display{font-size:.95em}
+  .opt .t{font-size:17px}
+  .tabbar{display:grid;grid-template-columns:repeat(4,1fr);position:fixed;left:0;right:0;bottom:0;z-index:25;background:color-mix(in srgb,var(--surface) 92%,transparent);backdrop-filter:blur(14px);border-top:1px solid var(--line);padding:6px 8px calc(6px + env(safe-area-inset-bottom));box-shadow:0 -10px 30px -18px rgba(0,0,0,.35)}
+  .tab{border:0;background:none;color:var(--muted);display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11px;font-weight:700;padding:8px 2px;border-radius:14px;transition:background .2s,color .2s}
+  .tab:active{transform:scale(.96)}
+  .tab[aria-current=page]{color:var(--accent);background:var(--accent-soft)}
+  [data-theme=dark] .tab[aria-current=page]{color:var(--gold-hi)}
+  body.in-exam .tabbar{display:none}
+  body.in-exam .page{padding-bottom:32px}
+  .examfoot{position:sticky;bottom:0;background:var(--bg);padding:12px 0 calc(12px + env(safe-area-inset-bottom));margin-bottom:-16px;z-index:5}
+  .qtext{font-size:19px}
+  #toast{bottom:110px}
+  .plan-card{padding:18px}
+}
+@media(max-width:420px){
+  .page{padding-left:13px;padding-right:13px}
+  .stats{grid-template-columns:repeat(2,1fr)}
+  .tgrid{grid-template-columns:1fr 1fr;gap:10px}
+  .tcard{padding:15px}
+}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+
+/* ---------- Mobile menu, drawer, Premium page and mobile polish ---------- */
+.icon-btn{display:inline-grid;place-items:center;width:44px;height:44px;border-radius:14px;border:1px solid var(--line);background:var(--surface);color:var(--ink);flex-shrink:0;cursor:pointer;transition:border-color .2s,background .2s,transform .15s var(--ease)}
+.icon-btn:hover{border-color:var(--gold)}
+.icon-btn:active{transform:scale(.95)}
+.icon-btn .ic{width:21px;height:21px}
+.drawer-scrim,.drawer{display:none}
+.sec-head{margin-bottom:16px}
+.sec-head h2{font-family:var(--serif);font-weight:600;font-size:clamp(21px,2.6vw,27px);margin:4px 0 6px;line-height:1.2}
+.sec-head .hint{margin:0;max-width:660px}
+.prem-hero{position:relative;overflow:hidden;display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:30px;align-items:center;padding:clamp(24px,4vw,46px);border-radius:26px;border:1px solid color-mix(in srgb,var(--gold) 38%,var(--line));background:radial-gradient(520px 280px at 100% 0%,color-mix(in srgb,var(--gold) 20%,transparent),transparent 70%),linear-gradient(150deg,var(--surface),var(--surface2));box-shadow:var(--shadow-lg);animation:rise .6s var(--ease) both}
+.prem-hero h1{font-size:clamp(30px,4vw,44px);margin-bottom:12px}
+.prem-cta{display:flex;flex-wrap:wrap;gap:12px 16px;align-items:center;margin-top:24px}
+.prem-perks{list-style:none;margin:0;padding:0;display:grid;gap:12px}
+.prem-perks li{display:flex;gap:14px;align-items:flex-start;padding:16px;border:1px solid var(--line);border-radius:18px;background:var(--surface);min-width:0}
+.prem-perks b{display:block;font-size:14.5px}
+.prem-perks small{display:block;font-size:13px;color:var(--muted);line-height:1.45}
+.perk-ic{width:42px;height:42px;border-radius:14px;display:grid;place-items:center;flex-shrink:0;background:var(--gold-soft);color:var(--gold);font-family:var(--serif);font-size:20px;font-weight:600}
+.prem-status{border-color:color-mix(in srgb,var(--gold) 30%,var(--line))}
+.ps-row{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap}
+.ps-row h2{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-family:var(--serif);font-weight:600;font-size:24px;margin:4px 0 6px}
+.ps-row .hint{margin:0;max-width:560px}
+.ps-grid,.ps-limits{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-top:16px}
+.ps-grid>div,.ps-limits>div{padding:12px 14px;border:1px solid var(--line);border-radius:14px;background:var(--surface2);display:flex;flex-direction:column;gap:3px;min-width:0}
+.ps-grid .hint,.ps-limits span{font-size:11px;text-transform:uppercase;letter-spacing:.08em;font-weight:700;color:var(--muted)}
+.ps-grid strong,.ps-limits strong{font-size:15px;overflow-wrap:anywhere}
+.prem-plans{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;align-items:stretch}
+.prem-plan{position:relative;display:flex;flex-direction:column;gap:8px;padding:22px 20px 18px;border:1px solid var(--line);border-radius:22px;background:var(--surface);cursor:pointer;min-width:0;transition:border-color .25s,box-shadow .3s,transform .25s var(--ease),background .25s}
+.prem-plan:hover{border-color:var(--gold);transform:translateY(-3px)}
+.prem-plan:focus-within{outline:3px solid color-mix(in srgb,var(--gold) 55%,transparent);outline-offset:3px}
+.prem-plan input{position:absolute;opacity:0;width:1px;height:1px;margin:0;pointer-events:none}
+.prem-plan.rec{box-shadow:0 0 0 1px color-mix(in srgb,var(--gold) 40%,transparent),0 26px 44px -30px var(--gold)}
+.prem-plan.sel{border:1.5px solid var(--gold);background:linear-gradient(170deg,var(--gold-soft),var(--surface) 72%);box-shadow:0 22px 40px -26px var(--gold)}
+.pp-top{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;min-height:24px}
+.pp-name{font-weight:800;font-size:14px}
+.pp-tag{font-size:10.5px;font-weight:800;padding:4px 9px;border-radius:99px;background:var(--accent-soft);color:var(--accent);letter-spacing:.02em;white-space:nowrap}
+.prem-plan.rec .pp-tag{background:var(--gold);color:#fff}
+[data-theme=dark] .prem-plan.rec .pp-tag{color:#0a1220}
+.pp-price{display:block;font-family:var(--serif);font-size:32px;font-weight:700;line-height:1.1;margin-top:8px;overflow-wrap:anywhere}
+.pp-period{display:block;font-size:13.5px;font-weight:700}
+.pp-equiv{display:block;font-size:12px;color:var(--muted)}
+.pp-desc{display:block;font-size:13px;color:var(--muted);line-height:1.5;padding-top:12px;border-top:1px dashed var(--line);margin-top:4px}
+.pp-feat{display:grid;gap:7px;font-size:13px;line-height:1.4}
+.pp-feat span{display:grid;grid-template-columns:16px minmax(0,1fr);gap:6px}
+.pp-feat span::before{content:"✓";color:var(--good);font-weight:800}
+.pp-cta{display:block;margin-top:auto;padding-top:12px;font-size:13px;font-weight:800;color:var(--accent)}
+[data-theme=dark] .pp-cta{color:var(--gold-hi)}
+.prem-plan.sel .pp-cta{color:var(--gold)}
+.prem-checkout{border-color:var(--line)}
+.cmp{padding:0;overflow:hidden}
+.cmp-row{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr) minmax(0,1fr);gap:12px;align-items:center;padding:15px 22px;border-top:1px solid var(--line);font-size:14px}
+.cmp-row:first-child{border-top:0}
+.cmp-head{background:var(--surface2);font-size:11px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.cmp-k{font-weight:700}
+.cmp-cell{text-align:center;overflow-wrap:anywhere}
+.cmp-cell small{display:none}
+.cmp-pro{color:var(--accent);font-weight:800}
+[data-theme=dark] .cmp-pro{color:var(--gold-hi)}
+.hist{list-style:none;margin:14px 0 0;padding:0;display:grid;gap:8px}
+.hist li{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:13px 15px;border:1px solid var(--line);border-radius:15px;background:var(--surface2);min-width:0}
+.hist li>div{min-width:0;display:flex;flex-direction:column;gap:3px}
+.hist li>div:last-child{align-items:flex-end;text-align:right;flex-shrink:0}
+.hist small{font-size:11.5px;overflow-wrap:anywhere}
+.hist strong{overflow-wrap:anywhere}
+.faq{display:grid;gap:8px;margin-top:16px}
+.faq details{border:1px solid var(--line);border-radius:15px;background:var(--surface2);padding:0 16px}
+.faq summary{cursor:pointer;list-style:none;padding:14px 0;font-weight:700;display:flex;justify-content:space-between;align-items:center;gap:12px}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary::after{content:"+";font-size:20px;line-height:1;color:var(--gold);font-weight:700;transition:transform .25s var(--ease)}
+.faq details[open] summary::after{transform:rotate(45deg)}
+.faq details p{margin:0 0 14px;font-size:14px;color:var(--muted)}
+.perk-ic + div{min-width:0}
+.prem-cta .hint{margin:0}
+
+/* Drawer */
+.drawer-scrim{position:fixed;inset:0;z-index:38;background:rgba(6,12,22,.55);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);opacity:0;visibility:hidden;transition:opacity .35s var(--ease),visibility .35s}
+.drawer-scrim.open{opacity:1;visibility:visible}
+.drawer{position:fixed;top:0;right:0;bottom:0;z-index:39;width:min(340px,88vw);flex-direction:column;gap:2px;padding:calc(16px + env(safe-area-inset-top)) 16px calc(16px + env(safe-area-inset-bottom));background:var(--surface);border-left:1px solid var(--line);box-shadow:var(--shadow-lg);overflow-y:auto;overscroll-behavior:contain;transform:translateX(104%);visibility:hidden;transition:transform .42s var(--ease),visibility .42s}
+.drawer.open{transform:none;visibility:visible}
+body.drawer-open{overflow:hidden}
+.drawer-top{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:2px 2px 14px;border-bottom:1px solid var(--line);margin-bottom:10px}
+.drawer-top .brand{padding:0;font-size:17px;min-width:0}
+.drawer-top .brand small{display:block}
+.drawer-user{display:flex;align-items:center;gap:12px;padding:14px;margin:0 0 6px;border:1px solid var(--line);border-radius:18px;background:linear-gradient(145deg,var(--surface2),var(--surface))}
+.drawer-avatar{width:42px;height:42px;border-radius:14px;display:grid;place-items:center;flex-shrink:0;background:linear-gradient(150deg,#1d3557,#0a1729);color:#f1ead8}
+[data-theme=dark] .drawer-avatar{background:linear-gradient(150deg,var(--gold-hi),var(--gold));color:#0a1220}
+.drawer-who{min-width:0;flex:1;display:flex;flex-direction:column}
+.drawer-who strong{font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.drawer-who span{font-size:12px;color:var(--muted)}
+.drawer-sec{margin:16px 6px 6px;font-size:10.5px;font-weight:800;letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}
+.drawer-item{position:relative;display:flex;align-items:center;gap:12px;width:100%;border:1px solid transparent;background:none;color:var(--ink);padding:10px;border-radius:15px;text-align:left;cursor:pointer;transition:background .2s,border-color .2s,transform .2s var(--ease)}
+.drawer-item:hover{background:var(--surface2);border-color:var(--line)}
+.drawer-item:active{transform:scale(.99)}
+.drawer-item:focus-visible{outline:3px solid color-mix(in srgb,var(--gold) 55%,transparent);outline-offset:-2px}
+.drawer-item[aria-current]{background:var(--accent-soft);color:var(--accent);border-color:color-mix(in srgb,var(--accent) 22%,transparent)}
+[data-theme=dark] .drawer-item[aria-current]{color:var(--gold-hi);border-color:color-mix(in srgb,var(--gold) 30%,transparent)}
+.drawer-item[aria-current]::before{content:"";position:absolute;left:-16px;top:24%;bottom:24%;width:3px;border-radius:0 3px 3px 0;background:var(--gold)}
+.di-ic{width:36px;height:36px;border-radius:12px;display:grid;place-items:center;flex-shrink:0;background:var(--surface2);border:1px solid var(--line);color:var(--accent)}
+[data-theme=dark] .di-ic{color:var(--gold-hi)}
+.drawer-item[aria-current] .di-ic{background:var(--surface)}
+.di-txt{min-width:0;flex:1;display:flex;flex-direction:column;line-height:1.3}
+.di-txt b{font-size:14.5px;font-weight:700}
+.di-txt small{font-size:12px;color:var(--muted);margin-top:2px}
+.di-go{width:16px;height:16px;color:var(--muted);opacity:.7}
+.di-check{display:none;margin-left:auto;width:22px;height:22px;border-radius:50%;place-items:center;background:var(--accent);color:#fff;flex-shrink:0}
+[data-theme=dark] .di-check{background:var(--gold);color:#0a1220}
+.di-check .ic{width:13px;height:13px;stroke-width:3}
+.drawer-item[aria-current] .di-check{display:grid}
+.drawer-pro .di-ic{background:var(--gold-soft);color:var(--gold);border-color:color-mix(in srgb,var(--gold) 40%,var(--line))}
+.drawer-danger,.drawer-danger .di-ic{color:var(--bad)}
+.drawer-foot{margin:auto 0 0;padding:16px 6px 0;text-align:center;font-size:11.5px}
+
+/* Desktop keeps the sidebar; the mobile-only drawer and header are hidden above 860px */
+@media(max-width:1200px){.prem-plans{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:1100px){.prem-hero{grid-template-columns:1fr;gap:22px}}
+@media(max-width:860px){
+  .drawer-scrim{display:block}
+  .drawer{display:flex}
+  .examtop{top:68px}
+  .katex-display{overflow-x:auto;overflow-y:hidden;max-width:100%}
+  .prem-cta .btn{width:100%}
+  .prem-cta .hint{text-align:center}
+}
+@media(max-width:560px){
+  .prem-plans{grid-template-columns:1fr}
+  .prem-plan{padding:20px 18px 16px}
+  .pp-price{font-size:30px}
+  .cmp-head{display:none}
+  .cmp-row{grid-template-columns:1fr 1fr;row-gap:8px;padding:14px 16px}
+  .cmp-k{grid-column:1/-1;font-size:13px;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;font-weight:800}
+  .cmp-cell{display:flex;flex-direction:column;align-items:flex-start;text-align:left;gap:2px;font-size:15px}
+  .cmp-cell small{display:block;font-size:11px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+  .hist li{align-items:flex-start}
+  .ps-row .btn{width:100%}
+}
+@media(prefers-reduced-motion:reduce){.drawer,.drawer-scrim{transition:none}}
+/* ---------- Dashboard (CBT home) ---------- */
+.dash-top{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;margin:0 0 14px}
+.dash-title{margin:0;font-family:'Newsreader',Georgia,serif;font-size:clamp(24px,3vw,34px);letter-spacing:-.02em;color:var(--ink)}
+.dash-me{display:flex;align-items:center;gap:10px;font-weight:600;color:var(--ink)}
+.dash-tutor{display:flex;align-items:center;gap:14px;width:100%;margin:0 0 18px;padding:18px 22px;border:0;border-radius:var(--radius);background:linear-gradient(120deg,#0f3d3a 0%,#1f6f66 55%,#2f8f82 100%);color:#fff;text-align:left;cursor:pointer;font:inherit;box-shadow:0 10px 28px rgba(15,61,58,.25);transition:transform .15s}
+[data-theme=dark] .dash-tutor{background:linear-gradient(120deg,#1d2c52 0%,#1f4f6b 55%,#2a6f7a 100%)}
+.dash-tutor:hover{transform:translateY(-2px)}
+.dash-tutor:focus-visible{outline:3px solid #fff;outline-offset:3px}
+.dt-ic{font-size:26px;flex:0 0 auto}
+.dt-txt{display:flex;flex-direction:column;gap:2px;flex:1;min-width:0}
+.dt-txt strong{font-size:18px;color:#fff}
+.dt-txt small{opacity:.92;font-size:13px;color:#fff}
+.dt-go{font-size:22px;font-weight:800}
+.avatar{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:var(--accent);color:#fff;font-weight:800}
+.dash-banner{position:relative;overflow:hidden;border-radius:var(--radius);padding:26px 28px;background:linear-gradient(120deg,#0f3d3a 0%,#1f6f66 55%,#2f8f82 100%);color:#fff;margin-bottom:18px;box-shadow:var(--shadow)}
+[data-theme=dark] .dash-banner{background:linear-gradient(120deg,#1d2c52 0%,#1f4f6b 55%,#2a6f7a 100%)}
+.dash-banner h2{margin:0 0 6px;font-size:clamp(20px,2.6vw,28px);color:#fff}
+.dash-banner p{margin:0;opacity:.92}
+.dash-banner::after{content:"";position:absolute;right:-40px;bottom:-60px;width:240px;height:240px;border-radius:50%;background:rgba(255,255,255,.08);pointer-events:none}
+.dash-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:22px}
+.dash-tile{padding:16px 18px;display:flex;gap:12px;align-items:center}
+.dash-tile .ti{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;background:var(--accent-soft);color:var(--accent);font-weight:800;flex:none}
+.dash-tile small{display:block;font-size:12px;color:var(--muted)}
+.dash-tile strong{font-size:22px;color:var(--ink)}
+.dash-grid{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:18px;align-items:start}
+.dash-sec-h{display:flex;justify-content:space-between;align-items:center;margin:4px 0 12px;gap:10px}
+.dash-sec-h h3{margin:0}
+.subj-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.subj{padding:18px;display:flex;flex-direction:column;gap:6px}
+.subj h4{margin:0;font-size:17px;color:var(--ink)}
+.subj .subj-ic{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;font-weight:800;margin-bottom:4px;font-size:16px}
+.subj.s-math .subj-ic{background:#eceefe;color:#3f44c7}
+.subj.s-eng .subj-ic{background:#e6f5ee;color:#1d7a57}
+.subj.s-phy .subj-ic{background:#e6f0fb;color:#1f6fb8}
+.subj.s-chem .subj-ic{background:#fbf3df;color:#8f6212}
+[data-theme=dark] .subj.s-math .subj-ic{background:#2a3064;color:#c3c6ff}
+[data-theme=dark] .subj.s-eng .subj-ic{background:#1d3d30;color:#9fe3c4}
+[data-theme=dark] .subj.s-phy .subj-ic{background:#1d3550;color:#a9d3ff}
+[data-theme=dark] .subj.s-chem .subj-ic{background:#3d3218;color:#f3d89a}
+.subj .btn{margin-top:auto;width:100%}
+.hist-list{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.hist-list li{display:flex;justify-content:space-between;gap:12px;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--surface2)}
+.hist-list small{display:block;color:var(--muted)}
+.dring{position:relative;width:220px;height:220px;margin:6px auto 14px}
+.dring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.dring .track{fill:none;stroke:var(--line);stroke-width:10}
+.dring .meter{fill:none;stroke:var(--good);stroke-width:10;stroke-linecap:round;transition:stroke-dashoffset .6s var(--ease)}
+.dring-c{position:absolute;inset:0;display:grid;place-content:center;text-align:center}
+.dring-c strong{font-size:28px;color:var(--ink)}
+.dring-c span{color:var(--muted);font-size:13px}
+.dash-legend{display:grid;grid-template-columns:auto 1fr auto;gap:8px 10px;align-items:center;font-size:14px;color:var(--muted)}
+.dash-legend b{color:var(--ink)}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:8px}
+.dot.a{background:var(--good)}
+.dot.n{background:var(--line)}
+.dash-side .btn{width:100%;margin-top:14px}
+.dash-note{font-size:12px;color:var(--muted);margin:14px 0 0}
+.nav-soon{opacity:.55;cursor:not-allowed}
+.nav-soon em{font-style:normal;font-size:10px;letter-spacing:.08em;text-transform:uppercase;margin-left:auto;padding:2px 6px;border-radius:999px;background:var(--gold-soft);color:var(--gold)}
+.side-upgrade small{display:block;font-size:11px;color:var(--muted);font-weight:500}
+.admin-row-actions .btn{margin:2px 2px}
+.tabbar{grid-template-columns:repeat(5,1fr)!important}
+@media (max-width:1100px){.dash-grid{grid-template-columns:1fr}.dring{width:200px;height:200px}}
+@media (max-width:760px){.dash-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.subj-grid{grid-template-columns:1fr}.dash-banner{padding:20px}.dash-tile{padding:14px}.dash-tile strong{font-size:19px}}
+/* ---------- Owner control centre: tabs, profile, phone-friendly tables ---------- */
+.adm-tabs{display:flex;flex-wrap:wrap;gap:6px;margin:14px 0 4px}
+.adm-tab{border:1px solid var(--line);background:var(--surface);color:var(--muted);border-radius:999px;padding:7px 14px;font-weight:700;font-size:13px;cursor:pointer;font-family:inherit}
+.adm-tab[aria-selected=true]{background:var(--accent);color:#fff;border-color:var(--accent)}
+[data-theme=dark] .adm-tab[aria-selected=true]{color:#0a1220}
+.adm-tab[hidden],.adm-panel[hidden]{display:none}
+.adm-profile-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px}
+@media (max-width:720px){
+  .adm-panel .tbl thead{display:none}
+  .adm-panel .tbl,.adm-panel .tbl tbody,.adm-panel .tbl tr,.adm-panel .tbl td{display:block;width:100%}
+  .adm-panel .tbl tr{border:1px solid var(--line);border-radius:12px;padding:8px 12px;margin-bottom:10px;background:var(--surface)}
+  .adm-panel .tbl td{border:0;padding:4px 0;text-align:left;overflow-wrap:anywhere}
+  .adm-panel .tbl td[data-label]::before{content:attr(data-label);display:block;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-weight:700}
+  .adm-panel .tbl-wrap{overflow-x:visible}
+}
+</style>
 </head>
 <body>
+<svg class="sprite" aria-hidden="true"><defs>
+<symbol id="i-solve" viewBox="0 0 24 24"><path d="M18 5H6l6 7-6 7h12"/></symbol>
+<symbol id="i-explore" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M16.24 7.76l-2.12 6.36-6.36 2.12 2.12-6.36z"/></symbol>
+<symbol id="i-cbt" viewBox="0 0 24 24"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></symbol>
+<symbol id="i-about" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></symbol>
+<symbol id="i-camera" viewBox="0 0 24 24"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></symbol>
+<symbol id="i-image" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></symbol>
+<symbol id="i-moon" viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></symbol>
+<symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></symbol>
+<symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6L6 18M6 6l12 12"/></symbol>
+<symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6L9 17l-5-5"/></symbol>
+<symbol id="i-flag" viewBox="0 0 24 24"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><path d="M4 22v-7"/></symbol>
+<symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></symbol>
+<symbol id="i-flip" viewBox="0 0 24 24"><path d="M23 4v6h-6"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></symbol>
+<symbol id="i-grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></symbol>
+<symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></symbol>
+<symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></symbol>
+<symbol id="i-knexa" viewBox="0 0 48 48"><path d="M24 3.8 41.5 13.9v20.2L24 44.2 6.5 34.1V13.9L24 3.8Z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M17 14.5v19M31 14.5 18.5 24 31 33.5" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/><circle cx="34.5" cy="13.5" r="2.1" fill="#D7B573"/><circle cx="34.5" cy="34.5" r="2.1" fill="#D7B573"/></symbol>
+<symbol id="i-menu" viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h18"/></symbol>
+<symbol id="i-star" viewBox="0 0 24 24"><path d="M12 2.8l2.82 5.72 6.31.92-4.56 4.45 1.08 6.28L12 17.25l-5.65 2.97 1.08-6.28-4.56-4.45 6.31-.92L12 2.8z"/></symbol>
+<symbol id="i-download" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M7 10l5 5 5-5M12 15V3"/></symbol>
+<symbol id="i-switch" viewBox="0 0 24 24"><path d="M16 3l4 4-4 4M20 7H4"/><path d="M8 21l-4-4 4-4M4 17h16"/></symbol>
+<symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3M12 17h.01"/></symbol>
+<symbol id="i-logout" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5M21 12H9"/></symbol>
+<symbol id="i-chev" viewBox="0 0 24 24"><path d="M9 18l6-6-6-6"/></symbol>
+</defs></svg>
 
-    <header class="gh-header">
-        <div class="header-brand">
-            <div class="logo-mark" aria-hidden="true">
-                <svg width="32" height="32" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
-                    <rect width="32" height="32" rx="8" fill="#161b22" stroke="#30363d"/>
-                    <path d="M8 10h4l4 6 4-6h4v12h-3v-7l-5 7-5-7v7H8V10z" fill="#58a6ff"/>
-                </svg>
-            </div>
-            <span class="gh-title">Developer Workspace</span>
+<div class="shell">
+<aside class="side" aria-label="Main navigation">
+  <div class="brand"><div class="mark" aria-hidden="true"><svg><use href="#i-knexa"/></svg></div><div>Knexa AI<small>LEARN WITH CLARITY</small></div></div>
+  <button class="nav-item" data-go="dashboard"><svg class="ic"><use href="#i-cbt"/></svg>Dashboard</button>
+  <button class="nav-item" data-go="solve"><svg class="ic"><use href="#i-solve"/></svg>Solve</button>
+  <button class="nav-item" data-go="explore"><svg class="ic"><use href="#i-explore"/></svg>Practice topics</button>
+  <button class="nav-item" data-go="cbt"><svg class="ic"><use href="#i-cbt"/></svg>CBT exam</button>
+  <button class="nav-item" data-go="about"><svg class="ic"><use href="#i-about"/></svg>About and install</button>
+  <button class="nav-item" data-go="premium"><svg class="ic"><use href="#i-star"/></svg>Premium</button>
+  <button class="nav-item" data-act="account-open"><svg class="ic"><use href="#i-user"/></svg>Account and Pro</button>
+  <button class="nav-item" data-act="admin-open" id="adminNav" hidden><svg class="ic"><use href="#i-shield"/></svg>Private admin</button>
+  <button class="nav-item nav-soon" type="button" disabled><svg class="ic"><use href="#i-solve"/></svg>AI tutor<em>Soon</em></button>
+  <button class="nav-item nav-soon" type="button" disabled><svg class="ic"><use href="#i-about"/></svg>My progress<em>Soon</em></button>
+  <button class="nav-item nav-soon" type="button" disabled><svg class="ic"><use href="#i-explore"/></svg>Learning notebook<em>Soon</em></button>
+  <button class="nav-item nav-soon" type="button" disabled><svg class="ic"><use href="#i-cbt"/></svg>Study planner<em>Soon</em></button>
+  <button class="nav-item side-upgrade" id="sideUpgrade" data-go="premium" hidden><svg class="ic"><use href="#i-star"/></svg><span>Upgrade to Pro<small>Unlock more features</small></span></button>
+  <div class="spacer"></div>
+  <button class="nav-item" data-act="theme" aria-label="Toggle theme"></button>
+</aside>
+
+<div class="main">
+<header class="mtop">
+  <div class="brand"><div class="mark" aria-hidden="true"><svg><use href="#i-knexa"/></svg></div><span>Knexa AI</span></div>
+  <button class="icon-btn" id="menuBtn" type="button" data-act="drawer-open" aria-label="Open menu" aria-expanded="false" aria-controls="drawer"><svg class="ic" aria-hidden="true"><use href="#i-menu"/></svg></button>
+</header>
+
+<main class="page">
+
+<!-- SOLVE -->
+<section class="view dash" data-view="dashboard" id="view-dashboard" hidden>
+  <div class="dash-top">
+    <div><p class="eyebrow">Your CBT dashboard</p><h1 class="dash-title" id="dashGreeting">Welcome back!</h1></div>
+    <div class="dash-me"><span class="avatar" id="dashAvatar" aria-hidden="true">K</span></div>
+  </div>
+  <button class="dash-tutor" type="button" data-go="solve">
+    <span class="dt-ic" aria-hidden="true">✦</span>
+    <span class="dt-txt"><strong>Knex aAI tutor</strong><small>Ask any question, and get a worked solution</small></span>
+    <span class="dt-go" aria-hidden="true">→</span>
+  </button>
+  <div class="card pad dash-signed-out" id="dashSignedOut" hidden>
+    <h3 style="margin-top:0">Sign in to see your dashboard</h3>
+    <p class="hint">Your exam statistics, progress and history are saved to your Knexa account.</p>
+    <button class="btn primary" id="dashSignIn" type="button">Sign in or create a Knexa ID</button>
+  </div>
+  <div id="dashBody" hidden>
+    <div class="dash-stats">
+      <div class="card dash-tile"><span class="ti" aria-hidden="true">▮</span><div><small>Total attempts</small><strong id="dashAttempts">0</strong></div></div>
+      <div class="card dash-tile"><span class="ti" aria-hidden="true">✓</span><div><small>Average score</small><strong id="dashAverage">—</strong></div></div>
+      <div class="card dash-tile"><span class="ti" aria-hidden="true">◷</span><div><small>Time spent</small><strong id="dashTime">0m</strong></div></div>
+      <div class="card dash-tile"><span class="ti" aria-hidden="true">★</span><div><small>Best score</small><strong id="dashBest">—</strong></div></div>
+    </div>
+    <div class="dash-grid">
+      <div class="dash-main">
+        <div class="dash-sec-h"><h3>Available examinations</h3><button class="btn sm ghost" data-go="cbt" type="button">View all →</button></div>
+        <div class="subj-grid" id="dashSubjects"></div>
+        <div class="dash-sec-h mt2"><h3>Examination history</h3></div>
+        <div id="dashHistory"></div>
+      </div>
+      <aside class="dash-side">
+        <div class="card pad">
+          <div class="dash-sec-h"><h3>Your exam progress</h3></div>
+          <div class="dring" aria-hidden="true">
+            <svg viewBox="0 0 120 120"><circle class="track" cx="60" cy="60" r="50"/><circle class="meter" id="dashMeter" cx="60" cy="60" r="50" stroke-dasharray="314.16" stroke-dashoffset="314.16"/></svg>
+            <div class="dring-c"><strong id="dashRingText">—</strong><span>Questions</span></div>
+          </div>
+          <div class="dash-legend">
+            <span><i class="dot a"></i>Answered</span><b id="dashAnswered">0</b>
+            <span><i class="dot n"></i>Not answered</span><b id="dashNotAnswered">0</b>
+          </div>
+          <button class="btn primary" id="dashContinue" type="button">Start an exam ▶</button>
+          <p class="dash-note">Progress shows your current exam. Statistics count completed exams from the date this dashboard was added.</p>
         </div>
-        <nav class="gh-nav" aria-label="Main navigation">
-            <a href="index.html" class="nav-link active" aria-current="page">Overview</a>
-            <a href="projects.html" class="nav-link">Repositories</a>
-            <a href="about.html" class="nav-link">Profile</a>
-        </nav>
-    </header>
+      </aside>
+    </div>
+  </div>
+</section>
+<section class="view" data-view="solve" id="view-solve">
+  <div class="pagehead"><p class="eyebrow">AI tutor</p><h1>Understand the why, not just the answer.</h1><p class="lead">Type a question or photograph it. Receive a clear, worked solution.</p></div>
+  <div class="grid2">
+    <div class="card pad">
+      <label class="label" for="question">Your question</label>
+      <textarea id="question" maxlength="6000" placeholder="Type a question, equation or concept. Example: Solve 3x + 7 = 22"></textarea>
+      <div class="row between mt2"><span class="hint">Ctrl/Cmd + Enter to solve</span><span class="hint" id="charCount">0 / 6000</span></div>
+      <div class="attach" id="dropzone">
+        <button class="btn soft" data-act="open-cam"><svg class="ic"><use href="#i-camera"/></svg>Camera</button>
+        <button class="btn" data-act="pick-file"><svg class="ic"><use href="#i-image"/></svg>Upload photo</button>
+        <span class="hint">Or drop or paste an image. Photos are optimised on your device before sending.</span>
+        <input id="fileInput" type="file" accept="image/png,image/jpeg,image/webp" hidden>
+        <input id="cameraInput" type="file" accept="image/*" capture="environment" hidden>
+      </div>
+      <div id="imagePreview"></div>
+      <label class="label mt" for="level">Learning level</label>
+      <select id="level">
+        <option>Secondary school</option><option>Junior secondary</option><option>Senior secondary / WAEC</option>
+        <option>UTME candidate</option><option>University</option><option>Independent learner</option>
+      </select>
+      <div class="row between mt"><button class="btn ghost" data-act="clear">Clear</button><button class="btn primary" id="solveBtn" data-act="solve">Solve question</button></div>
+      <div id="solveError"></div>
+      <div class="mt"><div class="label">Try a sample</div><div class="chips">
+        <button class="chip" data-act="sample" data-q="Solve 3x + 7 = 22 and verify the answer.">Linear equation</button>
+        <button class="chip" data-act="sample" data-q="A car travels 150 km in 2.5 hours. Calculate its average speed.">Average speed</button>
+        <button class="chip" data-act="sample" data-q="Explain the difference between ionic and covalent bonding with examples.">Bonding</button>
+        <button class="chip" data-act="sample" data-q="Differentiate y = 3x^2 + 4x - 5 with respect to x.">Differentiation</button>
+      </div></div>
+    </div>
 
-    <main class="gh-container">
-        <div class="layout-grid">
+    <div class="card solcard" id="solCard">
+      <div class="pad">
+        <div class="solcard-head"><div><h2>Worked solution</h2><p class="hint" style="margin:3px 0 0">Step-by-step, with the reasoning shown</p></div></div>
+        <div id="solArea"><div class="empty"><div class="big">∑</div><h3>Your solution appears here</h3><span>Ask a question or add a photo to begin.</span></div></div>
+      </div>
+    </div>
+  </div>
+</section>
 
-            <section class="main-content">
-                <article class="gh-card readme-card">
-                    <div class="card-eyebrow">
-                        <span class="eyebrow-icon" aria-hidden="true">📄</span>
-                        <span class="eyebrow-label">README.md</span>
-                    </div>
-                    <h1 class="hero-heading">Welcome to my<br><span class="accent-text">developer portfolio.</span></h1>
-                    <p class="hero-body">This workspace models GitHub's UI patterns to master industry-standard interface design. Every component here is intentional — built, inspected, and refined.</p>
-                    <div class="card-meta">
-                        <span class="meta-tag">UI Engineering</span>
-                        <span class="meta-tag">Dark Mode</span>
-                        <span class="meta-tag">CSS Animation</span>
-                    </div>
-                </article>
+<!-- EXPLORE -->
+<section class="view" data-view="explore" id="view-explore" hidden>
+  <div class="pagehead"><p class="eyebrow">Practice</p><h1>Explore topics</h1><p class="lead">Choose a topic to receive a fresh practice question with a hint.</p></div>
+  <div class="card pad">
+    <div class="label">Mathematics</div><div class="tgrid" id="gMath"></div>
+    <div class="label">Physics</div><div class="tgrid" id="gPhys"></div>
+    <div class="label">Chemistry</div><div class="tgrid" id="gChem"></div>
+    <div class="ctrl">
+      <input id="customTopic" class="field" maxlength="200" placeholder="Or enter your own topic" aria-label="Custom topic">
+      <select id="topicDiff" aria-label="Difficulty"><option>Beginner</option><option selected>Intermediate</option><option>Advanced</option></select>
+      <button class="btn primary" data-act="gen-topic">Generate</button>
+    </div>
+    <div id="topicResult"></div>
+  </div>
+</section>
 
-                <article class="gh-card activity-card">
-                    <h2 class="card-title">Recent Activity</h2>
-                    <ul class="activity-list" aria-label="Recent commits">
-                        <li class="activity-item">
-                            <span class="activity-dot" aria-hidden="true"></span>
-                            <span class="activity-text">Refactored <code>style.css</code> — merged duplicate rules</span>
-                            <time class="activity-time" datetime="2026-06-08">yesterday</time>
-                        </li>
-                        <li class="activity-item">
-                            <span class="activity-dot" aria-hidden="true"></span>
-                            <span class="activity-text">Added responsive breakpoints to <code>layout-grid</code></span>
-                            <time class="activity-time" datetime="2026-06-07">2 days ago</time>
-                        </li>
-                        <li class="activity-item">
-                            <span class="activity-dot" aria-hidden="true"></span>
-                            <span class="activity-text">Fixed double-underline conflict on <code>.nav-link.active</code></span>
-                            <time class="activity-time" datetime="2026-06-06">3 days ago</time>
-                        </li>
-                    </ul>
-                </article>
-            </section>
-
-            <aside class="sidebar-content" aria-label="Profile sidebar">
-                <div class="gh-card profile-card">
-                    <div class="avatar-wrap">
-                        <img src="https://placehold.co/96x96/161b22/58a6ff?text=Dev" alt="Developer avatar" class="avatar-img" width="96" height="96">
-                        <div class="avatar-ring" aria-hidden="true"></div>
-                    </div>
-                    <h2 class="profile-name">dev.user</h2>
-                    <p class="profile-bio">Building interfaces one component at a time.</p>
-
-                    <dl class="profile-details">
-                        <div class="detail-row">
-                            <dt class="detail-label">
-                                <svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
-                                    <path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/>
-                                </svg>
-                                Location
-                            </dt>
-                            <dd class="detail-value">Earth Grid</dd>
-                        </div>
-                        <div class="detail-row">
-                            <dt class="detail-label">
-                                <svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
-                                    <path d="M8 9.5a1.5 1.5 0 100-3 1.5 1.5 0 000 3z"/>
-                                    <path fill-rule="evenodd" d="M8 0a8 8 0 100 16A8 8 0 008 0zM1.5 8a6.5 6.5 0 1113 0 6.5 6.5 0 01-13 0z"/>
-                                </svg>
-                                Status
-                            </dt>
-                            <dd class="detail-value status-value">
-                                <span class="status-pulse-dot" aria-label="Active"></span>
-                                Coding Daily
-                            </dd>
-                        </div>
-                    </dl>
-                </div>
-
-                <div class="gh-card stats-card">
-                    <h3 class="card-title">Stats</h3>
-                    <div class="stats-grid">
-                        <div class="stat-item">
-                            <span class="stat-number">12</span>
-                            <span class="stat-label">Repos</span>
-                        </div>
-                        <div class="stat-item">
-                            <span class="stat-number">48</span>
-                            <span class="stat-label">Commits</span>
-                        </div>
-                        <div class="stat-item">
-                            <span class="stat-number">3</span>
-                            <span class="stat-label">PRs</span>
-                        </div>
-                    </div>
-                </div>
-            </aside>
-
+<!-- CBT -->
+<section class="view" data-view="cbt" id="view-cbt" hidden>
+  <div id="examSetup">
+    <div class="pagehead"><p class="eyebrow">Computer-based test</p><h1>Practise under exam conditions.</h1><p class="lead">A timed multiple-choice exam, marked instantly with a full explanation for every question.</p></div>
+    <div class="card setup">
+      <div class="block-s"><h3>1. What do you want to practise?</h3>
+        <div class="chips" id="subjChips">
+          <button class="chip" data-act="subj" data-t="Mathematics">Mathematics</button>
+          <button class="chip" data-act="subj" data-t="WAEC Physics: Mechanics">Physics</button>
+          <button class="chip" data-act="subj" data-t="Chemistry: Stoichiometry and chemical calculations">Chemistry</button>
+          <button class="chip" data-act="subj" data-t="Biology">Biology</button>
+          <button class="chip" data-act="subj" data-t="Algebra">Algebra</button>
+          <button class="chip" data-act="subj" data-t="Trigonometry">Trigonometry</button>
+          <button class="chip" data-act="subj" data-t="University Calculus: Differentiation">Calculus</button>
+          <button class="chip" data-act="subj" data-t="Organic chemistry">Organic chemistry</button>
         </div>
-    </main>
+        <label class="label mt" for="examTopic">Or describe it</label>
+        <textarea id="examTopic" rows="2" maxlength="300"></textarea>
+      </div>
+      <div class="block-s"><h3>2. Questions, time and difficulty</h3>
+        <div class="row wrap mt">
+          <div><label class="label" for="examCount">Number of questions</label><input id="examCount" class="field" type="number" min="5" max="50" step="1" value="20" inputmode="numeric" aria-describedby="examCountHelp"><small id="examCountHelp" class="hint">Any number from 5 to 50.</small></div>
+        </div>
+        <div class="choices mt" id="durChoices">
+          <button class="choice" data-act="dur" data-min="10">10 min</button><button class="choice" data-act="dur" data-min="15">15 min</button>
+          <button class="choice on" data-act="dur" data-min="20">20 min</button><button class="choice" data-act="dur" data-min="30">30 min</button>
+          <button class="choice" data-act="dur" data-min="45">45 min</button><button class="choice" data-act="dur" data-min="60">60 min</button>
+        </div>
+        <div class="row wrap mt">
+          <div><label class="label" for="customDur">Custom (1 to 180 min)</label><input id="customDur" class="field" type="number" min="1" max="180" inputmode="numeric" placeholder="minutes"></div>
+          <div><label class="label" for="examDiff">Difficulty</label><select id="examDiff"><option>Beginner</option><option selected>Intermediate</option><option>Advanced</option></select></div>
+          <div><label class="label" for="examLevel">Learning level</label><select id="examLevel"><option>Secondary school</option><option>Junior secondary</option><option>Senior secondary / WAEC</option><option>UTME candidate</option><option>University</option><option>Independent learner</option></select></div>
+        </div>
+        <div class="sum mt" id="examSum"></div>
+      </div>
+      <div class="block-s">
+        <button class="btn primary block" id="startBtn" data-act="start-exam">Generate and start exam</button>
+        <div id="examErr"></div>
+        <p class="hint mt2">The timer starts only once your exam is ready.</p>
+      </div>
+    </div>
+  </div>
 
-    <footer class="gh-footer">
-        <p>© <span id="year"></span> Developer Workspace. Built for learning.</p>
-    </footer>
+  <div id="examActive" hidden>
+    <div class="examtop">
+      <div class="inner">
+        <div class="examtitle"><b id="exTitle">Exam</b><span class="hint" id="exMeta"></span></div>
+        <div class="row">
+          <div class="timer" id="timerBox"><svg class="ic"><use href="#i-clock"/></svg><span id="timer">00:00</span></div>
+          <button class="btn primary sm" data-act="submit-open">Submit</button>
+        </div>
+      </div>
+      <div class="bar mt2"><i id="examProg"></i></div>
+    </div>
+    <div class="exgrid">
+      <section class="card pad">
+        <div class="qmeta"><span id="qPos"></span><span id="qTopic"></span></div>
+        <div class="qtext" id="qText"></div>
+        <div id="qOpts"></div>
+        <label class="flag"><input type="checkbox" id="flagBox"><svg class="ic"><use href="#i-flag"/></svg>Mark for review</label>
+      </section>
+      <aside class="card pad aside-nav">
+        <h3>Questions</h3><p class="hint" id="ansLabel"></p>
+        <div class="numgrid"></div>
+        <div class="legend"><span>Blue: answered</span><span>Gold bar: flagged</span></div>
+      </aside>
+    </div>
+    <div class="examfoot">
+      <button class="btn" data-act="prev">Back</button>
+      <button class="btn only-m" data-act="open-nav"><svg class="ic"><use href="#i-grid"/></svg>Questions</button>
+      <button class="btn primary" data-act="next">Next</button>
+    </div>
+  </div>
 
-    <script>
-        document.getElementById('year').textContent = new Date().getFullYear();
-    </script>
+  <div id="examResults" hidden></div>
+</section>
 
+<!-- PREMIUM -->
+<section class="view" data-view="premium" id="view-premium" hidden>
+  <div class="prem-hero">
+    <div>
+      <p class="eyebrow">Knexa Pro</p>
+      <h1>More room to practise, every day.</h1>
+      <p class="lead">Higher daily limits for AI solving, photo solutions, practice topics and timed CBT exams. Choose the Pro period that fits your study calendar.</p>
+      <div class="prem-cta"><button class="btn primary" type="button" data-act="prem-scroll">View Pro plans</button><span class="hint">Secure payment through Paystack · no automatic renewal</span></div>
+    </div>
+    <ul class="prem-perks">
+      <li><span class="perk-ic" aria-hidden="true">∑</span><div><b>Higher daily limits</b><small>Solve more questions each day without waiting for the reset.</small></div></li>
+      <li><span class="perk-ic" aria-hidden="true">▣</span><div><b>Photo solutions</b><small>Photograph a printed or handwritten question and receive a worked solution.</small></div></li>
+      <li><span class="perk-ic" aria-hidden="true">✓</span><div><b>Timed CBT exams</b><small>Practise under exam conditions with instant marking and explanations.</small></div></li>
+    </ul>
+  </div>
+
+  <section class="card pad prem-status mt" id="premStatus" aria-live="polite"><div class="loading"><span class="spin" aria-hidden="true"></span><span>Loading your plan…</span></div></section>
+
+  <section class="mt3" id="premPlansSec">
+    <div class="sec-head"><p class="eyebrow">Pro periods</p><h2>Choose how long you study</h2><p class="hint">Prices are in Naira and paid once for each period. Pro access ends when the period does, unless you buy another.</p></div>
+    <div id="premPlans" class="prem-plans" aria-live="polite"><p class="hint">Loading plans…</p></div>
+    <div class="card pad prem-checkout mt" id="premCheckout">
+      <div class="row between wrap"><div><div class="lbl2">Selected plan</div><strong id="premSelected">—</strong></div><span class="badge plan">Paystack</span></div>
+      <label class="label mt" for="premEmail">Email for your receipt</label>
+      <input class="field" id="premEmail" type="email" maxlength="320" placeholder="you@example.com" autocomplete="email" required aria-describedby="premEmailHint">
+      <p class="hint" id="premEmailHint">Required. Paystack sends your receipt to this address.</p>
+      <button class="btn primary block mt" id="premPayBtn" type="button" disabled>Continue with Paystack</button>
+      <p class="hint mt2">You will finish payment on Paystack's secure checkout and return to Knexa. Pro activates once Knexa verifies the payment.</p>
+      <div id="premMsg" aria-live="polite"></div>
+    </div>
+  </section>
+
+  <section class="mt3">
+    <div class="sec-head"><p class="eyebrow">Compare</p><h2>Free and Pro at a glance</h2><p class="hint">Daily limits apply per Knexa account and reset each day in Lagos time.</p></div>
+    <div class="card cmp" id="premCompare"></div>
+  </section>
+
+  <section class="card pad mt3">
+    <div class="sec-head"><p class="eyebrow">Billing</p><h2>Payment history</h2></div>
+    <div id="premHistory"><p class="hint">Sign in to see your payments.</p></div>
+  </section>
+</section>
+
+<!-- ABOUT -->
+<section class="view" data-view="about" id="view-about" hidden>
+  <div class="pagehead"><p class="eyebrow">About</p><h1>Learning built around understanding.</h1><p class="lead">Knexa AI takes you from a question to a clear explanation, then from practice to confidence.</p></div>
+  <div class="about">
+    <div class="card"><div class="sym">∑</div><h3 class="mt2">Step-by-step solving</h3><p>Structured working, the key principle and a verification step, all typeset clearly.</p></div>
+    <div class="card"><div class="sym">▣</div><h3 class="mt2">Camera and photos</h3><p>Photograph a printed or handwritten question and receive a worked solution.</p></div>
+    <div class="card"><div class="sym">✓</div><h3 class="mt2">Instant CBT marking</h3><p>See your score, topic breakdown, strengths, focus areas and explanations at once.</p></div>
+  </div>
+  <div class="card pad mt"><h3>A tutor.</h3><p class="muted" style="margin:0">Use Knexa AI as a personal tutor: ask why a step works, request a simpler explanation, and practise until the method feels natural.</p></div>
+  <div class="card pad mt" id="pwaInstallCard">
+    <div class="row between wrap"><div><p class="eyebrow">Your learning space</p><h2>Install Knexa AI</h2><p class="lead" style="font-size:14px;margin-top:6px">Add Knexa to your device for a focused, app-like experience from your home screen or desktop.</p></div><button class="btn primary" id="installBtn" type="button">Install Knexa</button></div>
+    <p class="hint mt2" id="installStatus" aria-live="polite">Installation options will appear here based on your browser.</p>
+    <div class="install-steps">
+      <div class="install-step"><b>Android</b>Open Knexa in Chrome, then choose <strong>Install app</strong> or <strong>Add to Home screen</strong> from the browser menu.</div>
+      <div class="install-step"><b>iPhone and iPad</b>Open Knexa in Safari, tap <strong>Share</strong>, then select <strong>Add to Home Screen</strong>.</div>
+      <div class="install-step"><b>Desktop</b>In a supported browser, use the install icon in the address bar or choose <strong>Install Knexa AI</strong> from the browser menu.</div>
+    </div>
+  </div>
+  <div class="card pad mt" id="helpCard">
+    <p class="eyebrow">Help and support</p>
+    <h2>Answers to common questions</h2>
+    <div class="faq">
+      <details><summary>How do I recover my account?</summary><p>Open the menu, choose <strong>Profile / Account</strong>, then select <strong>Recover account or reset access code</strong>. You will need your Knexa ID and your private recovery code.</p></details>
+      <details><summary>I lost my recovery code. What now?</summary><p>The recovery code is shown only once when the account is created, and Knexa cannot retrieve it for you. If you still know your access code, sign in and keep your credentials somewhere safe.</p></details>
+      <details><summary>How does Knexa Pro work?</summary><p>Pro is bought as a one-off period: one, three, six or twelve months. It does not renew automatically. Buying again before your period ends adds the new time after your current expiry date.</p></details>
+      <details><summary>My payment is not showing as Pro yet.</summary><p>Paystack confirms payments automatically after checkout, and Pro activates once Knexa verifies the payment. Check the payment history under Premium. A payment marked as pending can take a few minutes to update.</p></details>
+      <details><summary>How do I install Knexa on my phone?</summary><p>Open the menu and choose <strong>Install App</strong>, or follow the steps in the install guide above. On iPhone, use Safari and choose Add to Home Screen.</p></details>
+    </div>
+    <div style="margin-top:22px;padding-top:18px;border-top:1px solid var(--line);display:grid;gap:10px">
+  <p class="eyebrow" style="margin:0">Contact us</p>
+  <p style="margin:0;font-size:14px">
+    Email: <a class="link" href="mailto:kingobiora16@gmail.com">kingobiora16@gmail.com</a>
+  </p>
+  <p style="margin:0;font-size:14px">
+    Phone: <a class="link" href="tel:+2348168199487">+2348168199487</a> 
+  </p>
+  <p class="hint" style="margin:10px 0 0">Copyright © 2026 Knexa Technologies. All rights reserved.</p>
+    </div>
+  </div>
+</section>
+
+</main>
+</div>
+</div>
+
+<nav class="tabbar" aria-label="Mobile navigation">
+  <button class="tab" data-go="dashboard"><svg class="ic"><use href="#i-cbt"/></svg>Dashboard</button>
+  <button class="tab" data-go="solve"><svg class="ic"><use href="#i-solve"/></svg>Solve</button>
+  <button class="tab" data-go="explore"><svg class="ic"><use href="#i-explore"/></svg>Practice</button>
+  <button class="tab" data-go="cbt"><svg class="ic"><use href="#i-cbt"/></svg>Exam</button>
+  <button class="tab" data-go="about"><svg class="ic"><use href="#i-about"/></svg>About</button>
+</nav>
+
+<div class="drawer-scrim" id="drawerScrim" data-act="drawer-close" aria-hidden="true"></div>
+<aside class="drawer" id="drawer" role="dialog" aria-modal="true" aria-label="Main menu" aria-hidden="true">
+  <div class="drawer-top">
+    <div class="brand"><div class="mark" aria-hidden="true"><svg><use href="#i-knexa"/></svg></div><div>Knexa AI<small>LEARN WITH CLARITY</small></div></div>
+    <button class="icon-btn" id="drawerClose" type="button" data-act="drawer-close" aria-label="Close menu"><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg></button>
+  </div>
+  <div class="drawer-user">
+    <span class="drawer-avatar" aria-hidden="true"><svg class="ic"><use href="#i-user"/></svg></span>
+    <div class="drawer-who"><strong id="drawerName">Guest</strong><span id="drawerPlan">Sign in to sync your plan</span></div>
+    <span class="badge plan" id="drawerBadge" data-plan="free" hidden>FREE</span>
+  </div>
+  <nav class="drawer-nav" aria-label="Menu">
+  <button class="nav-item" data-go="dashboard"><svg class="ic"><use href="#i-cbt"/></svg>Dashboard</button>
+    <p class="drawer-sec">Account</p>
+    <button class="drawer-item" type="button" data-act="drawer-account"><span class="di-ic"><svg class="ic"><use href="#i-user"/></svg></span><span class="di-txt"><b>Profile / Account</b><small>Knexa ID, sign-in and recovery</small></span><svg class="ic di-go" aria-hidden="true"><use href="#i-chev"/></svg></button>
+    <button class="drawer-item" type="button" data-act="drawer-mode"><span class="di-ic"><svg class="ic"><use href="#i-switch"/></svg></span><span class="di-txt"><b>Account mode</b><small>Sign in with a different Knexa ID</small></span><svg class="ic di-go" aria-hidden="true"><use href="#i-chev"/></svg></button>
+    <button class="drawer-item" type="button" data-act="install"><span class="di-ic"><svg class="ic"><use href="#i-download"/></svg></span><span class="di-txt"><b>Install App</b><small id="drawerInstallSub">Add Knexa to your home screen</small></span><svg class="ic di-go" aria-hidden="true"><use href="#i-chev"/></svg></button>
+
+    <p class="drawer-sec">Appearance</p>
+    <button class="drawer-item" type="button" data-act="theme-set" data-set-theme="dark"><span class="di-ic"><svg class="ic"><use href="#i-moon"/></svg></span><span class="di-txt"><b>Dark mode</b><small>Easier on the eyes at night</small></span><i class="di-check" aria-hidden="true"><svg class="ic"><use href="#i-check"/></svg></i></button>
+    <button class="drawer-item" type="button" data-act="theme-set" data-set-theme="light"><span class="di-ic"><svg class="ic"><use href="#i-sun"/></svg></span><span class="di-txt"><b>Light mode</b><small>Bright paper-style reading</small></span><i class="di-check" aria-hidden="true"><svg class="ic"><use href="#i-check"/></svg></i></button>
+
+    <p class="drawer-sec">Subscription</p>
+    <button class="drawer-item drawer-pro" type="button" data-act="drawer-premium" id="drawerPremium"><span class="di-ic"><svg class="ic"><use href="#i-star"/></svg></span><span class="di-txt"><b>Premium / Upgrade to Pro</b><small id="drawerPremiumSub">Compare plans and pay with Paystack</small></span><svg class="ic di-go" aria-hidden="true"><use href="#i-chev"/></svg></button>
+
+    <p class="drawer-sec">Other</p>
+    <button class="drawer-item" type="button" data-act="drawer-help"><span class="di-ic"><svg class="ic"><use href="#i-help"/></svg></span><span class="di-txt"><b>Help and Support</b><small>Answers to common questions</small></span><svg class="ic di-go" aria-hidden="true"><use href="#i-chev"/></svg></button>
+    <button class="drawer-item drawer-danger" type="button" data-act="logout" id="logoutItem" hidden><span class="di-ic"><svg class="ic"><use href="#i-logout"/></svg></span><span class="di-txt"><b>Logout</b><small>Sign out on this device</small></span></button>
+  </nav>
+  <p class="drawer-foot hint">Knexa AI · Learn with clarity</p>
+</aside>
+
+<dialog id="camDlg" class="cam" aria-label="Camera">
+  <div class="dlg">
+    <div id="camLive"><video id="camVideo" playsinline muted autoplay></video></div>
+    <div id="camReview" hidden><img id="camStill" alt="Captured photo"></div>
+    <div id="camErr"></div>
+    <div class="dactions" id="camBtnsLive"><button class="btn ghost" data-act="cam-close">Cancel</button><button class="btn" data-act="cam-flip"><svg class="ic"><use href="#i-flip"/></svg>Flip</button><button class="btn primary" data-act="cam-shot"><svg class="ic"><use href="#i-camera"/></svg>Capture</button></div>
+    <div class="dactions" id="camBtnsReview" hidden><button class="btn" data-act="cam-retake">Retake</button><button class="btn primary" data-act="cam-use">Use photo</button></div>
+  </div>
+</dialog>
+
+<dialog id="confirmDlg"><div class="dlg"><h3>Submit examination?</h3><p class="muted" id="confirmText"></p>
+  <div class="dactions"><button class="btn" data-act="close-dlg">Go back</button><button class="btn primary" data-act="confirm-submit">Submit now</button></div></div></dialog>
+
+<dialog id="navDlg"><div class="dlg"><h3>Jump to question</h3><p class="hint" id="ansLabel2"></p><div class="numgrid"></div>
+  <div class="dactions"><button class="btn primary" data-act="close-dlg">Done</button></div></div></dialog>
+
+<dialog id="accountDlg" aria-labelledby="accountTitle" style="width:min(760px,calc(100% - 24px))">
+  <div class="dlg">
+    <div class="dlg-head">
+      <div><p class="eyebrow">Knexa account</p><h2 id="accountTitle">Your learning plan</h2></div>
+      <button class="btn ghost sm" data-act="account-close" aria-label="Close account"><svg class="ic"><use href="#i-x"/></svg></button>
+    </div>
+    <div id="accountStatus" class="notice">Sign in to access your account and learning plan.</div>
+
+    <div id="authForms" class="card pad mt" style="box-shadow:none">
+      <div class="row" style="gap:8px">
+        <button class="btn primary" id="showLogin" type="button">Sign in</button>
+        <button class="btn" id="showSignup" type="button">Create Knexa ID</button>
+      </div>
+      <form id="authForm" class="mt">
+        <div id="loginFields">
+          <label class="label" for="authKnexaId">Knexa ID</label>
+          <input id="authKnexaId" class="field" required autocomplete="username" maxlength="32" placeholder="KNX-ABCD-2345">
+          <label class="label mt" for="authAccessCode">Private access code</label>
+          <input id="authAccessCode" type="password" class="field" required minlength="8" autocomplete="current-password">
+        </div>
+        <div id="createFields" hidden><p class="hint">Knexa creates your unique ID, access code and private recovery code automatically. Save them securely when they appear.</p></div>
+        <button class="btn primary block mt" id="authSubmit" type="submit">Sign in</button>
+        <button class="btn ghost block mt2" id="showRecovery" type="button">Recover account or reset access code</button>
+        <div id="tsBox" class="mt" hidden></div>
+      </form>
+      <form id="recoveryForm" class="mt" hidden>
+        <h3>Secure account recovery</h3>
+        <label class="label">Knexa ID</label><input id="recoverId" class="field" required maxlength="32" placeholder="KNX-ABCD-2345">
+        <label class="label mt">Private recovery code</label><input id="recoverCode" class="field" required maxlength="128">
+        <label class="label mt">New access code</label><input id="recoverNewCode" type="password" class="field" required minlength="8" maxlength="64">
+        <button class="btn primary block mt" type="submit">Reset access code</button>
+        <button class="btn ghost block mt2" id="cancelRecovery" type="button">Back to sign in</button>
+      </form>
+    </div>
+
+    <div id="signedPanel" hidden>
+      <div class="plan-card">
+        <div class="row between wrap">
+          <div><div class="lbl2">Signed in as</div><strong id="accountEmail"></strong>
+            <p class="hint" id="planLabel" style="margin:4px 0 0"></p>
+            <p class="hint" id="accountIds" style="margin:2px 0 0"></p></div>
+          <span class="badge plan" id="planBadge">FREE</span>
+        </div>
+        <div class="row mt wrap">
+          <button class="btn ghost sm" id="signOutBtn" type="button">Sign out</button>
+          <button class="btn sm" id="accountAdminBtn" type="button" hidden>Open private admin</button>
+        </div>
+      </div>
+
+      <form id="usernameForm" class="card pad mt" style="box-shadow:none">
+        <div class="lbl2">Your username</div>
+        <p class="hint" id="accountName" style="margin:4px 0 8px">Not set yet</p>
+        <div class="row wrap"><input class="field" id="usernameInput" maxlength="25" minlength="3" required placeholder="Username" aria-label="Username" style="flex:1;min-width:180px"><button class="btn sm primary" type="submit">Save username</button></div>
+      </form>
+      <div class="card pad mt" id="proStatusCard" hidden>
+        <div class="row between"><div><div class="lbl2">Membership</div><h3 style="margin:4px 0 0">Knexa Pro</h3></div><span class="badge correct">PRO ACTIVE</span></div>
+        <p class="hint mt2">Your premium learning access is active.</p>
+        <div class="row between mt2"><span class="hint">Access until</span><strong id="proExpiryDate">—</strong></div>
+      </div>
+
+      <div class="plan-card mt" id="proUpgradeCard">
+        <div class="row between"><div><div class="lbl2">Membership</div><h3 style="margin:4px 0 0">Upgrade to Knexa Pro</h3></div><span class="badge plan" data-plan="pro">PRO</span></div>
+        <p class="hint mt2">Compare the Pro periods and pay securely with Paystack on the Premium page.</p>
+        <button class="btn primary block mt" type="button" data-act="account-premium">View Premium plans</button>
+      </div>
+
+      <div class="card pad mt">
+        <div class="lbl2">Account activity</div>
+        <h3 style="margin:4px 0 0">Payment history</h3>
+        <div id="paymentHistory" class="tbl-wrap hint">Loading your payment history…</div>
+      </div>
+    </div>
+    <div id="accountMsg" aria-live="polite"></div>
+  </div>
+</dialog>
+
+<dialog id="adminDlg" aria-labelledby="adminTitle" style="width:min(1000px,calc(100% - 24px))">
+  <div class="dlg">
+    <div class="dlg-head">
+      <div><p class="eyebrow">Restricted · owner only</p><h2 id="adminTitle">Knexa control centre</h2></div>
+      <button class="btn ghost sm" data-act="admin-close" aria-label="Close admin"><svg class="ic"><use href="#i-x"/></svg></button>
+    </div>
+    <p class="hint">Protected by server-side owner verification. Hiding this interface is not the security boundary.</p>
+    <nav class="adm-tabs" role="tablist" aria-label="Control centre sections">
+      <button class="adm-tab" type="button" role="tab" data-adm-tab="overview" aria-selected="true">Overview</button>
+      <button class="adm-tab" type="button" role="tab" data-adm-tab="payments" aria-selected="false">Payments</button>
+      <button class="adm-tab" type="button" role="tab" data-adm-tab="users" aria-selected="false">Users</button>
+      <button class="adm-tab" type="button" role="tab" data-adm-tab="devices" aria-selected="false">Devices</button>
+      <button class="adm-tab" type="button" role="tab" data-adm-tab="audit" aria-selected="false">Audit</button>
+      <button class="adm-tab" type="button" role="tab" data-adm-tab="settings" aria-selected="false">Settings</button>
+      <button class="adm-tab" type="button" role="tab" data-adm-tab="profile" aria-selected="false" id="admTabProfile" hidden>User profile</button>
+    </nav>
+    <div class="adm-panel" data-adm-panel="overview">
+    <div id="adminStats" class="stats mt"></div>
+    </div>
+
+    <div class="adm-panel" data-adm-panel="payments" hidden>
+    <div class="card pad mt">
+      <div class="row between"><h3>Payment review queue</h3><button class="btn sm" id="refreshAdmin" type="button">Refresh</button></div>
+      <div id="adminPayments" class="tbl-wrap"></div>
+    </div>
+    </div>
+
+    <div class="adm-panel" data-adm-panel="users" hidden>
+    <div class="card pad mt">
+      <div class="row between"><h3>User management</h3><button class="btn sm" id="refreshUsers" type="button">Load users</button></div>
+      <form id="adminSearchForm" class="row wrap mt" style="gap:8px">
+        <input id="adminSearch" class="field" placeholder="Search by username or Knexa ID" maxlength="60" aria-label="Search users" style="flex:1;min-width:220px">
+        <button class="btn sm primary" type="submit">Search</button>
+        <button class="btn sm ghost" id="adminSearchClear" type="button">Show all</button>
+      </form>
+      <div id="adminUsers" class="tbl-wrap mt"><p class="hint">Load the latest registered accounts.</p></div>
+    </div>
+
+    <div class="card pad mt">
+      <div class="row between wrap"><h3>Restricted accounts and devices</h3><button class="btn sm" id="loadRestricted" type="button">Load restricted</button></div>
+      <div id="adminRestricted" class="tbl-wrap mt"><p class="hint">Accounts and devices that are currently restricted appear here.</p></div>
+    </div>
+    </div>
+
+    <div class="adm-panel" data-adm-panel="devices" hidden>
+    <div class="card pad mt">
+      <div class="row between wrap"><h3>Devices</h3>
+        <div class="row wrap" style="gap:8px"><select id="deviceFilter" class="field" style="width:auto" aria-label="Device filter"><option value="all">All devices</option><option value="restricted">Restricted only</option></select><button class="btn sm" id="loadDevices" type="button">Load devices</button></div>
+      </div>
+      <p class="hint">Each sign-in creates a device record. Only a keyed hash of the IP address is stored, never the raw address.</p>
+      <div id="adminDevices" class="tbl-wrap mt"><p class="hint">Use “Devices” on an account, or load all devices above.</p></div>
+    </div>
+    </div>
+
+    <div class="adm-panel" data-adm-panel="audit" hidden>
+    <div class="card pad mt">
+      <div class="row between wrap"><h3>Owner audit log</h3><div class="row wrap" style="gap:8px"><input id="auditSearch" class="field" placeholder="Search by username, Knexa ID or action" maxlength="60" aria-label="Search audit log" style="min-width:220px"><button class="btn sm" id="loadAudit" type="button">Search audit</button></div></div>
+      <div id="adminAudit" class="tbl-wrap mt"><p class="hint">Restrictions, restores, Pro grants, revocations and settings changes are recorded here.</p></div>
+    </div>
+    </div>
+
+    <div class="adm-panel" data-adm-panel="profile" hidden>
+      <div class="row between wrap"><h3 id="admProfileTitle">User profile</h3><button class="btn sm ghost" id="admProfileBack" type="button">Back to users</button></div>
+      <div id="admProfile" class="mt"><p class="hint">Open a user from the Users tab.</p></div>
+    </div>
+    <div class="adm-panel" data-adm-panel="settings" hidden>
+    <div class="card pad mt">
+      <h3>Subscription plans and free access</h3>
+      <p class="hint">Prices, availability, descriptions and promotional labels are stored in Upstash. The backend always uses the saved price when creating a payment.</p>
+      <form id="adminSettingsForm">
+        <div class="admin-plan-grid">
+          <fieldset class="admin-plan"><legend>Monthly · 1 month</legend>
+            <label class="label" for="monthlyPrice">Price (NGN)</label><input id="monthlyPrice" class="field" type="number" min="100" max="1000000" required>
+            <label class="enabled"><input id="monthlyEnabled" type="checkbox"> Plan available to students</label>
+            <label class="label" for="monthlyDescription">Description</label><textarea id="monthlyDescription" class="field" maxlength="180" required></textarea>
+            <label class="label" for="monthlyPromo">Promotional label</label><input id="monthlyPromo" class="field" maxlength="40" placeholder="Optional label">
+          </fieldset>
+          <fieldset class="admin-plan"><legend>Quarterly · 3 months</legend>
+            <label class="label" for="quarterlyPrice">Price (NGN)</label><input id="quarterlyPrice" class="field" type="number" min="100" max="1000000" required>
+            <label class="enabled"><input id="quarterlyEnabled" type="checkbox"> Plan available to students</label>
+            <label class="label" for="quarterlyDescription">Description</label><textarea id="quarterlyDescription" class="field" maxlength="180" required></textarea>
+            <label class="label" for="quarterlyPromo">Promotional label</label><input id="quarterlyPromo" class="field" maxlength="40" placeholder="Optional label">
+          </fieldset>
+          <fieldset class="admin-plan"><legend>Half-Yearly · 6 months</legend>
+            <label class="label" for="half_yearlyPrice">Price (NGN)</label><input id="half_yearlyPrice" class="field" type="number" min="100" max="1000000" required>
+            <label class="enabled"><input id="half_yearlyEnabled" type="checkbox"> Plan available to students</label>
+            <label class="label" for="half_yearlyDescription">Description</label><textarea id="half_yearlyDescription" class="field" maxlength="180" required></textarea>
+            <label class="label" for="half_yearlyPromo">Promotional label</label><input id="half_yearlyPromo" class="field" maxlength="40" placeholder="Optional label">
+          </fieldset>
+          <fieldset class="admin-plan"><legend>Annual · 12 months</legend>
+            <label class="label" for="annualPrice">Price (NGN)</label><input id="annualPrice" class="field" type="number" min="100" max="1000000" required>
+            <label class="enabled"><input id="annualEnabled" type="checkbox"> Plan available to students</label>
+            <label class="label" for="annualDescription">Description</label><textarea id="annualDescription" class="field" maxlength="180" required></textarea>
+            <label class="label" for="annualPromo">Promotional label</label><input id="annualPromo" class="field" maxlength="40" placeholder="Optional label">
+          </fieldset>
+        </div>
+        <div class="admin-plan-grid">
+          <div><label class="label" for="setText">Free daily text AI requests</label><input id="setText" class="field" type="number" min="0" max="1000" required></div>
+          <div><label class="label" for="setImage">Free daily image AI requests</label><input id="setImage" class="field" type="number" min="0" max="100" required></div>
+          <div><label class="label" for="setPractice">Free daily practice uses</label><input id="setPractice" class="field" type="number" min="0" max="100" required></div>
+          <div><label class="label" for="setCbt">Free daily CBT uses</label><input id="setCbt" class="field" type="number" min="0" max="100" required></div>
+        </div>
+        <button class="btn primary" type="submit">Save subscription and usage settings</button>
+      </form>
+    </div>
+
+    <div class="card pad mt">
+      <h3>Grant Pro manually</h3>
+      <p class="hint">Use only for a verified offline payment or a support correction. Every grant is audited.</p>
+      <form id="grantForm" class="row wrap">
+        <input id="grantUser" class="field" placeholder="Student's exact Knexa ID" aria-label="Student's exact Knexa ID" autocomplete="off" autocapitalize="characters" spellcheck="false" required style="flex:1;min-width:200px">
+        <button class="btn" type="submit">Grant 1 month</button>
+      </form>
+    </div>
+    </div>
+    <div id="adminMsg" aria-live="polite"></div>
+  </div>
+</dialog>
+
+<dialog id="nameDlg" aria-labelledby="nameTitle" style="width:min(460px,calc(100% - 24px))">
+  <div class="dlg">
+    <p class="eyebrow">First sign-in</p>
+    <h3 id="nameTitle">Choose your username</h3>
+    <p class="hint">Knexa greets you with this name on your dashboard. You can change it later. Usernames are not unique, so pick one you like.</p>
+    <form id="nameForm" class="mt">
+      <label class="label" for="nameInput">Username</label>
+      <input id="nameInput" class="field" required minlength="3" maxlength="25" placeholder="Username" autocomplete="nickname">
+      <div id="nameMsg" aria-live="polite"></div>
+      <button class="btn primary block mt" type="submit">Save and continue</button>
+    </form>
+  </div>
+</dialog>
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script nonce="__NONCE__">
+(()=>{'use strict';
+
+/* ---------- helpers ---------- */
+const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
+const API_BASE=(['localhost','127.0.0.1'].includes(location.hostname)?'':(document.querySelector('meta[name=knexa-api]')?.content||'')).trim().replace(/\/$/,'');
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const icon=n=>`<svg class="ic" aria-hidden="true"><use href="#i-${n}"/></svg>`;
+const store={get(k){try{return localStorage.getItem(k)}catch{return null}},set(k,v){try{localStorage.setItem(k,v)}catch{}},del(k){try{localStorage.removeItem(k)}catch{}}};
+const token=()=>{try{return localStorage.getItem('km_access_token')||sessionStorage.getItem('km_access_token')}catch{return null}};
+const setToken=v=>{try{v?localStorage.setItem('km_access_token',v):localStorage.removeItem('km_access_token');sessionStorage.removeItem('km_access_token')}catch{}};
+const S={image:null,imgUrl:null,busy:false,solution:null,question:'',exam:null,examId:null,idx:0,answers:{},review:new Set(),deadline:0,timer:null,submitting:false,examBusy:false,results:null,filter:'all',topicQ:null,dur:20,shot:null,shotUrl:null};
+let availablePlans=[],selectedPlan='monthly',installPrompt=null,planLimits=null,plansReady=false,plansError='';
+
+/* ---------- maths ----------
+   KaTeX renders $…$, $$…$$, \(…\) and \[…\]. Bare LaTeX (e.g. \frac{4}{3}) is wrapped
+   automatically by autoMath(); display equations that are too wide are scaled to fit. */
+const MATH={delimiters:[{left:'$$',right:'$$',display:true},{left:'\\[',right:'\\]',display:true},{left:'\\(',right:'\\)',display:false},{left:'$',right:'$',display:false}],throwOnError:false,strict:'ignore',trust:false,ignoredTags:['script','noscript','style','textarea','code']};
+const autoMath=s=>{
+  const t=String(s??'').trim();
+  if(!t||/\$|\\\(|\\\[/.test(t))return t;
+  return /[\\^_{}]/.test(t)?'$'+t+'$':t;
+};
+function fitMath(root){
+  if(!root)return;
+  root.querySelectorAll('.katex-display').forEach(el=>{
+    el.style.zoom='';
+    const box=el.parentElement;if(!box)return;
+    const cs=getComputedStyle(box);
+    const avail=box.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight)-4;
+    const need=el.scrollWidth;
+    if(avail>0&&need>avail)el.style.zoom=(avail/need).toFixed(3);
+  });
+}
+let fitTimer;
+addEventListener('resize',()=>{clearTimeout(fitTimer);fitTimer=setTimeout(()=>fitMath(document),150)});
+function math(el){
+  if(el&&window.renderMathInElement){
+    try{renderMathInElement(el,MATH)}catch(e){console.warn('Math render skipped',e)}
+    fitMath(el);
+  }
+}
+/* Escaped text → paragraphs and line breaks. Maths stays intact for KaTeX. */
+const rich=t=>String(t??'').split(/\n\s*\n/).map(p=>p.trim()).filter(Boolean).map(p=>`<p>${esc(p).replace(/\n/g,'<br>')}</p>`).join('');
+
+function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('show');clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove('show'),3800)}
+function notice(el,msg,type='error'){el.innerHTML=msg?`<div class="notice ${type}" role="alert">${esc(msg)}</div>`:''}
+function busyBox(el,msg){el.innerHTML=`<div class="loading"><span class="spin" aria-hidden="true"></span><span>${esc(msg)}</span></div><div class="skel" style="width:88%"></div><div class="skel" style="width:70%"></div><div class="skel" style="width:80%"></div>`}
+function errorState(msg){return `<div class="empty"><div class="big">!</div><h3>We couldn't finish that</h3><span>${esc(msg)}</span></div>`}
+
+/* ---------- API ---------- */
+class ApiError extends Error{constructor(m,s){super(m);this.status=s}}
+async function api(url,o={}){
+  const headers={};const tok=token();if(tok)headers.Authorization='Bearer '+tok;
+  let body;
+  if(o.body instanceof FormData)body=o.body;
+  else if(o.body!==undefined){headers['Content-Type']='application/json';body=JSON.stringify(o.body)}
+  let r;
+  try{r=await fetch(API_BASE+url,{method:o.method||'GET',headers,body,credentials:'include'})}
+  catch{throw new ApiError('Unable to reach Knexa AI. Check your connection and try again.',0)}
+  let d={};try{d=await r.json()}catch{}
+  if(!r.ok){
+    const msg=typeof d.detail==='string'?d.detail:'The request could not be completed. Please try again.';
+    if(r.status===401&&!url.startsWith('/api/auth/')&&!o.quiet){
+      if(tok)setToken(null);
+      toast(msg);openAccount();
+    }
+    throw new ApiError(msg,r.status);
+  }
+  return d;
+}
+
+/* ---------- theme ---------- */
+function setTheme(t){
+  document.documentElement.dataset.theme=t;store.set('km_theme',t);
+  document.querySelector('meta[name=theme-color]').content=t==='dark'?'#08101b':'#f5f3ee';
+  $$('[data-act=theme]').forEach(b=>b.innerHTML=icon(t==='dark'?'sun':'moon')+`<span>${t==='dark'?'Light':'Dark'} mode</span>`);
+  syncDrawer();
+}
+
+/* ---------- router ---------- */
+const VIEWS=['dashboard','solve','explore','cbt','about','premium'];
+let currentView=null;
+function route(){
+  const v=location.hash.slice(1),n=VIEWS.includes(v)?v:'solve';
+  $$('.view').forEach(s=>{
+    const show=s.dataset.view===n;
+    if(show&&s.hidden){s.hidden=false;s.style.animation='none';void s.offsetWidth;s.style.animation=''}
+    else s.hidden=!show;
+  });
+  $$('[data-go]').forEach(b=>b.dataset.go===n?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));
+  // Scroll to the top only when the view changes, so in-page jumps (help, install) are not undone.
+  if(n!==currentView){window.scrollTo(0,0);currentView=n}
+  if(n==='premium')loadPremium();
+  if(n==='dashboard')loadDashboard();
+  syncDrawer();
+}
+function go(n){location.hash==='#'+n?route():(location.hash=n)}
+addEventListener('hashchange',route);
+
+/* ---------- images ---------- */
+const MAX_IN=20*1024*1024,MAX_OUT=6.5*1024*1024;
+async function shrink(file){
+  if(!file.type.startsWith('image/'))throw Error('Please choose an image file.');
+  if(file.size>MAX_IN)throw Error('That image is too large (max 20 MB).');
+  let bmp;
+  try{bmp=await createImageBitmap(file,{imageOrientation:'from-image'})}
+  catch{if(/^image\/(png|jpeg|webp)$/.test(file.type)&&file.size<=MAX_OUT)return file;throw Error('That image format is not supported. Try a JPG or PNG.')}
+  const sc=Math.min(1,1600/Math.max(bmp.width,bmp.height)),c=document.createElement('canvas');
+  c.width=Math.max(1,Math.round(bmp.width*sc));c.height=Math.max(1,Math.round(bmp.height*sc));
+  const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(bmp,0,0,c.width,c.height);bmp.close&&bmp.close();
+  let b=await new Promise(r=>c.toBlob(r,'image/jpeg',.86));
+  if(b&&b.size>MAX_OUT)b=await new Promise(r=>c.toBlob(r,'image/jpeg',.6));
+  if(!b||b.size>MAX_OUT)throw Error('Could not make that image small enough. Try a closer photo.');
+  return b;
+}
+async function setImage(file){
+  try{
+    const b=await shrink(file);clearImage();S.image=b;S.imgUrl=URL.createObjectURL(b);
+    $('#imagePreview').innerHTML=`<div class="preview"><img src="${S.imgUrl}" alt="Attached question photo"><div><b>Photo attached</b><br><span class="muted">${(b.size/1024).toFixed(0)} KB, ready to send</span></div><button class="btn sm ghost" data-act="rm-img" aria-label="Remove photo">${icon('x')}</button></div>`;
+    notice($('#solveError'),'');
+  }catch(e){notice($('#solveError'),e.message)}
+}
+function clearImage(){if(S.imgUrl)URL.revokeObjectURL(S.imgUrl);S.image=S.imgUrl=null;$('#imagePreview').innerHTML='';$('#fileInput').value='';$('#cameraInput').value=''}
+$('#fileInput').addEventListener('change',e=>e.target.files[0]&&setImage(e.target.files[0]));
+$('#cameraInput').addEventListener('change',e=>e.target.files[0]&&setImage(e.target.files[0]));
+const dz=$('#dropzone');
+['dragenter','dragover'].forEach(t=>dz.addEventListener(t,e=>{e.preventDefault();dz.classList.add('drag')}));
+['dragleave','drop'].forEach(t=>dz.addEventListener(t,e=>{e.preventDefault();dz.classList.remove('drag')}));
+dz.addEventListener('drop',e=>{const f=[...e.dataTransfer.files].find(f=>f.type.startsWith('image/'));f&&setImage(f)});
+document.addEventListener('paste',e=>{
+  if(location.hash!==''&&location.hash!=='#solve')return;
+  const f=[...(e.clipboardData?.files||[])].find(f=>f.type.startsWith('image/'));
+  if(f){e.preventDefault();setImage(f)}
+});
+
+/* ---------- camera ---------- */
+let stream=null,facing='environment';
+function camState(review){$('#camLive').hidden=review;$('#camReview').hidden=!review;$('#camBtnsLive').hidden=review;$('#camBtnsReview').hidden=!review}
+function stopStream(){stream&&stream.getTracks().forEach(t=>t.stop());stream=null;$('#camVideo').srcObject=null}
+async function startStream(){
+  stopStream();
+  try{
+    stream=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:facing},width:{ideal:1920},height:{ideal:1080}}});
+    const v=$('#camVideo');v.srcObject=stream;await v.play().catch(()=>{});notice($('#camErr'),'');
+  }catch(e){
+    notice($('#camErr'),e&&e.name==='NotAllowedError'?'Camera permission was denied. Allow camera access in your browser settings, or use Upload photo.':'No camera could be started. Use Upload photo instead.');
+  }
+}
+async function openCamera(){
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia||!window.isSecureContext){$('#cameraInput').click();return}
+  camState(false);notice($('#camErr'),'');$('#camDlg').showModal();await startStream();
+}
+$('#camDlg').addEventListener('close',()=>{stopStream();if(S.shotUrl){URL.revokeObjectURL(S.shotUrl);S.shotUrl=null}S.shot=null});
+function capture(){
+  const v=$('#camVideo');if(!v.videoWidth){toast('Camera is not ready yet.');return}
+  const c=document.createElement('canvas');c.width=v.videoWidth;c.height=v.videoHeight;c.getContext('2d').drawImage(v,0,0);
+  c.toBlob(b=>{if(!b)return;S.shot=b;S.shotUrl=URL.createObjectURL(b);$('#camStill').src=S.shotUrl;stopStream();camState(true)},'image/jpeg',.92);
+}
+
+/* ---------- solver ---------- */
+function setBusy(b){S.busy=b;$$('#solveBtn,[data-a]').forEach(x=>x.disabled=b)}
+const sec=(label,html)=>`<section class="tb-sec"><div class="tb-label">${label}</div>${html}</section>`;
+
+function renderSolution(s){
+  const steps=(s.steps||[]).map((st,i)=>`
+    <article class="step" style="animation-delay:${i*90}ms">
+      <div class="step-num" aria-hidden="true">${i+1}</div>
+      <div class="step-body">
+        <h4 class="step-title">${esc(st.title)}</h4>
+        ${st.working?`<div class="eqcard">${rich(st.working)}</div>`:''}
+        ${st.explanation?`<div class="prose">${rich(st.explanation)}</div>`:''}
+      </div>
+    </article>`).join('');
+  $('#solArea').innerHTML=`
+    <article class="tb" aria-label="Worked solution">
+      <header class="tb-head"><div class="tb-kicker">Worked solution</div><h3 class="tb-title">${esc(s.title)}</h3></header>
+      ${s.understanding?sec('Understanding the question',`<div class="prose">${rich(s.understanding)}</div>`):''}
+      ${s.principle?sec('Key principle',`<div class="theorem">${rich(s.principle)}</div>`):''}
+      ${steps?sec('Step-by-step working',`<div class="steps">${steps}</div>`):''}
+      <section class="answer" aria-label="Final answer">
+        <div class="answer-tag">${icon('check')} Final answer</div>
+        <div class="answer-body">${rich(s.final_answer)}</div>
+      </section>
+      ${s.verification?sec('Verification',`<div class="verify">${rich(s.verification)}</div>`):''}
+      ${s.notes&&s.notes!=='similar_question'?`<div class="notice">${esc(s.notes)}</div>`:''}
+    </article>
+    <div class="actions">
+      <button class="btn sm" data-act="action" data-a="clearer">Explain more clearly</button>
+      <button class="btn sm" data-act="action" data-a="simpler">Explain simply</button>
+      <button class="btn sm" data-act="action" data-a="verify">Verify answer</button>
+      <button class="btn sm soft" data-act="action" data-a="similar">Similar question</button>
+    </div>
+    <div id="actFb"></div>`;
+  math($('#solArea'));
+}
+
+async function solve(){
+  if(S.busy)return;
+  const q=$('#question').value.trim();
+  if(!q&&!S.image){notice($('#solveError'),'Type a question or add a photo first.');return}
+  S.question=q||'Solve the question shown in the attached photo.';
+  setBusy(true);notice($('#solveError'),'');
+  busyBox($('#solArea'),S.image?'Reading your photo and working through it…':'Working through your question…');
+  if(window.matchMedia('(max-width:1100px)').matches)$('#solCard').scrollIntoView({behavior:'smooth',block:'start'});
+  try{
+    let s;
+    if(S.image){
+      const fd=new FormData();fd.append('file',S.image,'question.jpg');fd.append('question',q);fd.append('level',$('#level').value);
+      s=await api('/api/solve-image',{method:'POST',body:fd});
+    }else{
+      s=await api('/api/solve',{method:'POST',body:{question:q,level:$('#level').value}});
+    }
+    S.solution=s;renderSolution(s);
+  }catch(e){$('#solArea').innerHTML=errorState(e.message)+`<div class="row center" style="margin-top:16px"><button class="btn primary" data-act="solve">Try again</button></div>`}
+  finally{setBusy(false)}
+}
+
+async function runAction(a){
+  if(!S.solution||S.busy)return;
+  setBusy(true);const fb=$('#actFb');
+  busyBox(fb,{clearer:'Making it clearer…',simpler:'Rewriting in simpler words…',similar:'Creating a similar question…',verify:'Independently checking the answer…'}[a]);
+  try{
+    const r=await api('/api/action',{method:'POST',body:{question:S.question,solution:S.solution,action:a,level:$('#level').value}});
+    if(a==='similar'){
+      const text=String(r.final_answer||'').replace(/^New question:\s*/i,'');
+      S.question=text;S.solution=null;$('#question').value=text;$('#charCount').textContent=text.length+' / 6000';clearImage();
+      $('#solArea').innerHTML=`<article class="tb"><div class="tb-kicker">Practise on your own</div><h3 class="tb-title">Your similar question</h3><div class="prose mt2">${rich(text)}</div><div class="notice">Try it yourself first. When you're ready, solve it to compare.</div><button class="btn primary" data-act="solve">Solve this question</button></article>`;
+      math($('#solArea'));
+    }else{
+      S.solution=r;renderSolution(r);toast('Updated.');
+    }
+  }catch(e){notice(fb,e.message)}
+  finally{setBusy(false)}
+}
+
+function resetSolver(){
+  S.solution=null;S.question='';$('#question').value='';$('#charCount').textContent='0 / 6000';clearImage();notice($('#solveError'),'');
+  $('#solArea').innerHTML='<div class="empty"><div class="big">∑</div><h3>Your solution appears here</h3><span>Ask a question or add a photo to begin.</span></div>';
+}
+$('#question').addEventListener('input',e=>{$('#charCount').textContent=e.target.value.length+' / 6000'});
+$('#question').addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key==='Enter')solve()});
+
+/* ---------- topics ---------- */
+const T={
+  m:[['Algebra','Equations and expressions','x'],['Geometry','Shapes and angles','△'],['Trigonometry','Sin, cos, tan','θ'],['Calculus','Limits, derivatives, integrals','∫'],['Statistics','Interpret data','σ'],['Probability','Chance and events','P'],['Mensuration','Area and volume','□'],['Coordinate geometry','Lines and curves','xy'],['Number theory','Primes and factors','ℕ']],
+  p:[['Mechanics','Motion, forces, energy','↗'],['Electricity','Circuits and current','Ω'],['Waves','Frequency and wavelength','〰'],['Optics','Lenses and reflection','◉'],['Thermodynamics','Heat and energy','T'],['Magnetism','Fields and induction','B']],
+  c:[['Organic chemistry','Hydrocarbons, groups','C'],['Chemical bonding','Ionic, covalent, metallic','⚛'],['Acids and bases','pH and salts','pH'],['Stoichiometry','Moles and equations','mol'],['Electrochemistry','Redox and cells','e⁻']]
+};
+const tg=(id,a)=>{$(id).innerHTML=a.map(([n,d,s])=>`<button class="tcard" data-act="topic-card" data-t="${esc(n)}"><div class="sym">${esc(s)}</div><b>${esc(n)}</b><span class="d">${esc(d)}</span></button>`).join('')};
+tg('#gMath',T.m);tg('#gPhys',T.p);tg('#gChem',T.c);
+
+async function genTopic(){
+  const topic=$('#customTopic').value.trim();
+  if(!topic){$('#customTopic').focus();return}
+  const out=$('#topicResult');busyBox(out,'Generating a fresh question…');
+  try{
+    const r=await api('/api/topic-question',{method:'POST',body:{topic,difficulty:$('#topicDiff').value}});
+    S.topicQ=r;
+    out.innerHTML=`<article class="tb mt"><div class="tb-kicker">${esc(r.difficulty)} practice</div><h3 class="tb-title" style="font-size:26px">${esc(r.topic)}</h3>
+      <div class="bigq mt2">${rich(r.question)}</div>
+      ${r.hint?`<details class="notice"><summary><b>Need a hint?</b></summary><div class="prose mt2">${rich(r.hint)}</div></details>`:''}
+      <div class="actions"><button class="btn primary" data-act="topic-solve">Solve with Knexa AI</button><button class="btn" data-act="topic-exam">Take a CBT on this topic</button></div></article>`;
+    math(out);
+    out.scrollIntoView({behavior:'smooth',block:'nearest'});
+  }catch(e){notice(out,e.message)}
+}
+
+/* ---------- CBT setup ---------- */
+function curDur(){const c=Number($('#customDur').value);return Number.isInteger(c)&&c>=1&&c<=180?c:S.dur}
+function sumUpdate(){$('#examSum').textContent=`${$('#examCount').value||0} questions · ${curDur()} minutes · ${$('#examDiff').value}`}
+$('#examCount').addEventListener('input',sumUpdate);
+$('#customDur').addEventListener('input',()=>{if($('#customDur').value)$$('#durChoices .choice').forEach(x=>x.classList.remove('on'));sumUpdate()});
+$('#examDiff').addEventListener('change',sumUpdate);
+$('#examCount').addEventListener('change',sumUpdate);
+sumUpdate();
+
+async function startExam(){
+  if(S.examBusy)return;
+  const topic=$('#examTopic').value.trim();
+  if(!topic){notice($('#examErr'),'Choose a subject or describe what you want to practise.');return}
+  const count=Number($('#examCount').value);
+  if(!Number.isInteger(count)||count<5||count>50){notice($('#examErr'),'Choose between 5 and 50 questions.');return}
+  const mins=curDur();
+  S.examBusy=true;$('#startBtn').disabled=true;
+  busyBox($('#examErr'),`Building and checking your ${count} questions. The timer has not started yet…`);
+  try{
+    const ex=await api('/api/exam/generate',{method:'POST',body:{topic,difficulty:$('#examDiff').value,duration_minutes:mins,question_count:count,level:$('#examLevel').value}});
+    const st=await api(`/api/exam/${ex.exam_id}/start`,{method:'POST',body:{}});
+    notice($('#examErr'),'');loadExam(st);
+  }catch(e){notice($('#examErr'),e.message)}
+  finally{S.examBusy=false;$('#startBtn').disabled=false}
+}
+
+function showPanel(p){
+  ['examSetup','examActive','examResults'].forEach(id=>{$('#'+id).hidden=id!==p});
+  document.body.classList.toggle('in-exam',p==='examActive');
+  window.scrollTo(0,0);
+}
+function loadExam(st){
+  S.exam=st;S.examId=st.exam_id;S.answers=st.answers||{};S.review=new Set(st.review||[]);S.idx=0;S.results=null;
+  S.deadline=Date.now()+st.remaining_seconds*1000;store.set('km_exam',st.exam_id);
+  $('#exTitle').textContent=st.title;$('#exMeta').textContent=st.subject+' · '+st.difficulty;
+  showPanel('examActive');renderQ();startTimer();
+}
+
+function renderQ(){
+  const q=S.exam.questions[S.idx],n=S.exam.questions.length;
+  $('#qPos').textContent=`Question ${S.idx+1} of ${n}`;
+  $('#qTopic').textContent=q.topic||'';
+  $('#qText').innerHTML=rich(q.question);
+  $('#qOpts').innerHTML='ABCD'.split('').map(k=>`<button class="opt${S.answers[S.idx]===k?' sel':''}" data-act="opt" data-k="${k}" aria-pressed="${S.answers[S.idx]===k}"><span class="l">${k}</span><span class="t">${rich(autoMath(q.options[k]))}</span></button>`).join('');
+  math($('#qText'));math($('#qOpts'));
+  $('#flagBox').checked=S.review.has(S.idx);
+  $('[data-act=prev]').disabled=S.idx===0;
+  $('[data-act=next]').disabled=S.idx===n-1;
+  updNav();
+}
+function updNav(){
+  const n=S.exam.questions.length,a=Object.keys(S.answers).length;
+  const html=S.exam.questions.map((_,i)=>`<button class="qn${S.answers[i]!==undefined?' ans':''}${S.review.has(i)?' flg':''}${i===S.idx?' cur':''}" data-act="goq" data-q="${i}" aria-label="Question ${i+1}">${i+1}</button>`).join('');
+  $$('.numgrid').forEach(g=>g.innerHTML=html);
+  $('#ansLabel').textContent=$('#ansLabel2').textContent=`${a} of ${n} answered`;
+  $('#examProg').style.width=(a/n*100)+'%';
+}
+async function chooseAnswer(k){
+  if(!S.exam||S.exam.status==='completed'||S.submitting)return;
+  const i=S.idx;S.answers[i]=k;renderQ();
+  try{await api(`/api/exam/${S.examId}/answer`,{method:'POST',body:{question_index:i,answer:k,review:S.review.has(i)}})}
+  catch(e){if(e.status===409||e.status===404)submitExam(true);else toast('Could not save that answer. Check your connection.')}
+}
+$('#flagBox').addEventListener('change',async()=>{
+  const i=S.idx;
+  $('#flagBox').checked?S.review.add(i):S.review.delete(i);
+  updNav();
+  try{await api(`/api/exam/${S.examId}/answer`,{method:'POST',body:{question_index:i,answer:S.answers[i]??null,review:S.review.has(i)}})}
+  catch{toast('Could not save the flag.')}
+});
+
+function startTimer(){clearInterval(S.timer);tick();S.timer=setInterval(tick,500)}
+function tick(){
+  const sec=Math.max(0,Math.ceil((S.deadline-Date.now())/1000));
+  $('#timer').textContent=String(Math.floor(sec/60)).padStart(2,'0')+':'+String(sec%60).padStart(2,'0');
+  $('#timerBox').classList.toggle('urgent',sec<=60);
+  if(sec<=0){clearInterval(S.timer);submitExam(true)}
+}
+function openSubmit(){
+  const n=S.exam.questions.length,a=Object.keys(S.answers).length,f=S.review.size;
+  $('#confirmText').textContent=`You answered ${a} of ${n}. ${n-a?`${n-a} unanswered. `:''}${f?`${f} flagged for review. `:''}Submit now and see your results instantly?`;
+  $('#confirmDlg').showModal();
+}
+async function submitExam(auto){
+  if(S.submitting||!S.examId)return;
+  S.submitting=true;clearInterval(S.timer);
+  if($('#confirmDlg').open)$('#confirmDlg').close();
+  const sb=$('[data-act=submit-open]');sb.disabled=true;sb.textContent='Marking…';
+  try{
+    const r=await api(`/api/exam/${S.examId}/submit`,{method:'POST',body:{}});
+    store.del('km_exam');S.exam.status='completed';S.results=r;renderResults(r,auto);
+    S.submitting=false;
+  }catch(e){
+    toast(e.message);
+    sb.disabled=false;sb.textContent='Submit';
+    S.submitting=false;
+    if(auto||S.deadline<=Date.now())setTimeout(()=>submitExam(true),3000);
+    else startTimer();
+  }
+}
+
+/* ---------- results ---------- */
+const fmt=s=>s>=60?`${Math.floor(s/60)}m ${s%60}s`:`${s}s`;
+const cls=p=>p>=70?'good':p>=50?'mid':'bad';
+function renderResults(r,auto){
+  showPanel('examResults');S.filter='all';
+  const ev=r.evaluation||{};
+  const topics=Object.entries(r.by_topic||{}).map(([t,v])=>{
+    const p=Math.round(v.correct/v.total*100);
+    return `<div class="tp"><div class="row between"><span>${esc(t)}</span><b>${v.correct}/${v.total} · ${p}%</b></div><div class="bar ${cls(p)}"><i data-w="${p}"></i></div></div>`;
+  }).join('');
+  $('#examResults').innerHTML=`
+    ${auto?'<div class="notice">Time is up. Your exam was submitted automatically.</div>':''}
+    <div class="card">
+      <div class="hero-r">
+        <p class="eyebrow">Exam complete</p>
+        <h2 style="font-family:var(--serif);font-size:26px">${esc(r.title)}</h2>
+        <div class="ring ${cls(r.percentage)}" data-p="${r.percentage}"><div><strong>${r.score}/${r.total}</strong><span class="hint">${r.percentage}%</span></div></div>
+        <span class="band">${esc(ev.band||'')}</span>
+        <p class="muted center-p">${esc(ev.summary||'')}</p>
+      </div>
+      <div class="pad"><div class="stats">
+        <div class="stat g"><strong>${r.correct_count}</strong><span>Correct</span></div>
+        <div class="stat b"><strong>${r.incorrect_count}</strong><span>Incorrect</span></div>
+        <div class="stat w"><strong>${r.unanswered_count}</strong><span>Unanswered</span></div>
+        <div class="stat"><strong>${fmt(r.time_used_seconds)}</strong><span>of ${fmt(r.duration_seconds)}</span></div>
+      </div></div>
+    </div>
+    <div class="grid2 mt">
+      <div class="card pad">
+        <h3>Evaluation</h3>
+        ${ev.strengths&&ev.strengths.length?`<p class="lbl2 mt2">Strengths</p><div class="chips">${ev.strengths.map(t=>`<span class="badge correct">${esc(t)}</span>`).join('')}</div>`:''}
+        ${ev.focus&&ev.focus.length?`<p class="lbl2 mt">Focus areas</p><div class="chips">${ev.focus.map(t=>`<span class="badge incorrect">${esc(t)}</span>`).join('')}</div>`:''}
+        <p class="lbl2 mt">Next steps</p><ul class="tips">${(ev.tips||[]).map(t=>`<li>${esc(t)}</li>`).join('')}</ul>
+      </div>
+      <div class="card pad"><h3>Topic performance</h3>${topics}</div>
+    </div>
+    <div class="actions">
+      <button class="btn primary" data-act="new-exam">New exam</button>
+      <button class="btn" data-act="weak-exam">Practise weak topics</button>
+      <button class="btn" data-act="analyse">Analyse pitfalls</button>
+      <button class="btn" data-act="to-solver">Back to solver</button>
+    </div>
+    <div id="analysis"></div>
+    <h2 class="mt3">Review your answers</h2>
+    <div id="tabs" class="tabs"></div>
+    <div id="rlist"></div>`;
+  $$('[data-w]').forEach(e=>setTimeout(()=>e.style.width=e.dataset.w+'%',120));
+  $$('.ring').forEach(e=>e.style.setProperty('--p',e.dataset.p));
+  renderReview();window.scrollTo(0,0);
+}
+function renderReview(){
+  const r=S.results,rows=r.review.all;
+  const f={all:()=>true,incorrect:x=>x.status==='incorrect',unanswered:x=>x.status==='unanswered',correct:x=>x.status==='correct',flagged:x=>x.flagged};
+  const L={all:'All',incorrect:'Incorrect',unanswered:'Unanswered',correct:'Correct',flagged:'Flagged'};
+  const cnt=k=>rows.filter(f[k]).length;
+  $('#tabs').innerHTML=Object.keys(L).map(k=>`<button class="chip${S.filter===k?' on':''}" data-act="filter" data-f="${k}">${L[k]} (${cnt(k)})</button>`).join('');
+  const list=rows.filter(f[S.filter]);
+  $('#rlist').innerHTML=list.length?list.map(x=>`
+    <article class="ritem ${x.status}">
+      <div class="row between wrap">
+        <span class="hint"><b>Q${x.index+1}</b> · ${esc(x.topic)}</span>
+        <span class="row wrap">
+          <span class="badge ${x.status}">${x.status==='correct'?'✓ Correct':x.status==='incorrect'?'✗ Incorrect':'— Unanswered'}</span>
+          ${x.flagged?`<span class="badge flagged">${icon('flag')}Flagged</span>`:''}
+        </span>
+      </div>
+      <div class="qq">${rich(x.question)}</div>
+      ${'ABCD'.split('').map(k=>`<div class="ropt${k===x.correct_answer?' good':k===x.selected?' bad':''}"><b>${k}.</b><span class="t">${rich(autoMath(x.options[k]))}</span>${k===x.correct_answer?'<span>✓ Correct answer</span>':''}${k===x.selected&&k!==x.correct_answer?'<span>✗ Your answer</span>':''}${k===x.selected&&k===x.correct_answer?'<span>(your answer)</span>':''}</div>`).join('')}
+      <div class="expl"><b>Explanation</b><div class="prose mt2">${rich(x.explanation)}</div></div>
+    </article>`).join(''):'<div class="notice">Nothing to show in this filter.</div>';
+  math($('#rlist'));
+}
+async function analyse(){
+  const a=$('#analysis');busyBox(a,'Looking for patterns in your mistakes…');
+  try{
+    const r=await api(`/api/exam/${S.examId}/analyse`,{method:'POST',body:{}});
+    a.innerHTML=`<div class="card pad mt"><h3>Common pitfalls</h3><p>${esc(r.summary)}</p>${(r.insights||[]).map(i=>`
+      <div class="ritem">
+        <span class="badge flagged">${esc(i.badge)}</span>
+        <b style="margin-left:6px">Q${Number(i.question_number)||'?'} · ${esc(i.confidence)} evidence</b>
+        <p>${esc(i.evidence)}</p>
+        <p><b>Why it may be wrong:</b> ${esc(i.why_incorrect)}</p>
+        <p><b>Correct reasoning:</b> ${esc(i.correct_reasoning)}</p>
+        <p><b>Try next time:</b> ${esc(i.advice)}</p>
+      </div>`).join('')}</div>`;
+  }catch(e){notice(a,e.message)}
+}
+async function resume(){
+  const id=store.get('km_exam');if(!id)return;
+  try{
+    const st=await api('/api/exam/'+encodeURIComponent(id),{quiet:true});
+    if(st.status==='active'){loadExam(st);go('cbt');toast('Welcome back. Your exam is still running.')}
+    else if(st.status==='completed'){
+      S.examId=id;S.exam=st;S.results=await api(`/api/exam/${id}/results`,{quiet:true});
+      store.del('km_exam');renderResults(S.results,false);go('cbt');
+    }else store.del('km_exam');
+  }catch{store.del('km_exam')}
+}
+
+/* ---------- global events ---------- */
+document.addEventListener('click',e=>{
+  const g=e.target.closest('[data-go]');
+  if(g){go(g.dataset.go);return}
+  const b=e.target.closest('[data-act]');
+  if(!b)return;
+  const a=b.dataset.act;
+  switch(a){
+    case 'theme':setTheme(document.documentElement.dataset.theme==='dark'?'light':'dark');break;
+    case 'solve':solve();break;
+    case 'clear':if((($('#question').value.trim())||S.solution||S.image)&&!confirm('Clear the question and solution?'))break;resetSolver();break;
+    case 'sample':$('#question').value=b.dataset.q;$('#charCount').textContent=b.dataset.q.length+' / 6000';$('#question').focus();break;
+    case 'pick-file':$('#fileInput').click();break;
+    case 'open-cam':openCamera();break;
+    case 'rm-img':clearImage();break;
+    case 'cam-close':$('#camDlg').close();break;
+    case 'cam-flip':facing=facing==='environment'?'user':'environment';startStream();break;
+    case 'cam-shot':capture();break;
+    case 'cam-retake':camState(false);startStream();break;
+    case 'cam-use':{const f=S.shot;$('#camDlg').close();f&&setImage(f);break}
+    case 'action':runAction(b.dataset.a);break;
+    case 'topic-card':$('#customTopic').value=b.dataset.t;genTopic();break;
+    case 'gen-topic':genTopic();break;
+    case 'topic-solve':go('solve');$('#question').value=S.topicQ.question;$('#charCount').textContent=S.topicQ.question.length+' / 6000';$('#question').focus();break;
+    case 'topic-exam':$('#examTopic').value=S.topicQ.topic;go('cbt');showPanel('examSetup');break;
+    case 'subj':$('#examTopic').value=b.dataset.t;$$('#subjChips .chip').forEach(x=>x.classList.toggle('on',x===b));break;
+    case 'dur':$$('#durChoices .choice').forEach(x=>x.classList.toggle('on',x===b));$('#customDur').value='';S.dur=Number(b.dataset.min);sumUpdate();break;
+    case 'start-exam':startExam();break;
+    case 'opt':chooseAnswer(b.dataset.k);break;
+    case 'prev':if(S.idx>0){S.idx--;renderQ()}break;
+    case 'next':if(S.idx<S.exam.questions.length-1){S.idx++;renderQ()}break;
+    case 'goq':S.idx=Number(b.dataset.q);renderQ();if($('#navDlg').open)$('#navDlg').close();break;
+    case 'open-nav':$('#navDlg').showModal();break;
+    case 'submit-open':openSubmit();break;
+    case 'confirm-submit':submitExam(false);break;
+    case 'close-dlg':b.closest('dialog').close();break;
+    case 'filter':S.filter=b.dataset.f;renderReview();break;
+    case 'analyse':analyse();break;
+    case 'new-exam':S.exam=S.examId=null;store.del('km_exam');showPanel('examSetup');break;
+    case 'weak-exam':{
+      const f=(S.results.evaluation.focus||[]);
+      $('#examTopic').value=(f.length?S.results.topic+': '+f.join(', '):S.results.topic).slice(0,300);
+      showPanel('examSetup');break;
+    }
+    case 'to-solver':go('solve');break;
+    case 'theme-set':setTheme(b.dataset.setTheme);break;
+    case 'drawer-open':openDrawer();break;
+    case 'drawer-close':closeDrawer();break;
+    case 'drawer-account':closeDrawer(false);openAccount();break;
+    case 'drawer-mode':switchAccount();break;
+    case 'install':installFromMenu();break;
+    case 'drawer-premium':closeDrawer(false);go('premium');break;
+    case 'drawer-help':closeDrawer(false);go('about');route();$('#helpCard').scrollIntoView({behavior:'smooth',block:'start'});break;
+    case 'logout':setToken(null);closeDrawer(false);refreshAccount();toast('You have signed out.');break;
+    case 'prem-scroll':$('#premPlansSec').scrollIntoView({behavior:'smooth',block:'start'});break;
+    case 'prem-signin':openAccount();break;
+    case 'account-premium':$('#accountDlg').close();go('premium');break;
+    case 'account-open':openAccount();break;
+    case 'account-close':$('#accountDlg').close();break;
+    case 'admin-open':openAdmin();break;
+    case 'admin-close':$('#adminDlg').close();break;
+  }
+});
+document.addEventListener('keydown',e=>{
+  if($('#examActive').hidden||document.querySelector('dialog[open]')||/INPUT|TEXTAREA|SELECT/.test(e.target.tagName))return;
+  const k=e.key.toUpperCase();
+  if(k.length===1&&'ABCD'.includes(k))chooseAnswer(k);
+  else if(k.length===1&&'1234'.includes(k))chooseAnswer('ABCD'[Number(k)-1]);
+  else if(e.key==='ArrowRight'&&S.idx<S.exam.questions.length-1){S.idx++;renderQ()}
+  else if(e.key==='ArrowLeft'&&S.idx>0){S.idx--;renderQ()}
+});
+addEventListener('keydown',e=>{if(e.key==='Escape'&&drawerIsOpen())closeDrawer()});
+addEventListener('beforeunload',e=>{if(!$('#examActive').hidden&&!S.results){e.preventDefault();e.returnValue=''}});
+
+/* ---------- account, Pro checkout and owner admin ---------- */
+let authMode='login',accountData=null;
+function accountMsg(m,err=false){$('#accountMsg').innerHTML=m?`<div class="notice ${err?'error':'success'} mt">${esc(m)}</div>`:''}
+function adminMsg(m,err=false){$('#adminMsg').innerHTML=m?`<div class="notice ${err?'error':'success'} mt">${esc(m)}</div>`:''}
+function authModeSet(mode){
+  authMode=mode;
+  $('#authSubmit').textContent=mode==='login'?'Sign in':'Create my Knexa ID';
+  $('#showLogin').classList.toggle('primary',mode==='login');
+  $('#showSignup').classList.toggle('primary',mode==='signup');
+  $('#loginFields').hidden=mode==='signup';
+  $('#createFields').hidden=mode!=='signup';
+  $('#showRecovery').hidden=mode==='signup';
+  $('#authKnexaId').required=mode==='login';
+  $('#authAccessCode').required=mode==='login';
+}
+function showCredentials(d){
+  $('#accountMsg').innerHTML=`<div class="notice success mt">
+    <b>Your Knexa account is ready.</b>
+    <p style="margin:10px 0 0"><b>Knexa ID</b><br><code>${esc(d.knexa_id)}</code></p>
+    <p style="margin:8px 0 0"><b>Access code</b><br><code>${esc(d.access_code)}</code></p>
+    <p style="margin:8px 0 0"><b>Private recovery code</b><br><code>${esc(d.recovery_code)}</code></p>
+    <p style="margin:10px 0 0"><b>Important:</b> save all three in a password manager or a secure offline place. The recovery code is shown only once, and Knexa cannot retrieve it for you.</p>
+    <button class="btn mt2" id="copyKnexaCredentials" type="button">Copy credentials</button></div>`;
+  $('#copyKnexaCredentials').addEventListener('click',()=>copyCredentials(d));
+}
+function copyCredentials(d){
+  const value=`Knexa ID: ${d.knexa_id}\nAccess code: ${d.access_code}\nPrivate recovery code: ${d.recovery_code}`;
+  if(navigator.clipboard?.writeText)navigator.clipboard.writeText(value).then(()=>toast('Credentials copied. Store them securely.')).catch(()=>toast('Copy unavailable. Write these details down securely.'));
+  else toast('Please copy these details manually.');
+}
+const moneyNGN=n=>'₦'+Number(n||0).toLocaleString('en-NG');
+const isPro=()=>accountData?.plan==='pro';
+const fmtDate=v=>{if(!v)return '—';const d=new Date(v);return isNaN(d)?'—':d.toLocaleDateString(undefined,{day:'numeric',month:'long',year:'numeric'})};
+const perMonth=p=>Math.round(Number(p.price_ngn)/Math.max(1,Number(p.duration_months)||1));
+const PAY_LABEL={paid:'Paid',pending:'Pending',failed:'Failed'};
+function recommendedId(){
+  const r=availablePlans.find(p=>/popular/i.test(p.promo_label||''));
+  return (r||availablePlans[Math.min(1,availablePlans.length-1)]||{}).plan_id;
+}
+function premMsg(m,err=false){$('#premMsg').innerHTML=m?`<div class="notice ${err?'error':'success'} mt2" role="status">${esc(m)}</div>`:''}
+function renderPlans(){
+  const root=$('#premPlans');if(!root)return;
+  if(!availablePlans.length){
+    const text=plansError||(plansReady?'No subscription plans are available right now. Please check again later.':'Loading plans…');
+    root.innerHTML=`<p class="notice ${plansError?'error':''}">${esc(text)}</p>`;
+    updateCheckout();return;
+  }
+  if(!availablePlans.some(p=>p.plan_id===selectedPlan))selectedPlan=recommendedId();
+  const rec=recommendedId();
+  root.innerHTML=availablePlans.map(p=>{
+    const sel=p.plan_id===selectedPlan,isRec=p.plan_id===rec,months=Number(p.duration_months)||1;
+    const tag=p.promo_label||(isRec?'Recommended':'');
+    return `<label class="prem-plan${sel?' sel':''}${isRec?' rec':''}">
+      <input type="radio" name="premPlan" value="${esc(p.plan_id)}"${sel?' checked':''}>
+      <span class="pp-top"><span class="pp-name">${esc(p.name)}</span>${tag?`<span class="pp-tag">${esc(tag)}</span>`:''}</span>
+      <span class="pp-price">${moneyNGN(p.price_ngn)}</span>
+      <span class="pp-period">${esc(p.duration_label)}</span>
+      <span class="pp-equiv">${months>1?`About ${moneyNGN(perMonth(p))} per month`:'Flexible, one month at a time'}</span>
+      <span class="pp-desc">${esc(p.description)}</span>
+      <span class="pp-feat"><span>Full Pro daily limits for ${esc(p.duration_label)}</span><span>Extends from your current Pro expiry date</span><span>One-off payment, no automatic renewal</span></span>
+      <span class="pp-cta">${sel?'Selected':'Select this plan'}</span>
+    </label>`;
+  }).join('');
+  updateCheckout();
+}
+function updateCheckout(){
+  const btn=$('#premPayBtn'),sel=availablePlans.find(p=>p.plan_id===selectedPlan);
+  $('#premSelected').textContent=sel?`${sel.name} · ${moneyNGN(sel.price_ngn)} for ${sel.duration_label}`:'No plan selected';
+  if(!sel){btn.disabled=true;btn.textContent='Plans unavailable';return}
+  if(!token()){btn.disabled=false;btn.textContent='Sign in to continue';return}
+  if(isPro()){btn.disabled=true;btn.textContent='Pro is already active';return}
+  btn.disabled=false;btn.textContent=`Continue with Paystack · ${moneyNGN(sel.price_ngn)}`;
+}
+function renderPremStatus(){
+  const root=$('#premStatus');if(!root)return;
+  if(!accountData){
+    root.innerHTML=`<div class="ps-row"><div><p class="eyebrow">Your plan</p><h2>Sign in to see your plan</h2><p class="hint">Your Pro status, expiry date and payment history appear here once you are signed in.</p></div><button class="btn primary" type="button" data-act="prem-signin">Sign in or create Knexa ID</button></div>`;
+    return;
+  }
+  if(isPro()){
+    const exp=accountData.subscription?.expires_at;
+    const days=exp?Math.max(0,Math.ceil((new Date(exp)-Date.now())/86400000)):null;
+    root.innerHTML=`<div class="ps-row"><div><p class="eyebrow">Your plan</p><h2>Knexa Pro <span class="badge correct">Active</span></h2><p class="hint">Your Pro access runs until ${fmtDate(exp)}${days!==null?` · ${days} day${days===1?'':'s'} left`:''}.</p></div></div>
+      ${accountData.expiry_notice?`<div class="notice mt2">${esc(accountData.expiry_notice)}</div>`:''}
+      <div class="ps-grid"><div><span class="hint">Status</span><strong>Active</strong></div><div><span class="hint">Expires</span><strong>${fmtDate(exp)}</strong></div><div><span class="hint">Renewal</span><strong>Not automatic</strong></div></div>
+      <p class="hint mt2">When this period ends, Pro stops unless you buy another period. A period bought before expiry is added from your current expiry date, so no paid time is lost.</p>`;
+  }else{
+    const prev=accountData.subscription?.expires_at,l=planLimits?.free_limits;
+    root.innerHTML=`<div class="ps-row"><div><p class="eyebrow">Your plan</p><h2>Free plan <span class="badge plan">FREE</span></h2><p class="hint">${prev?`Your last Pro period ended on ${fmtDate(prev)}. `:''}Free accounts have daily limits. Pro raises them.</p></div><button class="btn primary" type="button" data-act="prem-scroll">Choose a Pro plan</button></div>
+      ${l?`<p class="lbl2 mt2">Daily free allowance</p><div class="ps-limits"><div><span>Text solutions</span><strong>${l.ai_text} a day</strong></div><div><span>Photo solutions</span><strong>${l.ai_image} a day</strong></div><div><span>Practice topics</span><strong>${l.practice} a day</strong></div><div><span>CBT exams</span><strong>${l.cbt} a day</strong></div></div>`:''}`;
+  }
+}
+function renderCompare(){
+  const root=$('#premCompare');if(!root)return;
+  const f=planLimits?.free_limits,p=planLimits?.pro_limits;
+  const from=availablePlans.length?Math.min(...availablePlans.map(x=>Number(x.price_ngn))):null;
+  const lim=(o,k)=>o&&o[k]!=null?`${o[k]} a day`:'—';
+  const row=(k,a,b)=>`<div class="cmp-row"><span class="cmp-k">${esc(k)}</span><span class="cmp-cell"><small>Free</small>${esc(a)}</span><span class="cmp-cell cmp-pro"><small>Pro</small>${esc(b)}</span></div>`;
+  root.innerHTML=`<div class="cmp-row cmp-head"><span>Feature</span><span class="cmp-cell">Free</span><span class="cmp-cell cmp-pro">Pro</span></div>`+
+    row('Price','₦0',from!=null?`From ${moneyNGN(from)}`:'—')+
+    row('Text solutions',lim(f,'ai_text'),lim(p,'ai_text'))+
+    row('Photo solutions',lim(f,'ai_image'),lim(p,'ai_image'))+
+    row('Practice topics',lim(f,'practice'),lim(p,'practice'))+
+    row('CBT exams',lim(f,'cbt'),lim(p,'cbt'))+
+    row('Access period','Ongoing, daily limits','One, three, six or twelve months')+
+    row('Renewal','Not applicable','Not automatic');
+}
+function renderPremium(){renderPremStatus();renderCompare();renderPlans()}
+async function loadPlans(){
+  try{
+    const d=await api('/api/plans',{quiet:true});
+    availablePlans=Array.isArray(d.plans)?d.plans:[];
+    planLimits={free_limits:d.free_limits||null,pro_limits:d.pro_limits||null};
+    plansError='';
+  }catch(e){availablePlans=[];planLimits=null;plansError=e.message||'Pricing is temporarily unavailable.'}
+  plansReady=true;
+  renderPremium();
+}
+async function loadPremium(){
+  renderPremium();
+  await Promise.all([loadPlans(),refreshAccount()]);
+  renderPremium();
+}
+$('#premPlans').addEventListener('change',e=>{
+  const r=e.target.closest('input[name=premPlan]');if(!r)return;
+  selectedPlan=r.value;renderPlans();
+});
+$('#premPayBtn').addEventListener('click',async()=>{
+  if(!token()){openAccount();return}
+  if(!emailOK($('#premEmail').value)){premMsg('Enter a valid email address for your receipt.',true);return}
+  const btn=$('#premPayBtn');btn.disabled=true;btn.textContent='Opening secure checkout…';premMsg('');
+  try{
+    const d=await api('/api/payments/paystack/initialize',{method:'POST',body:{email:$('#premEmail').value.trim(),plan_id:selectedPlan}});
+    location.href=d.authorization_url;
+  }catch(e){premMsg(e.message,true);updateCheckout()}
+});
+
+async function refreshAccount(){
+  if(!token()){
+    accountData=null;
+    $('#authForms').hidden=false;$('#signedPanel').hidden=true;
+    $('#accountStatus').textContent='Create a Knexa ID automatically, or sign in with your existing one.';
+    $('#adminNav').hidden=true;$('#premHistory').innerHTML='<p class="hint">Sign in to see your payments.</p>';$('#paymentHistory').innerHTML='Sign in to see your payment history.';syncDrawer();renderPremium();return;
+  }
+  try{
+    accountData=await api('/api/me',{quiet:true});
+    $('#accountName').textContent=accountData.username?`Username: ${accountData.username}`:'Not set yet';
+    $('#usernameInput').value=accountData.username||'';
+    if(accountData.receipt_email&&!$('#premEmail').value)$('#premEmail').value=accountData.receipt_email;
+    $('#sideUpgrade').hidden=accountData.plan==='pro';
+    if(accountData.needs_username)openNameDialog();
+    $('#authForms').hidden=true;$('#signedPanel').hidden=false;
+    $('#accountStatus').textContent=accountData.expiry_notice||'Your Knexa account is active.';
+    $('#accountStatus').className=accountData.expiry_notice?'notice':'notice success';
+    $('#accountEmail').textContent=accountData.knexa_id;
+    $('#planLabel').textContent=accountData.plan==='pro'?'Knexa Pro membership':'Free plan · daily limits apply';
+    $('#planBadge').textContent=accountData.plan.toUpperCase();
+    $('#planBadge').dataset.plan=accountData.plan;
+    $('#accountIds').textContent='Knexa ID: '+accountData.knexa_id+(accountData.subscription?' · Subscription: '+accountData.subscription.id:'');
+    const isPro=accountData.plan==='pro';
+    $('#proStatusCard').hidden=!isPro;$('#proUpgradeCard').hidden=isPro;
+    if(isPro){
+      const expiry=accountData.subscription?.expires_at;
+      $('#proExpiryDate').textContent=expiry?new Date(expiry).toLocaleDateString(undefined,{day:'numeric',month:'long',year:'numeric'}):'Active';
+    }
+    $('#adminNav').hidden=!accountData.is_admin;
+    $('#accountAdminBtn').hidden=!accountData.is_admin;
+    loadPaymentHistory();
+    syncDrawer();renderPremium();
+  }catch(e){
+    setToken(null);accountData=null;
+    $('#authForms').hidden=false;$('#signedPanel').hidden=true;
+    $('#accountStatus').textContent=e.message;$('#adminNav').hidden=true;
+    syncDrawer();renderPremium();
+  }
+}
+const histHTML=rows=>rows.length?`<ul class="hist">${rows.map(x=>{
+  const st=String(x.status||'');const tone=st==='paid'?'correct':st==='pending'?'unanswered':'incorrect';
+  const when=new Date((Number(x.created_at)||0)*1000).toLocaleDateString(undefined,{day:'numeric',month:'short',year:'numeric'});
+  return `<li><div><strong>${esc(x.plan_name||'Knexa Pro')}</strong><small>${esc(x.reference)}</small></div><div><strong>₦${(Number(x.amount_kobo||0)/100).toLocaleString('en-NG')}</strong><span class="badge ${tone}">${esc(PAY_LABEL[st]||st)}</span><small class="hint">${esc(when)}</small></div></li>`;
+}).join('')}</ul>`:'<p class="hint">No payments yet.</p>';
+async function loadPaymentHistory(){
+  try{
+    const html=histHTML(await api('/api/payments/history'));
+    $('#paymentHistory').innerHTML=html;$('#premHistory').innerHTML=html;
+  }catch(e){const m=esc(e.message);$('#paymentHistory').innerHTML=m;$('#premHistory').innerHTML=m}
+}
+async function openAccount(){
+  if(!$('#accountDlg').open)$('#accountDlg').showModal();
+  accountMsg('');await refreshAccount();
+}
+function switchAccount(){
+  closeDrawer(false);
+  if(token()){if(!confirm('Sign out of this Knexa ID so you can sign in with another one?'))return;setToken(null)}
+  openAccount();authModeSet('login');accountMsg('Sign in with the Knexa ID you want to use.');
+}
+$('#showLogin').addEventListener('click',()=>authModeSet('login'));
+$('#showSignup').addEventListener('click',()=>authModeSet('signup'));
+$('#authForm').addEventListener('submit',async e=>{
+  e.preventDefault();accountMsg('');
+  try{
+    if(authMode==='signup'){
+      const tsToken=(TS_SITE&&window.turnstile&&tsWidget!==null)?window.turnstile.getResponse(tsWidget):'';
+      if(TS_SITE&&!tsToken)throw new Error('Please complete the security check first.');
+      let d;
+      try{d=await api('/api/auth/create',{method:'POST',body:{turnstile_token:tsToken}})}
+      catch(err){if(TS_SITE&&tsWidget!==null)window.turnstile.reset(tsWidget);throw err}
+      setToken(d.access_token);
+      await refreshAccount();showCredentials(d);
+    }else{
+      const d=await api('/api/auth/login',{method:'POST',body:{knexa_id:$('#authKnexaId').value.trim(),access_code:$('#authAccessCode').value}});
+      setToken(d.access_token);await refreshAccount();accountMsg('Welcome back. Your Knexa account is ready.');
+    }
+  }catch(err){accountMsg(err.message,true)}
+});
+$('#showRecovery').addEventListener('click',()=>{$('#authForm').hidden=true;$('#recoveryForm').hidden=false;accountMsg('')});
+$('#cancelRecovery').addEventListener('click',()=>{$('#recoveryForm').hidden=true;$('#authForm').hidden=false});
+$('#recoveryForm').addEventListener('submit',async e=>{
+  e.preventDefault();
+  try{
+    const d=await api('/api/auth/recover',{method:'POST',body:{knexa_id:$('#recoverId').value.trim(),recovery_code:$('#recoverCode').value,new_access_code:$('#recoverNewCode').value}});
+    accountMsg('Access code reset. Your new private recovery code: '+d.new_recovery_code+'. Save it securely.');
+    e.target.reset();$('#recoveryForm').hidden=true;$('#authForm').hidden=false;
+  }catch(err){accountMsg(err.message,true)}
+});
+$('#accountAdminBtn').addEventListener('click',()=>{$('#accountDlg').close();openAdmin()});
+$('#signOutBtn').addEventListener('click',()=>{setToken(null);refreshAccount();accountMsg('You have signed out.')});
+
+async function openAdmin(){
+  if(!accountData?.is_admin){toast('This dashboard is restricted to the Knexa owner.');return}
+  if(!$('#adminDlg').open)$('#adminDlg').showModal();
+  await refreshAdmin();
+}
+const PRICE_FMT=n=>Number(n||0).toLocaleString('en-NG');
+async function refreshAdmin(){
+  try{
+    const [o,p,s,users]=await Promise.all([api('/api/admin/overview'),api('/api/admin/payments'),api('/api/admin/settings'),api('/api/admin/users')]);
+    $('#adminStats').innerHTML=`
+      <div class="stat"><strong>${o.users_count}</strong><span>Users</span></div>
+      <div class="stat g"><strong>${o.active_pro_count}</strong><span>Active Pro</span></div>
+      <div class="stat w"><strong>${o.pending_payments}</strong><span>Pending payments</span></div>
+      <div class="stat"><strong>${Object.values(s.plans||{}).filter(p=>p.enabled).length}/4</strong><span>Plans available</span></div>`;
+    $('#adminPayments').innerHTML=p.length?paymentTable(p):'<p class="hint">No payment records yet.</p>';
+    Object.entries(s.plans||{}).forEach(([id,p])=>{
+      $('#'+id+'Price').value=p.price_ngn;$('#'+id+'Enabled').checked=!!p.enabled;
+      $('#'+id+'Description').value=p.description||'';$('#'+id+'Promo').value=p.promo_label||'';
+    });
+    $('#setText').value=s.free_ai_text_daily;$('#setImage').value=s.free_ai_image_daily;
+    $('#setPractice').value=s.free_practice_daily;$('#setCbt').value=s.free_cbt_daily;
+    renderAdminUsers(users);
+  }catch(e){adminMsg(e.message,true)}
+}
+function renderAdminUsers(users){
+  $('#adminUsers').innerHTML=users.length?`<table class="tbl"><thead><tr><th>Knexa ID</th><th>Plan</th><th>Expiry</th><th>Action</th></tr></thead><tbody>${users.map(u=>`<tr><td><b>${esc(u.knexa_id||u.id)}</b></td><td>${esc(u.subscription?.status||'free')}</td><td>${esc(u.subscription?.expires_at||'—')}</td><td><button class="btn sm" data-grant-user="${esc(u.knexa_id||u.id)}">Grant 1 month</button> <button class="btn sm" data-revoke-user="${esc(u.knexa_id||u.id)}">Revoke Pro</button></td></tr>`).join('')}</tbody></table>`:'<p class="hint">No users found.</p>';
+}
+$('#refreshAdmin').addEventListener('click',refreshAdmin);
+$('#refreshUsers').addEventListener('click',async()=>{try{renderAdminUsers(await api('/api/admin/users'))}catch(e){adminMsg(e.message,true)}});
+$('#adminUsers').addEventListener('click',async e=>{
+  const grant=e.target.closest('[data-grant-user]'),revoke=e.target.closest('[data-revoke-user]');
+  if(!grant&&!revoke)return;
+  const uid=(grant||revoke).dataset[grant?'grantUser':'revokeUser'];
+  if(!confirm(grant?'Grant this account one month of Pro?':'Immediately revoke this account’s active Pro access?'))return;
+  try{
+    await api(grant?'/api/admin/subscription/grant':'/api/admin/subscription/revoke',{method:'POST',body:{user_id:uid}});
+    adminMsg(grant?'Pro access granted.':'Pro access revoked.');await refreshAdmin();
+  }catch(err){adminMsg(err.message,true)}
+});
+$('#adminSettingsForm').addEventListener('submit',async e=>{
+  e.preventDefault();
+  try{
+    const plans={};
+    ['monthly','quarterly','half_yearly','annual'].forEach(id=>plans[id]={
+      price_ngn:Number($('#'+id+'Price').value),enabled:$('#'+id+'Enabled').checked,
+      description:$('#'+id+'Description').value.trim(),promo_label:$('#'+id+'Promo').value.trim()
+    });
+    await api('/api/admin/settings',{method:'PUT',body:{plans,
+      free_ai_text_daily:Number($('#setText').value),free_ai_image_daily:Number($('#setImage').value),
+      free_practice_daily:Number($('#setPractice').value),free_cbt_daily:Number($('#setCbt').value)}});
+    adminMsg('Subscription and free-usage settings saved. Student pricing has been updated.');
+    await refreshAdmin();await loadPlans();
+  }catch(err){adminMsg(err.message,true)}
+});
+$('#grantForm').addEventListener('submit',async e=>{
+  e.preventDefault();
+  if(!confirm('Grant this account one month of Pro access?'))return;
+  try{
+    await api('/api/admin/subscription/grant',{method:'POST',body:{user_id:$('#grantUser').value.trim()}});
+    adminMsg('Pro access granted for one month.');e.target.reset();await refreshAdmin();
+  }catch(err){adminMsg(err.message,true)}
+});
+
+/* ---------- PWA installation ---------- */
+const standalone=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+function installHelp(){
+  const btn=$('#installBtn'),status=$('#installStatus'),sub=$('#drawerInstallSub');if(!btn||!status)return;
+  if(standalone()){
+    btn.textContent='Installed';btn.disabled=true;status.textContent='Knexa is installed on this device. Open it from your home screen or app launcher.';
+    if(sub)sub.textContent='Installed on this device';return;
+  }
+  btn.disabled=false;
+  if(sub)sub.textContent=installPrompt?'Add Knexa to this device':'Step-by-step guide for your browser';
+  if(installPrompt){btn.textContent='Install Knexa';status.textContent='Your browser supports direct installation. Select Install Knexa to add the app to your device.';}
+  else if(/iphone|ipad|ipod/i.test(navigator.userAgent)){
+    btn.textContent='View install steps';status.textContent='On iPhone or iPad, open this page in Safari, tap Share, then choose Add to Home Screen.';
+  }else if(/android/i.test(navigator.userAgent)){
+    btn.textContent='View install steps';status.textContent='Open the browser menu and choose Install app or Add to Home screen. The option appears when the browser is ready.';
+  }else{
+    btn.textContent='View install steps';status.textContent='Use the install icon in your browser address bar, or look for Install Knexa AI in the browser menu.';
+  }
+}
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();installPrompt=e;installHelp()});
+addEventListener('appinstalled',()=>{installPrompt=null;installHelp();toast('Knexa AI has been installed.')});
+async function requestInstall(){
+  if(standalone()){installHelp();return}
+  if(!installPrompt){$('#installStatus').scrollIntoView({behavior:'smooth',block:'center'});return}
+  const prompt=installPrompt;installPrompt=null;
+  try{await prompt.prompt();const choice=await prompt.userChoice;$('#installStatus').textContent=choice?.outcome==='accepted'?'Knexa is being added to your device.':'Installation was not completed. You can try again from your browser menu.'}
+  catch{$('#installStatus').textContent='Your browser could not open the install prompt. Use the browser menu installation option instead.'}
+  installHelp();
+}
+$('#installBtn').addEventListener('click',requestInstall);
+function installFromMenu(){
+  closeDrawer(false);
+  if(standalone()){toast('Knexa AI is already installed on this device.');return}
+  go('about');route();
+  $('#pwaInstallCard').scrollIntoView({behavior:'smooth',block:'center'});
+  requestInstall();
+}
+
+/* ---------- mobile menu drawer ---------- */
+const drawerIsOpen=()=>$('#drawer').classList.contains('open');
+function openDrawer(){
+  if(drawerIsOpen())return;
+  syncDrawer();
+  $('#drawer').classList.add('open');$('#drawerScrim').classList.add('open');
+  $('#drawer').setAttribute('aria-hidden','false');$('#menuBtn').setAttribute('aria-expanded','true');
+  document.body.classList.add('drawer-open');
+  $('.main').inert=true;$('.tabbar').inert=true;
+  setTimeout(()=>$('#drawerClose').focus({preventScroll:true}),80);
+}
+function closeDrawer(restoreFocus=true){
+  if(!drawerIsOpen())return;
+  $('#drawer').classList.remove('open');$('#drawerScrim').classList.remove('open');
+  $('#drawer').setAttribute('aria-hidden','true');$('#menuBtn').setAttribute('aria-expanded','false');
+  document.body.classList.remove('drawer-open');
+  $('.main').inert=false;$('.tabbar').inert=false;
+  if(restoreFocus)$('#menuBtn').focus({preventScroll:true});
+}
+function syncDrawer(){
+  if(!$('#drawer'))return;
+  const dark=document.documentElement.dataset.theme==='dark';
+  $$('[data-set-theme]').forEach(b=>{
+    if(b.dataset.setTheme===(dark?'dark':'light'))b.setAttribute('aria-current','true');
+    else b.removeAttribute('aria-current');
+  });
+  const signed=!!accountData,pro=isPro();
+  $('#drawerName').textContent=signed?accountData.knexa_id:'Guest';
+  $('#drawerPlan').textContent=!signed?'Sign in to sync your plan':pro?'Knexa Pro · active':'Free plan';
+  const badge=$('#drawerBadge');
+  badge.textContent=pro?'PRO':'FREE';badge.dataset.plan=pro?'pro':'free';badge.hidden=!signed;
+  $('#logoutItem').hidden=!signed;
+  $('#drawerPremiumSub').textContent=pro?'Manage your Pro period':'Compare plans and pay with Paystack';
+  if(location.hash==='#premium')$('#drawerPremium').setAttribute('aria-current','page');
+  else $('#drawerPremium').removeAttribute('aria-current');
+}
+installHelp();
+addEventListener('offline',()=>toast('You are offline. Knexa pages remain available, but AI and account services need a connection.'));
+addEventListener('online',()=>toast('Connection restored. You can continue learning.'));
+if('serviceWorker' in navigator && (location.protocol==='https:'||location.hostname==='localhost')){
+  addEventListener('load',()=>navigator.serviceWorker.register('/service-worker.js',{scope:'/'}).catch(err=>console.warn('Knexa offline support unavailable:',err)));
+}
+
+/* ---------- startup ---------- */
+setTheme(document.documentElement.dataset.theme==='dark'?'dark':'light');
+/* ---------- Receipt email, bot check and account configuration ---------- */
+const EMAIL_RE=/^[a-z0-9._%+\-]+@[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?)*\.[a-z]{2,24}$/;
+const emailOK=v=>{const x=String(v||'').trim().toLowerCase();return x.length>=3&&x.length<=254&&!x.includes('..')&&EMAIL_RE.test(x)};
+let TS_SITE='',tsWidget=null;
+function syncTsBox(){const box=$('#tsBox');if(box)box.hidden=!TS_SITE||authMode!=='signup'}
+function mountTurnstile(){
+  let tries=0;
+  const tick=()=>{
+    if(window.turnstile&&$('#tsBox')){
+      if(tsWidget===null)tsWidget=window.turnstile.render('#tsBox',{sitekey:TS_SITE,theme:'auto'});
+      syncTsBox();return;
+    }
+    if(++tries<100)setTimeout(tick,150);
+  };
+  tick();
+}
+async function initConfig(){
+  try{const c=await api('/api/config',{quiet:true});TS_SITE=c.turnstile_site_key||''}catch{TS_SITE=''}
+  if(TS_SITE)mountTurnstile();
+}
+$('#showLogin').addEventListener('click',syncTsBox);
+$('#showSignup').addEventListener('click',syncTsBox);
+$('#premEmail').addEventListener('input',()=>updateCheckout());
+
+/* ---------- Dashboard ---------- */
+const SUBJECTS=[{name:'Mathematics',cls:'s-math',ic:'∑'},{name:'Physics',cls:'s-phy',ic:'⚛'},{name:'Chemistry',cls:'s-chem',ic:'⚗'}];
+const fmtDur=s=>{s=Math.max(0,Math.round(Number(s)||0));const h=Math.floor(s/3600),m=Math.floor(s%3600/60);return h?`${h}h ${m}m`:`${m}m`};
+const pctTxt=v=>v==null?'—':`${Number(v).toFixed(Number(v)%1?1:0)}%`;
+const shortDate=t=>t?new Date(t).toLocaleDateString(undefined,{day:'numeric',month:'short',year:'numeric'}):'';
+function loadDashboardIfVisible(){if(!$('#view-dashboard').hidden)loadDashboard()}
+async function loadDashboard(){
+  const signed=!!token();
+  $('#dashSignedOut').hidden=signed;$('#dashBody').hidden=!signed;
+  if(!signed)return;
+  try{renderDashboard(await api('/api/me/stats',{quiet:true}))}
+  catch(e){$('#dashHistory').innerHTML=`<p class="notice error">${esc(e.message)}</p>`}
+}
+function renderDashboard(d){
+  const name=d.username||accountData?.username||'there';
+  $('#dashGreeting').textContent=`Welcome back, ${name}!`;
+  $('#dashAvatar').textContent=String(name).charAt(0).toUpperCase()||'K';
+  const s=d.stats;
+  $('#dashAttempts').textContent=s.total_attempts;
+  $('#dashAverage').textContent=pctTxt(s.average_score);
+  $('#dashTime').textContent=fmtDur(s.time_spent_seconds);
+  $('#dashBest').textContent=pctTxt(s.best_score);
+  $('#dashSubjects').innerHTML=SUBJECTS.map(sub=>{
+    const row=d.subjects.find(x=>x.name===sub.name)||{attempts:0,average:null};
+    const line=`${row.attempts} attempt${row.attempts===1?'':'s'}${row.average!=null?` · average ${pctTxt(row.average)}`:''}`;
+    return `<article class="card pad subj ${sub.cls}"><div class="subj-ic" aria-hidden="true">${sub.ic}</div><h4>${esc(sub.name)}</h4><p class="hint" style="margin:0">${esc(line)}</p><button class="btn sm" type="button" data-dash-start="${esc(sub.name)}">Start Exam →</button></article>`;
+  }).join('');
+  const a=d.active_exam,total=a?Number(a.total)||0:0,answered=a?Number(a.answered)||0:0;
+  $('#dashRingText').textContent=a?`${answered} / ${total}`:'—';
+  $('#dashAnswered').textContent=answered;
+  $('#dashNotAnswered').textContent=a?Math.max(0,total-answered):0;
+  const C=2*Math.PI*50;
+  $('#dashMeter').style.strokeDasharray=C;
+  $('#dashMeter').style.strokeDashoffset=a&&total?C*(1-answered/total):C;
+  $('#dashContinue').textContent=a?'Continue exam ▶':'Start an exam ▶';
+  $('#dashHistory').innerHTML=d.recent.length?`<ul class="hist-list">${d.recent.map(r=>`<li><div><strong>${esc(r.title||r.subject)}</strong><small>${esc(r.subject)}${r.completed_at?' · '+esc(shortDate(r.completed_at)):''}${r.timed_out?' · time ran out':''}</small></div><div style="text-align:right"><strong>${pctTxt(r.percentage)}</strong><small>${esc(r.score)}/${esc(r.total)} · ${esc(fmtDur(r.time_used_seconds))}</small></div></li>`).join('')}</ul>`:'<p class="hint">No completed exams yet. Start an exam and your history will appear here.</p>';
+}
+$('#view-dashboard').addEventListener('click',e=>{
+  const start=e.target.closest('[data-dash-start]');
+  if(start){const t=$('#examTopic');if(t)t.value=start.dataset.dashStart;go('cbt');return}
+  if(e.target.closest('#dashContinue')){go('cbt');return}
+  if(e.target.closest('#dashSignIn')){openAccount();return}
+});
+
+/* ---------- Username (required at first sign-in, changeable later) ---------- */
+async function saveUsername(value){
+  const name=String(value||'').trim().replace(/\s+/g,' ');
+  if(name.length<3)throw new Error('Use at least 3 characters for your username.');
+  await api('/api/me/username',{method:'POST',body:{username:name}});
+}
+function openNameDialog(){const d=$('#nameDlg');if(!d.open)d.showModal();setTimeout(()=>$('#nameInput').focus(),50)}
+$('#nameDlg').addEventListener('cancel',e=>e.preventDefault());
+$('#nameForm').addEventListener('submit',async e=>{
+  e.preventDefault();$('#nameMsg').textContent='';
+  try{
+    await saveUsername($('#nameInput').value);
+    $('#nameDlg').close();await refreshAccount();
+    toast(`Welcome to Knexa, ${accountData?.username||''}.`);loadDashboardIfVisible();
+  }catch(err){$('#nameMsg').innerHTML=`<div class="notice error mt">${esc(err.message)}</div>`}
+});
+$('#usernameForm').addEventListener('submit',async e=>{
+  e.preventDefault();
+  try{await saveUsername($('#usernameInput').value);accountMsg('Username saved.');await refreshAccount();loadDashboardIfVisible()}
+  catch(err){accountMsg(err.message,true)}
+});
+
+/* ---------- Owner: search, restrictions, devices, audit ---------- */
+const DEVICE_HEAD='<thead><tr><th>User</th><th>Device</th><th>Browser</th><th>First sign-in</th><th>Last seen</th><th>Status</th><th>Action</th></tr></thead>';
+const deviceRow=d=>`<tr><td><b>${esc(d.username||'—')}</b><small> ${esc(d.user_id||'')}</small></td><td>${esc(String(d.id).slice(0,8))}…</td><td>${esc(d.user_agent||'—')}</td><td>${esc(d.created_at?new Date(d.created_at).toLocaleString():'—')}</td><td>${esc(d.last_seen?new Date(d.last_seen).toLocaleString():'—')}</td><td><span class="badge ${d.status==='active'?'correct':'incorrect'}">${d.status==='active'?'Active':'Restricted'}</span>${d.restricted_reason?`<small> ${esc(d.restricted_reason)}</small>`:''}</td><td class="admin-row-actions">${d.status==='active'?`<button class="btn sm" data-restrict-device="${esc(d.id)}">Restrict device</button>`:`<button class="btn sm" data-restore-device="${esc(d.id)}">Restore device</button>`}</td></tr>`;
+const deviceTable=rows=>rows.length?`<table class="tbl">${DEVICE_HEAD}<tbody>${rows.map(deviceRow).join('')}</tbody></table>`:'<p class="hint">No devices match this view.</p>';
+function renderAdminUsers(users){
+  $('#adminUsers').innerHTML=users.length?`<table class="tbl"><thead><tr><th>Username</th><th>Contact email</th><th>Knexa ID</th><th>Plan</th><th>Status</th><th>Devices</th><th>Actions</th></tr></thead><tbody>${users.map(u=>{
+    const uid=esc(u.knexa_id||u.id),restricted=u.status&&u.status!=='active';
+    return `<tr><td>${esc(u.username||'—')}</td><td>${u.receipt_email?`<a href="mailto:${esc(u.receipt_email)}">${esc(u.receipt_email)}</a>`:'—'}</td><td><b>${uid}</b></td><td>${esc(u.subscription?.status||'free')}${u.subscription?.expires_at?`<small> until ${esc(shortDate(u.subscription.expires_at))}</small>`:''}</td><td><span class="badge ${restricted?'incorrect':'correct'}">${restricted?'Restricted':'Active'}</span>${restricted&&u.restricted_reason?`<small> ${esc(u.restricted_reason)}</small>`:''}</td><td>${Number(u.devices||0)}</td><td class="admin-row-actions"><button class="btn sm" data-user-profile="${uid}">Profile</button> <button class="btn sm" data-user-devices="${uid}">Devices</button> <button class="btn sm" data-grant-user="${uid}">Grant Pro</button> <button class="btn sm" data-revoke-user="${uid}">Revoke Pro</button> ${restricted?`<button class="btn sm" data-restore-user="${uid}">Restore</button>`:`<button class="btn sm" data-restrict-user="${uid}">Restrict</button>`}</td></tr>`;
+  }).join('')}</tbody></table>`:'<p class="hint">No accounts match this search.</p>';
+}
+async function searchAdminUsers(q){renderAdminUsers(await api('/api/admin/users'+(q?'?q='+encodeURIComponent(q):'')))}
+$('#adminSearchForm').addEventListener('submit',async e=>{e.preventDefault();try{await searchAdminUsers($('#adminSearch').value.trim())}catch(err){adminMsg(err.message,true)}});
+$('#adminSearchClear').addEventListener('click',async()=>{$('#adminSearch').value='';try{await searchAdminUsers('')}catch(err){adminMsg(err.message,true)}});
+async function loadUserDevices(uid){
+  const rows=await api(`/api/admin/users/${encodeURIComponent(uid)}/devices`);
+  $('#adminDevices').innerHTML=`<p class="hint">Devices for <b>${esc(uid)}</b></p>`+deviceTable(rows);
+  $('#adminDevices').scrollIntoView({behavior:'smooth',block:'nearest'});
+}
+async function loadRestricted(){
+  const d=await api('/api/admin/restricted');
+  $('#adminRestricted').dataset.loaded='1';
+  $('#adminRestricted').innerHTML=`<h4 style="margin:0 0 6px">Accounts (${d.accounts.length})</h4>${d.accounts.length?`<table class="tbl"><thead><tr><th>Username</th><th>Knexa ID</th><th>Reason</th><th>Since</th><th>Action</th></tr></thead><tbody>${d.accounts.map(u=>`<tr><td>${esc(u.username||'—')}</td><td><b>${esc(u.knexa_id)}</b></td><td>${esc(u.restricted_reason||'—')}</td><td>${esc(u.restricted_at?new Date(u.restricted_at).toLocaleString():'—')}</td><td class="admin-row-actions"><button class="btn sm" data-restore-user="${esc(u.knexa_id)}">Restore</button></td></tr>`).join('')}</tbody></table>`:'<p class="hint">No restricted accounts.</p>'}<h4 style="margin:14px 0 6px">Devices (${d.devices.length})</h4>${deviceTable(d.devices)}`;
+}
+$('#loadRestricted').addEventListener('click',()=>loadRestricted().catch(err=>adminMsg(err.message,true)));
+$('#loadDevices').addEventListener('click',async()=>{try{renderDevices(await api('/api/admin/devices?status='+encodeURIComponent($('#deviceFilter').value)))}catch(err){adminMsg(err.message,true)}});
+function renderDevices(rows){$('#adminDevices').innerHTML=deviceTable(rows)}
+/* ---------- Owner control centre: tabs, payments, user profile, phone labels ---------- */
+function fmtWhenAdmin(v){if(v===undefined||v===null||v==='')return '—';const d=typeof v==='number'?new Date(v*1000):new Date(v);return isNaN(d)?'—':d.toLocaleString('en-NG',{dateStyle:'medium',timeStyle:'short'})}
+function paymentTable(rows){return `<table class="tbl"><thead><tr><th>Paid at</th><th>Email used to pay</th><th>User</th><th>Reference</th><th>Paystack ID</th><th>Plan</th><th>Amount</th><th>Status</th></tr></thead><tbody>${rows.map(x=>{const email=x.payer_email||x.customer_email||'';return `<tr><td>${esc(fmtWhenAdmin(x.paid_at||x.paystack_paid_at))}</td><td>${email?`<a href="mailto:${esc(email)}">${esc(email)}</a>`:'—'}</td><td>${esc(x.username||'—')}<br><small class="muted">${esc(x.user_id||'')}</small></td><td><b>${esc(x.reference)}</b></td><td>${esc(x.paystack_transaction_id||'—')}</td><td>${esc(x.plan_name||'Legacy Pro')}</td><td>₦${(Number(x.amount_kobo||0)/100).toLocaleString('en-NG')}</td><td>${esc(x.status)}</td></tr>`}).join('')}</tbody></table>`}
+function showAdminTab(name){
+  document.querySelectorAll('[data-adm-panel]').forEach(p=>{p.hidden=p.dataset.admPanel!==name});
+  document.querySelectorAll('[data-adm-tab]').forEach(t=>t.setAttribute('aria-selected',String(t.dataset.admTab===name)));
+}
+$('.adm-tabs').addEventListener('click',e=>{const t=e.target.closest('[data-adm-tab]');if(t)showAdminTab(t.dataset.admTab)});
+$('#admProfileBack').addEventListener('click',()=>showAdminTab('users'));
+$('#adminUsers').addEventListener('click',e=>{const b=e.target.closest('[data-user-profile]');if(b)openUserProfile(b.dataset.userProfile)});
+async function openUserProfile(uid){
+  try{
+    const d=await api('/api/admin/users/'+encodeURIComponent(uid)+'/profile');
+    const u=d.user, sub=u.subscription;
+    $('#admProfileTitle').textContent='User profile · '+(u.username||'No username');
+    $('#admProfile').innerHTML=`<div class="adm-profile-grid">
+      <div class="stat"><strong>${esc(u.username||'—')}</strong><span>Username</span></div>
+      <div class="stat"><strong>${esc(u.knexa_id)}</strong><span>Knexa ID</span></div>
+      <div class="stat"><strong>${esc(sub?.status||'free')}</strong><span>Plan${sub?.expires_at?' · until '+esc(shortDate(sub.expires_at)):''}</span></div>
+      <div class="stat"><strong>${u.receipt_email?`<a href="mailto:${esc(u.receipt_email)}">${esc(u.receipt_email)}</a>`:'—'}</strong><span>Contact email</span></div>
+      <div class="stat"><strong>${esc(u.status||'active')}</strong><span>Account status</span></div>
+      <div class="stat"><strong>${Number(u.devices||0)}</strong><span>Devices</span></div>
+    </div>
+    <h4 class="mt">Payments (${d.payments.length})</h4>
+    ${d.payments.length?paymentTable(d.payments):'<p class="hint">No payments for this account.</p>'}
+    <h4 class="mt">Devices (${d.devices.length})</h4>
+    ${deviceTable(d.devices)}
+    <h4 class="mt">Exam history (${d.exams.length})</h4>
+    ${d.exams.length?`<table class="tbl"><thead><tr><th>Completed</th><th>Subject</th><th>Topic</th><th>Score</th><th>Time used</th></tr></thead><tbody>${d.exams.map(x=>`<tr><td>${esc(fmtWhenAdmin(x.completed_at))}</td><td>${esc(x.subject||'—')}</td><td>${esc(x.topic||'—')}</td><td>${esc(x.score)}/${esc(x.total)} (${esc(x.percentage)}%)</td><td>${esc(Math.round(Number(x.time_used_seconds||0)/60))} min</td></tr>`).join('')}</tbody></table>`:'<p class="hint">No completed exams yet.</p>'}
+    <h4 class="mt">Audit entries (${d.audit.length})</h4>
+    ${d.audit.length?`<table class="tbl"><thead><tr><th>When</th><th>Action</th><th>By</th><th>Target</th><th>Detail</th></tr></thead><tbody>${d.audit.map(r=>`<tr><td>${esc(fmtWhenAdmin(r.at))}</td><td>${esc(r.action)}</td><td>${esc(r.actor)}</td><td>${esc(r.target)}</td><td>${esc(r.detail||'')}</td></tr>`).join('')}</tbody></table>`:'<p class="hint">No owner actions for this account.</p>'}`;
+    $('#admTabProfile').hidden=false;
+    showAdminTab('profile');
+  }catch(err){adminMsg(err.message,true)}
+}
+function labelAdminTables(root){root.querySelectorAll('table.tbl').forEach(t=>{const h=[...t.querySelectorAll('thead th')].map(x=>x.textContent);t.querySelectorAll('tbody tr').forEach(r=>[...r.children].forEach((c,i)=>{if(h[i]&&c.getAttribute('data-label')!==h[i])c.setAttribute('data-label',h[i])}))})}
+new MutationObserver(()=>labelAdminTables($('#adminDlg'))).observe($('#adminDlg'),{childList:true,subtree:true});
+$('#loadAudit').addEventListener('click',async()=>{
+  try{
+    const term=$('#auditSearch').value.trim();
+    const rows=await api('/api/admin/audit?limit=200'+(term?'&q='+encodeURIComponent(term):''));
+    $('#adminAudit').innerHTML=rows.length?`<table class="tbl"><thead><tr><th>When</th><th>Action</th><th>Target</th><th>Detail</th></tr></thead><tbody>${rows.map(r=>`<tr><td>${esc(new Date(r.at*1000).toLocaleString())}</td><td>${esc(r.action)}</td><td>${esc(r.target)}</td><td>${esc(r.detail||'')}</td></tr>`).join('')}</tbody></table>`:(term?'<p class="hint">No audit entries match this search.</p>':'<p class="hint">No owner actions recorded yet.</p>');
+  }catch(err){adminMsg(err.message,true)}
+});
+async function handleAdminAction(e){
+  const b=e.target.closest('[data-restrict-user],[data-restore-user],[data-user-devices],[data-restrict-device],[data-restore-device]');
+  if(!b)return;
+  const ds=b.dataset;
+  try{
+    if(ds.userDevices){await loadUserDevices(ds.userDevices);return}
+    if(ds.restrictUser){
+      const reason=prompt('Reason for restricting this account (kept in the audit log):','');
+      if(reason===null)return;
+      await api('/api/admin/users/restrict',{method:'POST',body:{user_id:ds.restrictUser,reason}});
+      adminMsg('Account restricted. Its sessions stop working immediately. Records and payment history are kept.');
+    }else if(ds.restoreUser){
+      if(!confirm('Restore access for this account?'))return;
+      await api('/api/admin/users/restore',{method:'POST',body:{user_id:ds.restoreUser}});
+      adminMsg('Account access restored.');
+    }else if(ds.restrictDevice){
+      const reason=prompt('Reason for restricting this device (kept in the audit log):','');
+      if(reason===null)return;
+      await api('/api/admin/devices/restrict',{method:'POST',body:{device_id:ds.restrictDevice,reason}});
+      adminMsg('Device restricted. Only that device is blocked.');
+    }else if(ds.restoreDevice){
+      if(!confirm('Restore access for this device?'))return;
+      await api('/api/admin/devices/restore',{method:'POST',body:{device_id:ds.restoreDevice}});
+      adminMsg('Device access restored.');
+    }
+    await searchAdminUsers($('#adminSearch').value.trim());
+    if($('#adminRestricted').dataset.loaded)await loadRestricted();
+  }catch(err){adminMsg(err.message,true)}
+}
+['#adminUsers','#adminRestricted','#adminDevices'].forEach(sel=>$(sel).addEventListener('click',handleAdminAction));
+
+/* ---------- Checkout: receipt email is mandatory ---------- */
+const _updateCheckoutBase=updateCheckout;
+updateCheckout=function(){
+  _updateCheckoutBase();
+  const btn=$('#premPayBtn'),sel=availablePlans.find(p=>p.plan_id===selectedPlan);
+  if(!sel||!token()||isPro())return;
+  if(!emailOK($('#premEmail').value)){btn.disabled=true;btn.textContent='Enter your receipt email to continue';$('#premEmailHint').textContent='Required. Paystack sends your receipt to this address.';return}
+  $('#premEmailHint').textContent='Paystack sends your receipt to this address.';
+  btn.disabled=false;btn.textContent=`Continue with Paystack · ${moneyNGN(sel.price_ngn)}`;
+};
+initConfig();
+
+route();
+resume();
+(async()=>{
+  const u=new URL(location.href);
+  if(u.searchParams.get('payment')==='paystack'){
+    const ref=u.searchParams.get('reference')||u.searchParams.get('trxref');
+    if(ref&&token()){
+      try{
+        const d=await api('/api/payments/paystack/verify?reference='+encodeURIComponent(ref));
+        toast(d.duplicate?'Payment was already processed.':'Payment verified. Knexa Pro is now active.');
+      }catch(e){toast(e.message)}
+    }
+    u.searchParams.delete('payment');u.searchParams.delete('reference');u.searchParams.delete('trxref');
+    history.replaceState({},'',u.pathname+u.hash);
+  }
+  await refreshAccount();
+  if(location.pathname==='/admin'){
+    if(!token()){openAccount();accountMsg('Sign in with the owner Knexa ID to access the private dashboard.',true)}
+    else if(accountData?.is_admin){openAdmin()}
+    else{toast('This dashboard is restricted to the Knexa owner.');openAccount()}
+  }
+})();
+
+})();
+</script>
 </body>
 </html>
