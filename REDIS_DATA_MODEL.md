@@ -61,3 +61,9 @@ Notes:
 - Usernames are stored on the user record (`username`, `username_set_at`). They are not unique, so there is no username index key.
 - Payment patches use the atomic `PATCH_JSON_LUA` script with conditions, so a webhook cannot overwrite a concurrent change.
 - Pending payments older than `PENDING_PAYMENT_TTL` (24 h) are expired by a conditional patch when next touched.
+
+## Payment record fields added in the admin update
+
+- `payer_email`: email on the Paystack transaction (customer.email), saved at verification or webhook.
+- `paystack_paid_at`: Paystack's paid_at timestamp (text).
+- `paid_at` (existing, set on activation): Unix time in seconds.

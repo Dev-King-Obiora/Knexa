@@ -540,6 +540,15 @@ body.drawer-open{overflow:hidden}
 .dash-top{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;margin:0 0 14px}
 .dash-title{margin:0;font-family:'Newsreader',Georgia,serif;font-size:clamp(24px,3vw,34px);letter-spacing:-.02em;color:var(--ink)}
 .dash-me{display:flex;align-items:center;gap:10px;font-weight:600;color:var(--ink)}
+.dash-tutor{display:flex;align-items:center;gap:14px;width:100%;margin:0 0 18px;padding:18px 22px;border:0;border-radius:var(--radius);background:linear-gradient(120deg,#0f3d3a 0%,#1f6f66 55%,#2f8f82 100%);color:#fff;text-align:left;cursor:pointer;font:inherit;box-shadow:0 10px 28px rgba(15,61,58,.25);transition:transform .15s}
+[data-theme=dark] .dash-tutor{background:linear-gradient(120deg,#1d2c52 0%,#1f4f6b 55%,#2a6f7a 100%)}
+.dash-tutor:hover{transform:translateY(-2px)}
+.dash-tutor:focus-visible{outline:3px solid #fff;outline-offset:3px}
+.dt-ic{font-size:26px;flex:0 0 auto}
+.dt-txt{display:flex;flex-direction:column;gap:2px;flex:1;min-width:0}
+.dt-txt strong{font-size:18px;color:#fff}
+.dt-txt small{opacity:.92;font-size:13px;color:#fff}
+.dt-go{font-size:22px;font-weight:800}
 .avatar{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:var(--accent);color:#fff;font-weight:800}
 .dash-banner{position:relative;overflow:hidden;border-radius:var(--radius);padding:26px 28px;background:linear-gradient(120deg,#0f3d3a 0%,#1f6f66 55%,#2f8f82 100%);color:#fff;margin-bottom:18px;box-shadow:var(--shadow)}
 [data-theme=dark] .dash-banner{background:linear-gradient(120deg,#1d2c52 0%,#1f4f6b 55%,#2a6f7a 100%)}
@@ -591,6 +600,21 @@ body.drawer-open{overflow:hidden}
 .tabbar{grid-template-columns:repeat(5,1fr)!important}
 @media (max-width:1100px){.dash-grid{grid-template-columns:1fr}.dring{width:200px;height:200px}}
 @media (max-width:760px){.dash-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.subj-grid{grid-template-columns:1fr}.dash-banner{padding:20px}.dash-tile{padding:14px}.dash-tile strong{font-size:19px}}
+/* ---------- Owner control centre: tabs, profile, phone-friendly tables ---------- */
+.adm-tabs{display:flex;flex-wrap:wrap;gap:6px;margin:14px 0 4px}
+.adm-tab{border:1px solid var(--line);background:var(--surface);color:var(--muted);border-radius:999px;padding:7px 14px;font-weight:700;font-size:13px;cursor:pointer;font-family:inherit}
+.adm-tab[aria-selected=true]{background:var(--accent);color:#fff;border-color:var(--accent)}
+[data-theme=dark] .adm-tab[aria-selected=true]{color:#0a1220}
+.adm-tab[hidden],.adm-panel[hidden]{display:none}
+.adm-profile-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px}
+@media (max-width:720px){
+  .adm-panel .tbl thead{display:none}
+  .adm-panel .tbl,.adm-panel .tbl tbody,.adm-panel .tbl tr,.adm-panel .tbl td{display:block;width:100%}
+  .adm-panel .tbl tr{border:1px solid var(--line);border-radius:12px;padding:8px 12px;margin-bottom:10px;background:var(--surface)}
+  .adm-panel .tbl td{border:0;padding:4px 0;text-align:left;overflow-wrap:anywhere}
+  .adm-panel .tbl td[data-label]::before{content:attr(data-label);display:block;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-weight:700}
+  .adm-panel .tbl-wrap{overflow-x:visible}
+}
 </style>
 </head>
 <body>
@@ -653,12 +677,13 @@ body.drawer-open{overflow:hidden}
 <section class="view dash" data-view="dashboard" id="view-dashboard" hidden>
   <div class="dash-top">
     <div><p class="eyebrow">Your CBT dashboard</p><h1 class="dash-title" id="dashGreeting">Welcome back!</h1></div>
-    <div class="dash-me"><span class="avatar" id="dashAvatar" aria-hidden="true">K</span><span id="dashHello">Hello</span></div>
+    <div class="dash-me"><span class="avatar" id="dashAvatar" aria-hidden="true">K</span></div>
   </div>
-  <div class="dash-banner">
-    <h2>Welcome back, <span id="dashName">there</span>!</h2>
-    <p>Sharpen your knowledge with our CBT examinations.</p>
-  </div>
+  <button class="dash-tutor" type="button" data-go="solve">
+    <span class="dt-ic" aria-hidden="true">✦</span>
+    <span class="dt-txt"><strong>Knexa AI tutor</strong><small>Ask any question, and get a worked solution</small></span>
+    <span class="dt-go" aria-hidden="true">→</span>
+  </button>
   <div class="card pad dash-signed-out" id="dashSignedOut" hidden>
     <h3 style="margin-top:0">Sign in to see your dashboard</h3>
     <p class="hint">Your exam statistics, progress and history are saved to your Knexa account.</p>
@@ -697,7 +722,7 @@ body.drawer-open{overflow:hidden}
   </div>
 </section>
 <section class="view" data-view="solve" id="view-solve">
-  <div class="pagehead"><p class="eyebrow">AI tutor</p><h1>Understand the why, not just the answer.</h1><p class="lead">Type a question or photograph it. Receive a clear, textbook-style worked solution.</p></div>
+  <div class="pagehead"><p class="eyebrow">AI tutor</p><h1>Understand the why, not just the answer.</h1><p class="lead">Type a question or photograph it. Receive a clear, worked solution.</p></div>
   <div class="grid2">
     <div class="card pad">
       <label class="label" for="question">Your question</label>
@@ -768,7 +793,7 @@ body.drawer-open{overflow:hidden}
           <button class="chip" data-act="subj" data-t="Organic chemistry">Organic chemistry</button>
         </div>
         <label class="label mt" for="examTopic">Or describe it</label>
-        <textarea id="examTopic" rows="2" maxlength="300" placeholder="For example: SS3 Mathematics, quadratic equations"></textarea>
+        <textarea id="examTopic" rows="2" maxlength="300"></textarea>
       </div>
       <div class="block-s"><h3>2. Questions, time and difficulty</h3>
         <div class="row wrap mt">
@@ -782,6 +807,7 @@ body.drawer-open{overflow:hidden}
         <div class="row wrap mt">
           <div><label class="label" for="customDur">Custom (1 to 180 min)</label><input id="customDur" class="field" type="number" min="1" max="180" inputmode="numeric" placeholder="minutes"></div>
           <div><label class="label" for="examDiff">Difficulty</label><select id="examDiff"><option>Beginner</option><option selected>Intermediate</option><option>Advanced</option></select></div>
+          <div><label class="label" for="examLevel">Learning level</label><select id="examLevel"><option>Secondary school</option><option>Junior secondary</option><option>Senior secondary / WAEC</option><option>UTME candidate</option><option>University</option><option>Independent learner</option></select></div>
         </div>
         <div class="sum mt" id="examSum"></div>
       </div>
@@ -1024,7 +1050,6 @@ body.drawer-open{overflow:hidden}
         <div class="lbl2">Your username</div>
         <p class="hint" id="accountName" style="margin:4px 0 8px">Not set yet</p>
         <div class="row wrap"><input class="field" id="usernameInput" maxlength="25" minlength="3" required placeholder="Username" aria-label="Username" style="flex:1;min-width:180px"><button class="btn sm primary" type="submit">Save username</button></div>
-        <p class="hint">Shown on your dashboard and used in owner search. Usernames are not unique; your Knexa ID is your identity.</p>
       </form>
       <div class="card pad mt" id="proStatusCard" hidden>
         <div class="row between"><div><div class="lbl2">Membership</div><h3 style="margin:4px 0 0">Knexa Pro</h3></div><span class="badge correct">PRO ACTIVE</span></div>
@@ -1055,13 +1080,27 @@ body.drawer-open{overflow:hidden}
       <button class="btn ghost sm" data-act="admin-close" aria-label="Close admin"><svg class="ic"><use href="#i-x"/></svg></button>
     </div>
     <p class="hint">Protected by server-side owner verification. Hiding this interface is not the security boundary.</p>
+    <nav class="adm-tabs" role="tablist" aria-label="Control centre sections">
+      <button class="adm-tab" type="button" role="tab" data-adm-tab="overview" aria-selected="true">Overview</button>
+      <button class="adm-tab" type="button" role="tab" data-adm-tab="payments" aria-selected="false">Payments</button>
+      <button class="adm-tab" type="button" role="tab" data-adm-tab="users" aria-selected="false">Users</button>
+      <button class="adm-tab" type="button" role="tab" data-adm-tab="devices" aria-selected="false">Devices</button>
+      <button class="adm-tab" type="button" role="tab" data-adm-tab="audit" aria-selected="false">Audit</button>
+      <button class="adm-tab" type="button" role="tab" data-adm-tab="settings" aria-selected="false">Settings</button>
+      <button class="adm-tab" type="button" role="tab" data-adm-tab="profile" aria-selected="false" id="admTabProfile" hidden>User profile</button>
+    </nav>
+    <div class="adm-panel" data-adm-panel="overview">
     <div id="adminStats" class="stats mt"></div>
+    </div>
 
+    <div class="adm-panel" data-adm-panel="payments" hidden>
     <div class="card pad mt">
       <div class="row between"><h3>Payment review queue</h3><button class="btn sm" id="refreshAdmin" type="button">Refresh</button></div>
       <div id="adminPayments" class="tbl-wrap"></div>
     </div>
+    </div>
 
+    <div class="adm-panel" data-adm-panel="users" hidden>
     <div class="card pad mt">
       <div class="row between"><h3>User management</h3><button class="btn sm" id="refreshUsers" type="button">Load users</button></div>
       <form id="adminSearchForm" class="row wrap mt" style="gap:8px">
@@ -1076,7 +1115,9 @@ body.drawer-open{overflow:hidden}
       <div class="row between wrap"><h3>Restricted accounts and devices</h3><button class="btn sm" id="loadRestricted" type="button">Load restricted</button></div>
       <div id="adminRestricted" class="tbl-wrap mt"><p class="hint">Accounts and devices that are currently restricted appear here.</p></div>
     </div>
+    </div>
 
+    <div class="adm-panel" data-adm-panel="devices" hidden>
     <div class="card pad mt">
       <div class="row between wrap"><h3>Devices</h3>
         <div class="row wrap" style="gap:8px"><select id="deviceFilter" class="field" style="width:auto" aria-label="Device filter"><option value="all">All devices</option><option value="restricted">Restricted only</option></select><button class="btn sm" id="loadDevices" type="button">Load devices</button></div>
@@ -1084,12 +1125,20 @@ body.drawer-open{overflow:hidden}
       <p class="hint">Each sign-in creates a device record. Only a keyed hash of the IP address is stored, never the raw address.</p>
       <div id="adminDevices" class="tbl-wrap mt"><p class="hint">Use “Devices” on an account, or load all devices above.</p></div>
     </div>
-
-    <div class="card pad mt">
-      <div class="row between wrap"><h3>Owner audit log</h3><button class="btn sm" id="loadAudit" type="button">Load audit log</button></div>
-      <div id="adminAudit" class="tbl-wrap mt"><p class="hint">Restrictions, restores, Pro grants, revocations and settings changes are recorded here.</p></div>
     </div>
 
+    <div class="adm-panel" data-adm-panel="audit" hidden>
+    <div class="card pad mt">
+      <div class="row between wrap"><h3>Owner audit log</h3><div class="row wrap" style="gap:8px"><input id="auditSearch" class="field" placeholder="Search by username, Knexa ID or action" maxlength="60" aria-label="Search audit log" style="min-width:220px"><button class="btn sm" id="loadAudit" type="button">Search audit</button></div></div>
+      <div id="adminAudit" class="tbl-wrap mt"><p class="hint">Restrictions, restores, Pro grants, revocations and settings changes are recorded here.</p></div>
+    </div>
+    </div>
+
+    <div class="adm-panel" data-adm-panel="profile" hidden>
+      <div class="row between wrap"><h3 id="admProfileTitle">User profile</h3><button class="btn sm ghost" id="admProfileBack" type="button">Back to users</button></div>
+      <div id="admProfile" class="mt"><p class="hint">Open a user from the Users tab.</p></div>
+    </div>
+    <div class="adm-panel" data-adm-panel="settings" hidden>
     <div class="card pad mt">
       <h3>Subscription plans and free access</h3>
       <p class="hint">Prices, availability, descriptions and promotional labels are stored in Upstash. The backend always uses the saved price when creating a payment.</p>
@@ -1138,6 +1187,7 @@ body.drawer-open{overflow:hidden}
         <button class="btn" type="submit">Grant 1 month</button>
       </form>
     </div>
+    </div>
     <div id="adminMsg" aria-live="polite"></div>
   </div>
 </dialog>
@@ -1166,8 +1216,8 @@ const API_BASE=(['localhost','127.0.0.1'].includes(location.hostname)?'':(docume
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const icon=n=>`<svg class="ic" aria-hidden="true"><use href="#i-${n}"/></svg>`;
 const store={get(k){try{return localStorage.getItem(k)}catch{return null}},set(k,v){try{localStorage.setItem(k,v)}catch{}},del(k){try{localStorage.removeItem(k)}catch{}}};
-const token=()=>{try{return sessionStorage.getItem('km_access_token')}catch{return null}};
-const setToken=v=>{try{v?sessionStorage.setItem('km_access_token',v):sessionStorage.removeItem('km_access_token')}catch{}};
+const token=()=>{try{return localStorage.getItem('km_access_token')||sessionStorage.getItem('km_access_token')}catch{return null}};
+const setToken=v=>{try{v?localStorage.setItem('km_access_token',v):localStorage.removeItem('km_access_token');sessionStorage.removeItem('km_access_token')}catch{}};
 const S={image:null,imgUrl:null,busy:false,solution:null,question:'',exam:null,examId:null,idx:0,answers:{},review:new Set(),deadline:0,timer:null,submitting:false,examBusy:false,results:null,filter:'all',topicQ:null,dur:20,shot:null,shotUrl:null};
 let availablePlans=[],selectedPlan='monthly',installPrompt=null,planLimits=null,plansReady=false,plansError='';
 
@@ -1444,7 +1494,7 @@ async function startExam(){
   S.examBusy=true;$('#startBtn').disabled=true;
   busyBox($('#examErr'),`Building and checking your ${count} questions. The timer has not started yet…`);
   try{
-    const ex=await api('/api/exam/generate',{method:'POST',body:{topic,difficulty:$('#examDiff').value,duration_minutes:mins,question_count:count,level:$('#level').value}});
+    const ex=await api('/api/exam/generate',{method:'POST',body:{topic,difficulty:$('#examDiff').value,duration_minutes:mins,question_count:count,level:$('#examLevel').value}});
     const st=await api(`/api/exam/${ex.exam_id}/start`,{method:'POST',body:{}});
     notice($('#examErr'),'');loadExam(st);
   }catch(e){notice($('#examErr'),e.message)}
@@ -1941,7 +1991,7 @@ async function refreshAdmin(){
       <div class="stat g"><strong>${o.active_pro_count}</strong><span>Active Pro</span></div>
       <div class="stat w"><strong>${o.pending_payments}</strong><span>Pending payments</span></div>
       <div class="stat"><strong>${Object.values(s.plans||{}).filter(p=>p.enabled).length}/4</strong><span>Plans available</span></div>`;
-    $('#adminPayments').innerHTML=p.length?`<table class="tbl"><thead><tr><th>Plan</th><th>Reference and user</th><th>Amount</th><th>Status</th><th>Verification</th></tr></thead><tbody>${p.map(x=>`<tr><td>${esc(x.plan_name||'Legacy Pro')}</td><td><b>${esc(x.reference)}</b><br><small class="muted">${esc(x.user_id)}</small></td><td>₦${(Number(x.amount_kobo||0)/100).toLocaleString('en-NG')}</td><td>${esc(x.status)}</td><td>Verified automatically by Paystack</td></tr>`).join('')}</tbody></table>`:'<p class="hint">No payment records yet.</p>';
+    $('#adminPayments').innerHTML=p.length?paymentTable(p):'<p class="hint">No payment records yet.</p>';
     Object.entries(s.plans||{}).forEach(([id,p])=>{
       $('#'+id+'Price').value=p.price_ngn;$('#'+id+'Enabled').checked=!!p.enabled;
       $('#'+id+'Description').value=p.description||'';$('#'+id+'Promo').value=p.promo_label||'';
@@ -2098,8 +2148,7 @@ $('#showSignup').addEventListener('click',syncTsBox);
 $('#premEmail').addEventListener('input',()=>updateCheckout());
 
 /* ---------- Dashboard ---------- */
-const SUBJECTS=[{name:'Mathematics',cls:'s-math',ic:'∑'},{name:'English Language',cls:'s-eng',ic:'Aa'},
-                {name:'Physics',cls:'s-phy',ic:'⚛'},{name:'Chemistry',cls:'s-chem',ic:'⚗'}];
+const SUBJECTS=[{name:'Mathematics',cls:'s-math',ic:'∑'},{name:'Physics',cls:'s-phy',ic:'⚛'},{name:'Chemistry',cls:'s-chem',ic:'⚗'}];
 const fmtDur=s=>{s=Math.max(0,Math.round(Number(s)||0));const h=Math.floor(s/3600),m=Math.floor(s%3600/60);return h?`${h}h ${m}m`:`${m}m`};
 const pctTxt=v=>v==null?'—':`${Number(v).toFixed(Number(v)%1?1:0)}%`;
 const shortDate=t=>t?new Date(t).toLocaleDateString(undefined,{day:'numeric',month:'short',year:'numeric'}):'';
@@ -2114,8 +2163,6 @@ async function loadDashboard(){
 function renderDashboard(d){
   const name=d.username||accountData?.username||'there';
   $('#dashGreeting').textContent=`Welcome back, ${name}!`;
-  $('#dashName').textContent=name;
-  $('#dashHello').textContent=`Hello, ${name}`;
   $('#dashAvatar').textContent=String(name).charAt(0).toUpperCase()||'K';
   const s=d.stats;
   $('#dashAttempts').textContent=s.total_attempts;
@@ -2167,13 +2214,13 @@ $('#usernameForm').addEventListener('submit',async e=>{
 });
 
 /* ---------- Owner: search, restrictions, devices, audit ---------- */
-const DEVICE_HEAD='<thead><tr><th>Device</th><th>Browser</th><th>First sign-in</th><th>Last seen</th><th>Status</th><th>Action</th></tr></thead>';
-const deviceRow=d=>`<tr><td><b>${esc(String(d.id).slice(0,8))}…</b><small> ${esc(d.user_id||'')}</small></td><td>${esc(d.user_agent||'—')}</td><td>${esc(d.created_at?new Date(d.created_at).toLocaleString():'—')}</td><td>${esc(d.last_seen?new Date(d.last_seen).toLocaleString():'—')}</td><td><span class="badge ${d.status==='active'?'correct':'incorrect'}">${d.status==='active'?'Active':'Restricted'}</span>${d.restricted_reason?`<small> ${esc(d.restricted_reason)}</small>`:''}</td><td class="admin-row-actions">${d.status==='active'?`<button class="btn sm" data-restrict-device="${esc(d.id)}">Restrict device</button>`:`<button class="btn sm" data-restore-device="${esc(d.id)}">Restore device</button>`}</td></tr>`;
+const DEVICE_HEAD='<thead><tr><th>User</th><th>Device</th><th>Browser</th><th>First sign-in</th><th>Last seen</th><th>Status</th><th>Action</th></tr></thead>';
+const deviceRow=d=>`<tr><td><b>${esc(d.username||'—')}</b><small> ${esc(d.user_id||'')}</small></td><td>${esc(String(d.id).slice(0,8))}…</td><td>${esc(d.user_agent||'—')}</td><td>${esc(d.created_at?new Date(d.created_at).toLocaleString():'—')}</td><td>${esc(d.last_seen?new Date(d.last_seen).toLocaleString():'—')}</td><td><span class="badge ${d.status==='active'?'correct':'incorrect'}">${d.status==='active'?'Active':'Restricted'}</span>${d.restricted_reason?`<small> ${esc(d.restricted_reason)}</small>`:''}</td><td class="admin-row-actions">${d.status==='active'?`<button class="btn sm" data-restrict-device="${esc(d.id)}">Restrict device</button>`:`<button class="btn sm" data-restore-device="${esc(d.id)}">Restore device</button>`}</td></tr>`;
 const deviceTable=rows=>rows.length?`<table class="tbl">${DEVICE_HEAD}<tbody>${rows.map(deviceRow).join('')}</tbody></table>`:'<p class="hint">No devices match this view.</p>';
 function renderAdminUsers(users){
-  $('#adminUsers').innerHTML=users.length?`<table class="tbl"><thead><tr><th>Username</th><th>Knexa ID</th><th>Plan</th><th>Status</th><th>Devices</th><th>Actions</th></tr></thead><tbody>${users.map(u=>{
+  $('#adminUsers').innerHTML=users.length?`<table class="tbl"><thead><tr><th>Username</th><th>Contact email</th><th>Knexa ID</th><th>Plan</th><th>Status</th><th>Devices</th><th>Actions</th></tr></thead><tbody>${users.map(u=>{
     const uid=esc(u.knexa_id||u.id),restricted=u.status&&u.status!=='active';
-    return `<tr><td>${esc(u.username||'—')}</td><td><b>${uid}</b></td><td>${esc(u.subscription?.status||'free')}${u.subscription?.expires_at?`<small> until ${esc(shortDate(u.subscription.expires_at))}</small>`:''}</td><td><span class="badge ${restricted?'incorrect':'correct'}">${restricted?'Restricted':'Active'}</span>${restricted&&u.restricted_reason?`<small> ${esc(u.restricted_reason)}</small>`:''}</td><td>${Number(u.devices||0)}</td><td class="admin-row-actions"><button class="btn sm" data-user-devices="${uid}">Devices</button> <button class="btn sm" data-grant-user="${uid}">Grant Pro</button> <button class="btn sm" data-revoke-user="${uid}">Revoke Pro</button> ${restricted?`<button class="btn sm" data-restore-user="${uid}">Restore</button>`:`<button class="btn sm" data-restrict-user="${uid}">Restrict</button>`}</td></tr>`;
+    return `<tr><td>${esc(u.username||'—')}</td><td>${u.receipt_email?`<a href="mailto:${esc(u.receipt_email)}">${esc(u.receipt_email)}</a>`:'—'}</td><td><b>${uid}</b></td><td>${esc(u.subscription?.status||'free')}${u.subscription?.expires_at?`<small> until ${esc(shortDate(u.subscription.expires_at))}</small>`:''}</td><td><span class="badge ${restricted?'incorrect':'correct'}">${restricted?'Restricted':'Active'}</span>${restricted&&u.restricted_reason?`<small> ${esc(u.restricted_reason)}</small>`:''}</td><td>${Number(u.devices||0)}</td><td class="admin-row-actions"><button class="btn sm" data-user-profile="${uid}">Profile</button> <button class="btn sm" data-user-devices="${uid}">Devices</button> <button class="btn sm" data-grant-user="${uid}">Grant Pro</button> <button class="btn sm" data-revoke-user="${uid}">Revoke Pro</button> ${restricted?`<button class="btn sm" data-restore-user="${uid}">Restore</button>`:`<button class="btn sm" data-restrict-user="${uid}">Restrict</button>`}</td></tr>`;
   }).join('')}</tbody></table>`:'<p class="hint">No accounts match this search.</p>';
 }
 async function searchAdminUsers(q){renderAdminUsers(await api('/api/admin/users'+(q?'?q='+encodeURIComponent(q):'')))}
@@ -2192,10 +2239,48 @@ async function loadRestricted(){
 $('#loadRestricted').addEventListener('click',()=>loadRestricted().catch(err=>adminMsg(err.message,true)));
 $('#loadDevices').addEventListener('click',async()=>{try{renderDevices(await api('/api/admin/devices?status='+encodeURIComponent($('#deviceFilter').value)))}catch(err){adminMsg(err.message,true)}});
 function renderDevices(rows){$('#adminDevices').innerHTML=deviceTable(rows)}
+/* ---------- Owner control centre: tabs, payments, user profile, phone labels ---------- */
+function fmtWhenAdmin(v){if(v===undefined||v===null||v==='')return '—';const d=typeof v==='number'?new Date(v*1000):new Date(v);return isNaN(d)?'—':d.toLocaleString('en-NG',{dateStyle:'medium',timeStyle:'short'})}
+function paymentTable(rows){return `<table class="tbl"><thead><tr><th>Paid at</th><th>Email used to pay</th><th>User</th><th>Reference</th><th>Paystack ID</th><th>Plan</th><th>Amount</th><th>Status</th></tr></thead><tbody>${rows.map(x=>{const email=x.payer_email||x.customer_email||'';return `<tr><td>${esc(fmtWhenAdmin(x.paid_at||x.paystack_paid_at))}</td><td>${email?`<a href="mailto:${esc(email)}">${esc(email)}</a>`:'—'}</td><td>${esc(x.username||'—')}<br><small class="muted">${esc(x.user_id||'')}</small></td><td><b>${esc(x.reference)}</b></td><td>${esc(x.paystack_transaction_id||'—')}</td><td>${esc(x.plan_name||'Legacy Pro')}</td><td>₦${(Number(x.amount_kobo||0)/100).toLocaleString('en-NG')}</td><td>${esc(x.status)}</td></tr>`}).join('')}</tbody></table>`}
+function showAdminTab(name){
+  document.querySelectorAll('[data-adm-panel]').forEach(p=>{p.hidden=p.dataset.admPanel!==name});
+  document.querySelectorAll('[data-adm-tab]').forEach(t=>t.setAttribute('aria-selected',String(t.dataset.admTab===name)));
+}
+$('.adm-tabs').addEventListener('click',e=>{const t=e.target.closest('[data-adm-tab]');if(t)showAdminTab(t.dataset.admTab)});
+$('#admProfileBack').addEventListener('click',()=>showAdminTab('users'));
+$('#adminUsers').addEventListener('click',e=>{const b=e.target.closest('[data-user-profile]');if(b)openUserProfile(b.dataset.userProfile)});
+async function openUserProfile(uid){
+  try{
+    const d=await api('/api/admin/users/'+encodeURIComponent(uid)+'/profile');
+    const u=d.user, sub=u.subscription;
+    $('#admProfileTitle').textContent='User profile · '+(u.username||'No username');
+    $('#admProfile').innerHTML=`<div class="adm-profile-grid">
+      <div class="stat"><strong>${esc(u.username||'—')}</strong><span>Username</span></div>
+      <div class="stat"><strong>${esc(u.knexa_id)}</strong><span>Knexa ID</span></div>
+      <div class="stat"><strong>${esc(sub?.status||'free')}</strong><span>Plan${sub?.expires_at?' · until '+esc(shortDate(sub.expires_at)):''}</span></div>
+      <div class="stat"><strong>${u.receipt_email?`<a href="mailto:${esc(u.receipt_email)}">${esc(u.receipt_email)}</a>`:'—'}</strong><span>Contact email</span></div>
+      <div class="stat"><strong>${esc(u.status||'active')}</strong><span>Account status</span></div>
+      <div class="stat"><strong>${Number(u.devices||0)}</strong><span>Devices</span></div>
+    </div>
+    <h4 class="mt">Payments (${d.payments.length})</h4>
+    ${d.payments.length?paymentTable(d.payments):'<p class="hint">No payments for this account.</p>'}
+    <h4 class="mt">Devices (${d.devices.length})</h4>
+    ${deviceTable(d.devices)}
+    <h4 class="mt">Exam history (${d.exams.length})</h4>
+    ${d.exams.length?`<table class="tbl"><thead><tr><th>Completed</th><th>Subject</th><th>Topic</th><th>Score</th><th>Time used</th></tr></thead><tbody>${d.exams.map(x=>`<tr><td>${esc(fmtWhenAdmin(x.completed_at))}</td><td>${esc(x.subject||'—')}</td><td>${esc(x.topic||'—')}</td><td>${esc(x.score)}/${esc(x.total)} (${esc(x.percentage)}%)</td><td>${esc(Math.round(Number(x.time_used_seconds||0)/60))} min</td></tr>`).join('')}</tbody></table>`:'<p class="hint">No completed exams yet.</p>'}
+    <h4 class="mt">Audit entries (${d.audit.length})</h4>
+    ${d.audit.length?`<table class="tbl"><thead><tr><th>When</th><th>Action</th><th>By</th><th>Target</th><th>Detail</th></tr></thead><tbody>${d.audit.map(r=>`<tr><td>${esc(fmtWhenAdmin(r.at))}</td><td>${esc(r.action)}</td><td>${esc(r.actor)}</td><td>${esc(r.target)}</td><td>${esc(r.detail||'')}</td></tr>`).join('')}</tbody></table>`:'<p class="hint">No owner actions for this account.</p>'}`;
+    $('#admTabProfile').hidden=false;
+    showAdminTab('profile');
+  }catch(err){adminMsg(err.message,true)}
+}
+function labelAdminTables(root){root.querySelectorAll('table.tbl').forEach(t=>{const h=[...t.querySelectorAll('thead th')].map(x=>x.textContent);t.querySelectorAll('tbody tr').forEach(r=>[...r.children].forEach((c,i)=>{if(h[i]&&c.getAttribute('data-label')!==h[i])c.setAttribute('data-label',h[i])}))})}
+new MutationObserver(()=>labelAdminTables($('#adminDlg'))).observe($('#adminDlg'),{childList:true,subtree:true});
 $('#loadAudit').addEventListener('click',async()=>{
   try{
-    const rows=await api('/api/admin/audit?limit=200');
-    $('#adminAudit').innerHTML=rows.length?`<table class="tbl"><thead><tr><th>When</th><th>Action</th><th>Target</th><th>Detail</th></tr></thead><tbody>${rows.map(r=>`<tr><td>${esc(new Date(r.at*1000).toLocaleString())}</td><td>${esc(r.action)}</td><td>${esc(r.target)}</td><td>${esc(r.detail||'')}</td></tr>`).join('')}</tbody></table>`:'<p class="hint">No owner actions recorded yet.</p>';
+    const term=$('#auditSearch').value.trim();
+    const rows=await api('/api/admin/audit?limit=200'+(term?'&q='+encodeURIComponent(term):''));
+    $('#adminAudit').innerHTML=rows.length?`<table class="tbl"><thead><tr><th>When</th><th>Action</th><th>Target</th><th>Detail</th></tr></thead><tbody>${rows.map(r=>`<tr><td>${esc(new Date(r.at*1000).toLocaleString())}</td><td>${esc(r.action)}</td><td>${esc(r.target)}</td><td>${esc(r.detail||'')}</td></tr>`).join('')}</tbody></table>`:(term?'<p class="hint">No audit entries match this search.</p>':'<p class="hint">No owner actions recorded yet.</p>');
   }catch(err){adminMsg(err.message,true)}
 });
 async function handleAdminAction(e){

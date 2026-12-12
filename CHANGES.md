@@ -56,3 +56,14 @@ See `.env.example` for placeholders.
 ## 6. Not yet verified
 
 - A browser (Playwright) visual check of the dashboard at desktop and phone widths in both themes has not been run.
+
+## Update: sign-in, payer details and admin panel
+
+- Sign-in is remembered on the device (stored in localStorage, not sessionStorage). Opening the app signs you in automatically until you sign out or the 30-day session expires. Users signed in before this update need to sign in once.
+- Signed-in users open Solve as their home. The Dashboard stays in the menu and in the bottom bar.
+- Admin payments now show: paid date and time, the email used to pay, plan, reference, username with Knexa ID, amount and status.
+- Payment records get two new informational fields, `payer_email` and `paystack_paid_at`, saved when a payment is verified or confirmed by Paystack's webhook. They never change payment status, amount or subscription. Older payments have no `payer_email`; the table then shows the email typed at checkout.
+- Admin users table shows the account's contact (receipt) email, as a mailto link.
+- Admin device lists show the username of each device's owner.
+- Placeholder text: "Username" replaces the example name in the username fields.
+- Local testing: when the page is opened from localhost it calls the local server.

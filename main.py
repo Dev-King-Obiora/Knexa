@@ -1465,6 +1465,26 @@ def _add_calendar_months(timestamp: float, months: int) -> float:
     return dt.replace(year=year, month=month, day=day).timestamp()
 
 
+async def _record_payer(reference: str, tx: dict) -> None:
+    """Keep the payer's email and Paystack's payment time on the payment record, for the owner's admin panel.
+    Informational only: it never changes the payment status, amount or subscription. Errors are ignored."""
+    try:
+        tx = tx or {}
+        customer = str((tx.get("customer") or {}).get("email") or "")[:320]
+        fields: dict[str, Any] = {}
+        if customer and valid_email(customer):
+            fields["payer_email"] = customer
+        paid_at = str(tx.get("paid_at") or "")[:40]
+        if paid_at:
+            fields["paystack_paid_at"] = paid_at
+        if tx.get("id") is not None:
+            fields["paystack_transaction_id"] = str(tx.get("id"))[:40]
+        if fields:
+            await _patch_json(f"knexa:payment:{reference}", fields)
+    except Exception:
+        pass
+
+
 async def _activate_payment(reference: str) -> dict:
     for attempt in range(4):
         payment = await _rget(f"knexa:payment:{reference}")
@@ -1751,7 +1771,9 @@ async def verify_paystack(reference: str, user_id: Optional[str] = None) -> dict
     if (tx.get("status") != "success" or int(tx.get("amount", -1)) != int(payment["amount_kobo"])
             or tx.get("currency") != "NGN" or tx.get("reference") != reference):
         raise HTTPException(400, "Payment is not verified for the correct amount and currency.")
-    return await _activate_payment(reference)
+    result = await _activate_payment(reference)
+    await _record_payer(reference, tx)
+    return result
 
 
 @app.get("/api/payments/paystack/verify")
@@ -1784,6 +1806,7 @@ async def paystack_webhook(request: Request):
                     and int(tx.get("amount", -1)) == int(payment["amount_kobo"]) and tx.get("currency") == "NGN"):
                 try:
                     await _activate_payment(reference)
+                    await _record_payer(reference, tx)
                 except HTTPException as exc:
                     # Already paid, expired or not payable: acknowledge so Paystack stops retrying.
                     # Temporary failures (5xx) are re-raised so Paystack retries them.
@@ -1830,6 +1853,7 @@ async def _user_row(uid: str, u: dict) -> dict:
             "created_at": _utc_iso(u.get("created_at")), "status": u.get("status", "active"),
             "restricted_at": _utc_iso(u["restricted_at"]) if u.get("restricted_at") else None,
             "restricted_reason": u.get("restricted_reason") or "", "devices": int(devices or 0),
+            "receipt_email": u.get("receipt_email") or None,
             "subscription": ({"id": u.get("subscription_id"),
                               "status": "active" if active else ("expired" if u.get("subscription_id") else "free"),
                               "expires_at": _utc_iso(u.get("subscription_expires_at"))}
@@ -1858,10 +1882,15 @@ async def admin_payments(request: Request):
     await _admin(request)
     refs = await _redis("SMEMBERS", "knexa:payments") or []
     rows = []
+    names: dict = {}
     for ref in refs:
         p = await _rget(f"knexa:payment:{ref}")
         if p:
-            rows.append(p)
+            owner = str(p.get("user_id") or "")
+            if owner not in names:
+                account = await _rget(f"knexa:user:{owner}") if owner else None
+                names[owner] = (account or {}).get("username") or None
+            rows.append({**p, "username": names[owner]})
     return sorted(rows, key=lambda p: p.get("created_at", 0), reverse=True)[:500]
 
 
@@ -1977,12 +2006,18 @@ async def admin_restore_account(payload: UserRef, request: Request):
     return {"restored": True, "user_id": uid, "status": "active"}
 
 
-async def _device_view(dev_id: str) -> Optional[dict]:
+async def _device_view(dev_id: str, names: Optional[dict] = None) -> Optional[dict]:
     d = await _rget(f"knexa:device:{dev_id}")
     if not d:
         return None
     last = await _redis("GET", f"knexa:devlast:{dev_id}")
-    return {"id": dev_id, "user_id": d.get("user_id"), "status": d.get("status", "active"),
+    owner = str(d.get("user_id") or "")
+    if names is None:
+        names = {}
+    if owner not in names:
+        account = await _rget(f"knexa:user:{owner}") if owner else None
+        names[owner] = (account or {}).get("username") or None
+    return {"id": dev_id, "user_id": d.get("user_id"), "username": names[owner], "status": d.get("status", "active"),
             "created_at": _utc_iso(d.get("created_at")), "last_seen": _utc_iso(float(last)) if last else None,
             "ip_hash": d.get("ip_hash"), "user_agent": d.get("user_agent") or "",
             "restricted_at": _utc_iso(d["restricted_at"]) if d.get("restricted_at") else None,
@@ -1994,7 +2029,8 @@ async def admin_user_devices(uid: str, request: Request):
     await _admin(request)
     uid = uid.strip().upper()[:40]
     ids = await _redis("SMEMBERS", f"knexa:user_devices:{uid}") or []
-    rows = [v for v in [await _device_view(d) for d in ids[:200]] if v]
+    names: dict = {}
+    rows = [v for v in [await _device_view(d, names) for d in ids[:200]] if v]
     return sorted(rows, key=lambda v: v.get("last_seen") or "", reverse=True)
 
 
@@ -2005,8 +2041,9 @@ async def admin_all_devices(request: Request, status: str = "all"):
         raise HTTPException(422, "Status must be all, restricted or active.")
     ids = await _redis("SMEMBERS", "knexa:devices") or []
     rows = []
+    names: dict = {}
     for dev in ids[:2000]:
-        view = await _device_view(dev)
+        view = await _device_view(dev, names)
         if view and (status == "all" or view["status"] == status or (status == "restricted" and view["status"] != "active")):
             rows.append(view)
     return sorted(rows, key=lambda v: v.get("last_seen") or "", reverse=True)[:1000]
@@ -2049,25 +2086,76 @@ async def admin_restricted(request: Request):
         if u and u.get("status", "active") != "active":
             accounts.append(await _user_row(uid, u))
     devices = []
+    names: dict = {}
     for dev in (await _redis("SMEMBERS", "knexa:devices") or [])[:2000]:
-        view = await _device_view(dev)
+        view = await _device_view(dev, names)
         if view and view["status"] != "active":
             devices.append(view)
     return {"accounts": accounts, "devices": devices}
 
 
 @app.get("/api/admin/audit")
-async def admin_audit(request: Request, limit: int = 100):
+async def admin_audit(request: Request, limit: int = 100, q: str = ""):
     await _admin(request)
     limit = max(1, min(limit, 500))
-    raw = await _redis("LRANGE", "knexa:audit", "0", str(limit - 1)) or []
+    term = " ".join(q.split()).strip().lower()[:60]
+    matched_ids: set[str] = set()
+    if term:
+        # Audit entries store Knexa IDs, so resolve usernames that match the search first.
+        for uid in (await _redis("SMEMBERS", "knexa:users") or [])[:2000]:
+            account = await _rget(f"knexa:user:{uid}")
+            if account and term in (account.get("username") or "").lower():
+                matched_ids.add(uid)
+    raw = await _redis("LRANGE", "knexa:audit", "0", "4999" if term else str(limit - 1)) or []
     rows = []
     for item in raw:
         try:
-            rows.append(json.loads(item))
+            entry = json.loads(item)
         except Exception:
             continue
+        if term:
+            text = " ".join(str(entry.get(k, "")) for k in ("actor", "action", "target", "detail")).lower()
+            if term not in text and not matched_ids.intersection({str(entry.get("actor", "")), str(entry.get("target", ""))}):
+                continue
+        rows.append(entry)
+        if len(rows) >= limit:
+            break
     return rows
+
+
+@app.get("/api/admin/users/{uid}/profile")
+async def admin_user_profile(uid: str, request: Request):
+    await _admin(request)
+    uid = uid.strip().upper()[:40]
+    account = await _rget(f"knexa:user:{uid}")
+    if not account:
+        raise HTTPException(404, "No account has this Knexa ID.")
+    user = await _user_row(uid, account)
+    payments = []
+    for ref in (await _redis("SMEMBERS", "knexa:payments") or [])[:5000]:
+        p = await _rget(f"knexa:payment:{ref}")
+        if p and p.get("user_id") == uid:
+            payments.append({**p, "username": account.get("username") or None})
+    payments.sort(key=lambda p: float(p.get("created_at") or 0), reverse=True)
+    names = {uid: account.get("username") or None}
+    device_ids = await _redis("SMEMBERS", f"knexa:user_devices:{uid}") or []
+    devices = [v for v in [await _device_view(d, names) for d in device_ids[:200]] if v]
+    devices.sort(key=lambda v: v.get("last_seen") or "", reverse=True)
+    exams = []
+    for item in await _redis("LRANGE", f"knexa:results:{uid}", "0", "199") or []:
+        try:
+            exams.append(json.loads(item))
+        except Exception:
+            continue
+    audit = []
+    for item in await _redis("LRANGE", "knexa:audit", "0", "4999") or []:
+        try:
+            entry = json.loads(item)
+        except Exception:
+            continue
+        if entry.get("target") == uid or entry.get("actor") == uid:
+            audit.append(entry)
+    return {"user": user, "payments": payments[:200], "devices": devices, "exams": exams, "audit": audit[:200]}
 
 
 @app.get("/health")
