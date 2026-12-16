@@ -615,9 +615,24 @@ body.drawer-open{overflow:hidden}
   .adm-panel .tbl td[data-label]::before{content:attr(data-label);display:block;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-weight:700}
   .adm-panel .tbl-wrap{overflow-x:visible}
 }
+#splash{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;background:#0b1626;transition:opacity .45s ease,visibility .45s}
+#splash.done{opacity:0;visibility:hidden;pointer-events:none}
+#splash svg{width:112px;height:112px;overflow:visible}
+#splash .sp{transform-box:fill-box;transform-origin:center;animation:spJoin 2s var(--ease) both}
+@keyframes spJoin{0%{transform:translate(var(--x),var(--y)) scale(.3) rotate(var(--r));opacity:0}60%{transform:translate(0,0) scale(1.06) rotate(0);opacity:1}100%{transform:translate(0,0) scale(1);opacity:1}}
+@media (prefers-reduced-motion:reduce){#splash .sp{animation:none}}
 </style>
 </head>
 <body>
+<div id="splash" aria-hidden="true"><svg viewBox="0 0 100 100" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <polygon class="sp" points="50,8 88,30 88,70 50,92 12,70 12,30" stroke="#f1ead8" stroke-width="4" style="--x:-60px;--y:-40px;--r:-90deg"/>
+  <line class="sp" x1="38" y1="32" x2="38" y2="68" stroke="#f1ead8" stroke-width="7" style="--x:-40px;--y:50px;--r:0deg"/>
+  <line class="sp" x1="42" y1="50" x2="64" y2="34" stroke="#f1ead8" stroke-width="7" style="--x:60px;--y:-30px;--r:0deg"/>
+  <line class="sp" x1="42" y1="50" x2="64" y2="66" stroke="#f1ead8" stroke-width="7" style="--x:60px;--y:40px;--r:0deg"/>
+  <circle class="sp" cx="67" cy="32" r="4.5" fill="#d7b573" stroke="none" style="--x:70px;--y:-60px;--r:0deg"/>
+  <circle class="sp" cx="67" cy="68" r="4.5" fill="#d7b573" stroke="none" style="--x:70px;--y:70px;--r:0deg"/>
+</svg></div>
+<script nonce="__NONCE__">setTimeout(function(){var s=document.getElementById('splash');if(s){s.classList.add('done');setTimeout(function(){s.remove()},600)}},2000);</script>
 <svg class="sprite" aria-hidden="true"><defs>
 <symbol id="i-solve" viewBox="0 0 24 24"><path d="M18 5H6l6 7-6 7h12"/></symbol>
 <symbol id="i-explore" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M16.24 7.76l-2.12 6.36-6.36 2.12 2.12-6.36z"/></symbol>
@@ -1265,7 +1280,7 @@ async function api(url,o={}){
   if(o.body instanceof FormData)body=o.body;
   else if(o.body!==undefined){headers['Content-Type']='application/json';body=JSON.stringify(o.body)}
   let r;
-  try{r=await fetch(API_BASE+url,{method:o.method||'GET',headers,body,credentials:'include'})}
+  try{r=await fetch(API_BASE+url,{method:o.method||'GET',headers,body,credentials:'include',signal:url.startsWith('/api/auth/')?AbortSignal.timeout(25000):undefined})}
   catch{throw new ApiError('Unable to reach Knexa AI. Check your connection and try again.',0)}
   let d={};try{d=await r.json()}catch{}
   if(!r.ok){
@@ -1949,6 +1964,8 @@ $('#showLogin').addEventListener('click',()=>authModeSet('login'));
 $('#showSignup').addEventListener('click',()=>authModeSet('signup'));
 $('#authForm').addEventListener('submit',async e=>{
   e.preventDefault();accountMsg('');
+  const sbtn=e.target.querySelector('button[type=submit]'),sbLabel=sbtn?sbtn.textContent:'';
+  if(sbtn){sbtn.disabled=true;sbtn.textContent=authMode==='signup'?'Creating your Knexa ID…':'Signing you in…'}
   try{
     if(authMode==='signup'){
       const tsToken=(TS_SITE&&window.turnstile&&tsWidget!==null)?window.turnstile.getResponse(tsWidget):'';
@@ -1963,6 +1980,7 @@ $('#authForm').addEventListener('submit',async e=>{
       setToken(d.access_token);await refreshAccount();accountMsg('Welcome back. Your Knexa account is ready.');
     }
   }catch(err){accountMsg(err.message,true)}
+  finally{if(sbtn){sbtn.disabled=false;sbtn.textContent=sbLabel}}
 });
 $('#showRecovery').addEventListener('click',()=>{$('#authForm').hidden=true;$('#recoveryForm').hidden=false;accountMsg('')});
 $('#cancelRecovery').addEventListener('click',()=>{$('#recoveryForm').hidden=true;$('#authForm').hidden=false});
