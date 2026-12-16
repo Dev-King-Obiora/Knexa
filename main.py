@@ -1878,7 +1878,7 @@ async def _user_row(uid: str, u: dict) -> dict:
 
 
 @app.get("/api/admin/users")
-async def admin_users(request: Request, q: str = "", plan: str = ""):
+async def admin_users(request: Request, q: str = "", plan: str = "", limit: int = 0):
     await _admin(request)
     term = " ".join(q.split()).strip().lower()[:60]
     user_ids = await _redis("SMEMBERS", "knexa:users") or []
@@ -1893,7 +1893,8 @@ async def admin_users(request: Request, q: str = "", plan: str = ""):
             continue
         rows.append(await _user_row(uid, u))
     rows.sort(key=lambda x: x.get("created_at") or "", reverse=True)
-    return rows[:500]
+    cap = min(limit, 500) if limit > 0 else 500
+    return rows[:cap]
 
 
 @app.get("/api/admin/payments")

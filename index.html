@@ -2269,15 +2269,15 @@ function renderAdminUsers(users){
     return `<tr><td>${esc(u.username||'—')}</td><td>${u.receipt_email?`<a href="mailto:${esc(u.receipt_email)}">${esc(u.receipt_email)}</a>`:'—'}</td><td><b>${uid}</b></td><td>${esc(u.subscription?.status||'free')}${u.subscription?.expires_at?`<small> until ${esc(shortDate(u.subscription.expires_at))}</small>`:''}</td><td><span class="badge ${restricted?'incorrect':'correct'}">${restricted?'Restricted':'Active'}</span>${restricted&&u.restricted_reason?`<small> ${esc(u.restricted_reason)}</small>`:''}</td><td>${Number(u.devices||0)}</td><td class="admin-row-actions"><button class="btn sm" data-user-profile="${uid}">Profile</button> <button class="btn sm" data-user-devices="${uid}">Devices</button> <button class="btn sm" data-grant-user="${uid}">Grant Pro</button> <button class="btn sm" data-revoke-user="${uid}">Revoke Pro</button> ${restricted?`<button class="btn sm" data-restore-user="${uid}">Restore</button>`:`<button class="btn sm" data-restrict-user="${uid}">Restrict</button>`}</td></tr>`;
   }).join('')}</tbody></table>`:'<p class="hint">No accounts match this search.</p>';
 }
-let adminFilter={plan:'',status:''};
-function adminUsersUrl(q){const p=new URLSearchParams();if(q)p.set('q',q);if(adminFilter.plan)p.set('plan',adminFilter.plan);const s=p.toString();return '/api/admin/users'+(s?'?'+s:'')}
+let adminFilter={plan:'',status:'',limited:false};
+function adminUsersUrl(q){const p=new URLSearchParams();if(q)p.set('q',q);if(adminFilter.plan)p.set('plan',adminFilter.plan);if(adminFilter.plan==='pro'&&adminFilter.limited&&!q)p.set('limit','4');const s=p.toString();return '/api/admin/users'+(s?'?'+s:'')}
 function adminPaymentsUrl(){return '/api/admin/payments'+(adminFilter.status?'?status='+encodeURIComponent(adminFilter.status):'')}
 function renderAdminFilterBar(){
-  const label=adminFilter.plan==='pro'?'Showing Active Pro users only.':adminFilter.status==='pending'?'Showing pending payments only.':'';
+  const label=adminFilter.plan==='pro'?(adminFilter.limited?'Showing the first 4 Active Pro users.':'Showing all Active Pro users.'):adminFilter.status==='pending'?'Showing pending payments only.':'';
   $('#adminFilterBar').hidden=!label;$('#adminFilterText').textContent=label;
 }
 function jumpAdmin(target){
-  adminFilter={plan:target==='pro'?'pro':'',status:target==='pending'?'pending':''};
+  adminFilter={plan:target==='pro'?'pro':'',status:target==='pending'?'pending':'',limited:target==='pro'};
   renderAdminFilterBar();
   if(target==='settings'){showAdminTab('settings');return}
   showAdminTab(target==='pending'?'payments':'users');
@@ -2288,7 +2288,7 @@ $('#adminSearchForm').addEventListener('submit',async e=>{e.preventDefault();try
 $('#adminSearchClear').addEventListener('click',async()=>{$('#adminSearch').value='';try{await searchAdminUsers('')}catch(err){adminMsg(err.message,true)}});
 $('#adminStats').addEventListener('click',e=>{const t=e.target.closest('[data-jump]');if(t)jumpAdmin(t.dataset.jump)});
 $('#adminStats').addEventListener('keydown',e=>{const t=e.target.closest('[data-jump]');if(t&&(e.key==='Enter'||e.key===' ')){e.preventDefault();jumpAdmin(t.dataset.jump)}});
-$('#adminShowAll').addEventListener('click',()=>{adminFilter={plan:'',status:''};renderAdminFilterBar();refreshAdmin()});
+$('#adminShowAll').addEventListener('click',()=>{if(adminFilter.plan==='pro'&&adminFilter.limited){adminFilter.limited=false}else{adminFilter={plan:'',status:'',limited:false}}renderAdminFilterBar();refreshAdmin()});
 async function loadUserDevices(uid){
   const rows=await api(`/api/admin/users/${encodeURIComponent(uid)}/devices`);
   $('#adminDevices').innerHTML=`<p class="hint">Devices for <b>${esc(uid)}</b></p>`+deviceTable(rows);
