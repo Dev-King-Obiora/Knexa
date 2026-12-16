@@ -453,6 +453,8 @@ async def groq_chat(messages: list[dict[str, Any]], *, max_tokens: int = 3500, t
                                   headers={"Authorization": f"Bearer {key}"}, json=payload)
             if r.status_code >= 400:
                 log.warning("Text AI failed status=%s", r.status_code)
+                if r.status_code == 429:
+                    raise HTTPException(503, "Knexa AI is busy right now (usage limit reached). Please wait a minute and try again.")
                 raise HTTPException(503, "Knexa AI is temporarily unable to complete that request. Please try again.")
             return r.json()["choices"][0]["message"]["content"]
         except httpx.TimeoutException:
@@ -749,7 +751,7 @@ async def topic_question(req: TopicRequest, request: Request):
               "Write all maths in $...$ or $$...$$ delimiters. Return JSON with topic, difficulty, question, hint. "
               "Do not include the answer or the solution.")
     obj = extract_json(await groq_chat([{"role": "system", "content": "You are Knexa AI, an expert tutor in every school and university subject. Return valid JSON only."},
-                                        {"role": "user", "content": prompt}], max_tokens=800))
+                                        {"role": "user", "content": prompt}], max_tokens=3500))
     return {"topic": clean_math_text(obj.get("topic", topic), 200), "difficulty": req.difficulty,
             "question": clean_math_text(obj.get("question", ""), 1500),
             "hint": clean_math_text(obj.get("hint", ""), 500)}
