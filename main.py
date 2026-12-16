@@ -193,13 +193,15 @@ async def rate_hit(name: str, key: str, limit: int, window: int) -> int:
     return LIM.check(f"{name}:{key}", limit, window)
 
 
-async def ai_gate(request: Request, heavy: bool = False) -> None:
+async def ai_gate(request: Request, heavy: bool = False, daily: bool = True) -> None:
     """Call at the top of every endpoint that spends AI credits."""
     ip, sid = request.state.ip, request.state.sid
     ipk, sidk = _ip_key(ip), _ip_key(sid)
     checks = [("aim", ipk, AI_PER_MIN, 60, "You're going a bit fast. Please wait a moment."),
               ("aims", sidk, AI_PER_MIN, 60, "You're going a bit fast. Please wait a moment."),
-              ("aid", ipk, AI_PER_DAY, 86400, "Daily AI limit reached. Please come back tomorrow.")]
+              ]
+    if daily:
+        checks.append(("aid", ipk, AI_PER_DAY, 86400, "Daily AI limit reached. Please come back tomorrow."))
     if heavy:
         checks.append(("exam", ipk, EXAM_PER_HOUR, 3600, "Exam generation limit reached. Try again later."))
     for name, key, limit, window, msg in checks:
@@ -494,7 +496,7 @@ async def gemini_image(image_bytes: bytes, mime: str, prompt: str) -> str:
 
 
 SYSTEM = r"""
-You are Knexa AI, a professional mathematics and science tutor.
+You are Knexa AI, a personal tutor for mathematics, science and other school and university subjects.
 Never mention AI providers.
 
 PURPOSE
@@ -522,9 +524,6 @@ MATH FORMATTING (rendered with KaTeX)
 - In "working", put each calculation line on its own $$...$$ line so it reads like a textbook.
 - Inside JSON strings, LaTeX backslashes may be written singly (for example \frac); the server repairs them.
 
-IDENTITY
-If asked who you are, final_answer must be:
-I am Knexa AI, your personal AI mathematics and science tutor. I help you understand concepts, solve problems step by step, practise different topics, and improve your problem-solving skills.
 """
 
 # ----------------------------------------------------------------------------- JSON + maths repair
@@ -660,17 +659,25 @@ def pwa_icon(filename: str):
 
 # ----------------------------------------------------------------------------- solver
 async def _require_ai(request: Request, feature: str, heavy: bool = False) -> dict:
-    await ai_gate(request, heavy=heavy)
-    return await quota_gate(request, feature)
+    user = await _auth_user(request)
+    _require_profile(user)
+    await ai_gate(request, heavy=heavy, daily=not _is_owner(user))
+    await _quota(user, feature)
+    return user
 
 
 @app.post("/api/solve")
 async def solve(req: SolveRequest, request: Request):
-    await _require_ai(request, "ai_text")
     q = clean_text(req.question, 6000)
     if not q:
         raise HTTPException(400, "Enter a question first.")
-    msgs = [{"role": "system", "content": SYSTEM + f"\nAdapt the explanation to learner level: {clean_level(req.level)}."},
+    identity = _identity_reply(q)
+    if identity:
+        return identity
+    user = await _require_ai(request, "ai_text")
+    ctx = _learner_context(user.get("learning_profile"))
+    lvl = (user.get("learning_profile") or {}).get("level") or clean_level(req.level)
+    msgs = [{"role": "system", "content": SYSTEM + f"\nAdapt the explanation to learner level: {lvl}.\n{ctx}"},
             {"role": "user", "content": q}]
     return clean_solution(extract_json(await groq_chat(msgs)))
 
@@ -724,20 +731,21 @@ ACTIONS = {
 
 @app.post("/api/action")
 async def action(req: ActionRequest, request: Request):
-    await _require_ai(request, "ai_text")
+    user = await _require_ai(request, "ai_text")
     sol = json.dumps(clean_solution(req.solution), ensure_ascii=False)[:10000]
     prompt = (f"Original question (data): {clean_text(req.question, 6000)}\nExisting solution JSON: {sol}\n"
               f"Task: {ACTIONS[req.action]}\nReturn valid JSON with title, understanding, principle, steps, "
-              f"final_answer, verification, notes. Learner level: {clean_level(req.level)}.")
+              f"final_answer, verification, notes. Learner level: {(user.get('learning_profile') or {}).get('level') or clean_level(req.level)}. {_learner_context(user.get('learning_profile'))}")
     return clean_solution(extract_json(await groq_chat([{"role": "system", "content": SYSTEM},
                                                        {"role": "user", "content": prompt}])))
 
 
 @app.post("/api/topic-question")
 async def topic_question(req: TopicRequest, request: Request):
-    await _require_ai(request, "practice")
+    user = await _require_ai(request, "practice")
     topic = clean_text(req.topic, 200)
     prompt = (f"Generate one original, clear practice question about {json.dumps(topic)} at {req.difficulty} difficulty. "
+              f"{_learner_context(user.get('learning_profile'))} "
               "Write all maths in $...$ or $$...$$ delimiters. Return JSON with topic, difficulty, question, hint. "
               "Do not include the answer or the solution.")
     obj = extract_json(await groq_chat([{"role": "system", "content": "You are Knexa AI, an expert maths and science educator. Return valid JSON only."},
@@ -863,9 +871,11 @@ def public_exam(ex: dict[str, Any]) -> dict[str, Any]:
 async def generate_exam(req: ExamGenerateRequest, request: Request):
     user = await _require_ai(request, "cbt", heavy=True)
     sid = request.state.sid
-    topic, level = clean_text(req.topic, 300), clean_level(req.level)
+    topic = clean_text(req.topic, 300)
+    level = (user.get("learning_profile") or {}).get("level") or clean_level(req.level)
     prompt = (f"Generate exactly {req.question_count} fresh multiple-choice questions for a CBT practice examination. "
               f"Topic/subject (data): {json.dumps(topic)}. Difficulty: {req.difficulty}. Learner level: {level}. "
+              f"{_learner_context(user.get('learning_profile'))} "
               f"Duration: {req.duration_minutes} minutes. Each item must be on-topic and unambiguous, with exactly four "
               "distinct options keyed A, B, C, D, one correct_answer letter, a concise explanation, topic, difficulty, "
               f"and an optional pitfall chosen from: {', '.join(PITFALLS)}. Do not use 'all/none of the above' options. "
@@ -1381,6 +1391,8 @@ async def _profile(user: dict) -> dict:
             "username": user.get("username") or None, "needs_username": not user.get("username"),
             "receipt_email": user.get("receipt_email") or None,
             "pro_notice": _pro_notice(user),
+            "learning_profile": user.get("learning_profile") or None,
+            "profile_required": not user.get("learning_profile"),
             "subscription": sub, "is_admin": bool(OWNER_KNEXA_ID and user["knexa_id"] == OWNER_KNEXA_ID),
             "limits": dict(FREE_LIMITS),
             "expiry_notice": (f"Your Pro access expires in {days_left} day(s). Renew to keep Pro access."
@@ -1431,7 +1443,7 @@ async def _load_settings(force: bool = False) -> None:
 
 
 async def _quota(user: dict, feature: str) -> None:
-    if feature not in FREE_LIMITS:
+    if feature not in FREE_LIMITS or _is_owner(user):
         return
     await _load_settings(force=True)
     if _plan(user) == "pro":
@@ -1609,6 +1621,206 @@ async def auth_refresh(request: Request):
             "token_type": "bearer", "expires_in": 2592000}
 
 
+# ----------------------------------------------------------------------------- learning profile
+PROFILE_LEVELS = ["Junior secondary", "Senior secondary", "University", "Independent learner"]
+PROFILE_DEPARTMENTS = ["Science", "Arts", "Commercial"]
+PROFILE_EXAMS = ["JAMB", "WAEC", "NECO", "JUPEB", "IJMB", "SAT", "GCE", "Post-UTME"]
+ENGLISH = "English Language"
+JUNIOR_SUBJECTS = ["English Language", "Mathematics", "Basic Science", "Basic Technology", "Social Studies",
+                   "Civic Education", "Agricultural Science", "Computer Studies", "Home Economics",
+                   "Christian Religious Studies", "Islamic Religious Studies", "French", "Yoruba", "Igbo", "Hausa"]
+SUBJECT_DEFAULTS = {
+    "Junior secondary": ["English Language", "Mathematics", "Basic Science", "Basic Technology", "Social Studies", "Civic Education"],
+    "Science": ["English Language", "Mathematics", "Physics", "Chemistry", "Biology"],
+    "Arts": ["English Language", "Literature in English", "Government", "History", "Christian Religious Studies"],
+    "Commercial": ["English Language", "Economics", "Commerce", "Financial Accounting", "Government"],
+    "University": ["English Language"],
+    "Independent learner": ["English Language", "Mathematics"],
+}
+SUBJECT_OPTIONS = {
+    "Junior secondary": JUNIOR_SUBJECTS,
+    "Science": ["Further Mathematics", "Agricultural Science", "Geography", "Computer Science", "Technical Drawing",
+                "Economics", "Government", "Civic Education"],
+    "Arts": ["Economics", "Geography", "Mathematics", "Commerce", "Fine Arts", "Music", "Yoruba", "Igbo", "Hausa",
+             "French", "Islamic Religious Studies", "Civic Education"],
+    "Commercial": ["Mathematics", "Business Studies", "Geography", "Computer Science",
+                   "Christian Religious Studies", "Civic Education"],
+}
+_ALL_SUBJECTS = sorted({s for group in list(SUBJECT_DEFAULTS.values()) + list(SUBJECT_OPTIONS.values()) for s in group},
+                       key=str.lower)
+SUBJECT_OPTIONS["University"] = _ALL_SUBJECTS
+SUBJECT_OPTIONS["Independent learner"] = _ALL_SUBJECTS
+COURSES = [
+    "Accounting", "Agricultural Economics", "Agricultural Science", "Anatomy", "Architecture", "Biochemistry",
+    "Biology", "Biotechnology", "Botany", "Building Technology", "Business Administration", "Chemical Engineering",
+    "Chemistry", "Civil Engineering", "Computer Engineering", "Computer Science", "Creative Arts", "Criminology",
+    "Dentistry", "Economics", "Education", "Electrical Engineering", "Electronic Engineering", "English Language",
+    "Environmental Science", "Estate Management", "Fine Arts", "Food Science", "Geography", "Geology",
+    "History", "Human Nutrition", "Industrial Chemistry", "Information Technology", "International Relations",
+    "Islamic Studies", "Law", "Library Science", "Linguistics", "Literature in English", "Management",
+    "Marketing", "Mass Communication", "Mechanical Engineering", "Medicine and Surgery", "Microbiology",
+    "Nursing", "Nutrition and Dietetics", "Pharmacy", "Philosophy", "Physics", "Physiology", "Political Science",
+    "Psychology", "Public Administration", "Pure Mathematics", "Applied Mathematics", "Statistics",
+    "Quantity Surveying", "Religious Studies", "Sociology", "Software Engineering", "Petroleum Engineering",
+    "Pharmacology", "Radiography", "Medical Laboratory Science", "Physiotherapy", "Veterinary Medicine",
+    "Zoology", "Banking and Finance", "Insurance", "Actuarial Science", "Economics and Statistics", "Journalism",
+    "French", "Yoruba", "Igbo", "Hausa", "Theatre Arts", "Music", "Graphic Design", "Urban and Regional Planning",
+]
+NAME_PATTERN = re.compile(r"[A-Za-z\u00C0-\u024F][A-Za-z\u00C0-\u024F .'\-]{1,59}")
+COURSE_PATTERN = re.compile(r"[A-Za-z\u00C0-\u024F][A-Za-z\u00C0-\u024F ,.&()'\-/]{1,79}")
+SUBJECT_PATTERN = re.compile(r"[A-Za-z\u00C0-\u024F][A-Za-z\u00C0-\u024F0-9 ,.&()'\-/]{1,39}")
+PROFILE_FIELDS = ["name", "level", "department", "course", "exam", "subjects"]
+EXAM_STYLE = {
+    "JAMB": "JAMB UTME style: four options (A to D), concise questions, wording like UTME subject papers.",
+    "WAEC": "WAEC SSCE style: secondary-school syllabus, four options, clear practical application.",
+    "NECO": "NECO SSCE style: secondary-school syllabus, four options, similar wording to NECO papers.",
+    "JUPEB": "JUPEB style: university foundation level, deeper reasoning and multi-step problems.",
+    "IJMB": "IJMB style: pre-university level, analytical questions with careful working.",
+    "SAT": "SAT style: reasoning-focused, precise wording, evidence-based questions.",
+    "GCE": "GCE A-Level style: advanced secondary level, precise definitions and full working.",
+    "Post-UTME": "Post-UTME screening style: university-entry level, mixed reasoning and recall.",
+}
+LEVEL_DEPTH = {
+    "Junior secondary": "Use simple, encouraging language and short steps suited to a junior secondary learner.",
+    "Senior secondary": "Use clear textbook explanations suited to a senior secondary learner preparing for exams.",
+    "University": "Give rigorous, complete derivations and justify each step at undergraduate level.",
+    "Independent learner": "Give full working with intuition and checks, at the depth of a motivated adult learner.",
+}
+IDENTITY_TEXT = "I am Knexa AI, your personal tutor."
+IDENTITY_RE = re.compile(r"\b(who are (you|u)|who r u|what('s| is) your name|your name|who (made|created|built|developed) you|introduce yourself|what are you)\b", re.I)
+
+
+class ProfilePayload(BaseModel):
+    name: str = Field(default="", max_length=120)
+    level: str = Field(default="", max_length=40)
+    department: str = Field(default="", max_length=20)
+    course: str = Field(default="", max_length=120)
+    exam: str = Field(default="", max_length=20)
+    subjects: list[str] = Field(default_factory=list, max_length=30)
+
+
+def clean_learning_profile(p: ProfilePayload) -> dict[str, Any]:
+    name = " ".join(p.name.split())
+    if not NAME_PATTERN.fullmatch(name):
+        raise HTTPException(400, "Enter your name using letters (2 to 60 characters).")
+    level = p.level.strip()
+    if level not in PROFILE_LEVELS:
+        raise HTTPException(400, "Choose your level.")
+    dept = p.department.strip() if level == "Senior secondary" else ""
+    if level == "Senior secondary" and dept not in PROFILE_DEPARTMENTS:
+        raise HTTPException(400, "Choose Science, Arts or Commercial.")
+    course = ""
+    if level == "University":
+        course = " ".join(p.course.split())
+        if not COURSE_PATTERN.fullmatch(course):
+            raise HTTPException(400, "Type your course (2 to 80 characters).")
+    exam = ""
+    if level != "Junior secondary":
+        exam = p.exam.strip()
+        if exam not in PROFILE_EXAMS:
+            raise HTTPException(400, "Choose your exam target.")
+    stream = dept if level == "Senior secondary" else level
+    allowed = {s.lower(): s for s in SUBJECT_DEFAULTS[stream] + SUBJECT_OPTIONS[stream]}
+    chosen: list[str] = []
+    custom = 0
+    for raw in p.subjects[:30]:
+        s = " ".join(raw.split())[:60]
+        if not s:
+            continue
+        if s.lower() in allowed:
+            canon = allowed[s.lower()]
+        elif SUBJECT_PATTERN.fullmatch(s) and custom < 4:
+            canon = s
+            custom += 1
+        else:
+            raise HTTPException(400, "One of the subjects is not valid. Use letters, up to 40 characters.")
+        if canon.lower() not in {c.lower() for c in chosen}:
+            chosen.append(canon)
+    if not chosen:
+        chosen = list(SUBJECT_DEFAULTS[stream])
+    if ENGLISH.lower() not in {c.lower() for c in chosen}:
+        chosen.insert(0, ENGLISH)
+    if course and course.lower() not in {c.lower() for c in chosen}:
+        chosen.insert(1, course)
+    if len(chosen) > 12:
+        raise HTTPException(400, "Choose up to 12 subjects.")
+    return {"name": name, "level": level, "department": dept, "course": course, "exam": exam,
+            "subjects": chosen, "updated_at": time.time()}
+
+
+def _profile_changes(old: Optional[dict], new: dict) -> list[dict[str, Any]]:
+    changes = []
+    for field in PROFILE_FIELDS:
+        before = (old or {}).get(field, [] if field == "subjects" else "")
+        if before != new.get(field):
+            changes.append({"field": field, "old": before, "new": new.get(field)})
+    return changes
+
+
+def _fmt_change(v: Any) -> str:
+    if isinstance(v, list):
+        return ", ".join(str(x) for x in v) or "—"
+    return str(v) if v not in (None, "") else "—"
+
+
+def _is_owner(user: dict) -> bool:
+    return bool(OWNER_KNEXA_ID) and user.get("knexa_id") == OWNER_KNEXA_ID
+
+
+def _require_profile(user: dict) -> None:
+    if not user.get("learning_profile"):
+        raise HTTPException(428, "Complete your learning profile before using Knexa AI.")
+
+
+def _learner_context(profile: Optional[dict]) -> str:
+    """Server-side learner context for the AI. Built from the saved profile, never from the browser."""
+    if not profile:
+        return ""
+    level = profile.get("level", "")
+    lines = [f"Learner level: {level}."]
+    if profile.get("department"):
+        lines.append(f"Department: {profile['department']}.")
+    if profile.get("course"):
+        lines.append(f"Course (data): {profile['course']}.")
+    if profile.get("exam"):
+        style = EXAM_STYLE.get(profile["exam"], "")
+        lines.append(f"Exam target: {profile['exam']}. {style} Label any practice as practice in this style; "
+                     "never present it as a real past paper or copy one.")
+    lines.append(LEVEL_DEPTH.get(level, ""))
+    return "\n".join(line for line in lines if line)
+
+
+def _identity_reply(question: str) -> Optional[dict[str, Any]]:
+    if len(question) <= 60 and IDENTITY_RE.search(question):
+        return {"title": "Knexa AI", "understanding": "", "principle": "", "steps": [],
+                "final_answer": IDENTITY_TEXT, "verification": "", "notes": ""}
+    return None
+
+
+@app.get("/api/profile/options")
+async def profile_options():
+    return {"levels": PROFILE_LEVELS, "departments": PROFILE_DEPARTMENTS, "exams": PROFILE_EXAMS,
+            "english": ENGLISH, "defaults": SUBJECT_DEFAULTS, "options": SUBJECT_OPTIONS, "courses": COURSES}
+
+
+@app.post("/api/me/profile")
+async def save_my_profile(payload: ProfilePayload, request: Request):
+    user = await _auth_user(request)
+    uid = user["knexa_id"]
+    new = clean_learning_profile(payload)
+    old = user.get("learning_profile") or None
+    changes = _profile_changes(old, new)
+    await _patch_json(f"knexa:user:{uid}", {"learning_profile": new})
+    if changes:
+        entry = {"at": time.time(), "by": uid, "first_save": old is None, "changes": changes}
+        await _redis("LPUSH", f"knexa:profile_changes:{uid}", json.dumps(entry, separators=(",", ":"), ensure_ascii=False))
+        await _redis("LTRIM", f"knexa:profile_changes:{uid}", "0", "199")
+        summary = "; ".join(f"{c['field']}: {_fmt_change(c['old'])} -> {_fmt_change(c['new'])}" for c in changes)
+        await _audit(uid, "profile.create" if old is None else "profile.update", uid, summary)
+    user["learning_profile"] = new
+    return await _profile(user)
+
+
 @app.get("/api/me")
 async def my_account(request: Request):
     return await _profile(await _auth_user(request))
@@ -1641,9 +1853,12 @@ async def my_stats(request: Request):
         except Exception:
             continue
     pct = [float(r.get("percentage") or 0) for r in results]
+    profile = user.get("learning_profile") or {}
+    names = profile.get("subjects") or [n for n, _w in SUBJECT_CARDS]
     subjects = []
-    for name, _words in SUBJECT_CARDS:
-        mine = [float(r.get("percentage") or 0) for r in results if _subject_of(r) == name]
+    for name in names:
+        mine = [float(r.get("percentage") or 0) for r in results
+                if str(r.get("subject") or "").strip().lower() == name.lower() or _subject_of(r) == name]
         subjects.append({"name": name, "attempts": len(mine),
                          "average": round(sum(mine) / len(mine), 1) if mine else None})
     active = None
@@ -1871,6 +2086,7 @@ async def _user_row(uid: str, u: dict) -> dict:
             "restricted_at": _utc_iso(u["restricted_at"]) if u.get("restricted_at") else None,
             "restricted_reason": u.get("restricted_reason") or "", "devices": int(devices or 0),
             "receipt_email": u.get("receipt_email") or None,
+            "learning_profile": u.get("learning_profile") or None,
             "subscription": ({"id": u.get("subscription_id"),
                               "status": "active" if active else ("expired" if u.get("subscription_id") else "free"),
                               "expires_at": _utc_iso(u.get("subscription_expires_at"))}
@@ -2177,7 +2393,14 @@ async def admin_user_profile(uid: str, request: Request):
             continue
         if entry.get("target") == uid or entry.get("actor") == uid:
             audit.append(entry)
-    return {"user": user, "payments": payments[:200], "devices": devices, "exams": exams, "audit": audit[:200]}
+    changes = []
+    for item in await _redis("LRANGE", f"knexa:profile_changes:{uid}", "0", "199") or []:
+        try:
+            changes.append(json.loads(item))
+        except Exception:
+            continue
+    return {"user": user, "payments": payments[:200], "devices": devices, "exams": exams, "audit": audit[:200],
+            "learning_profile": account.get("learning_profile") or None, "profile_changes": changes}
 
 
 @app.get("/health")

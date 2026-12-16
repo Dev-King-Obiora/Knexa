@@ -185,7 +185,7 @@ textarea{min-height:156px;resize:vertical;line-height:1.6}
 .eqcard{position:relative;background:var(--surface2);border:1px solid var(--line);border-radius:18px;padding:12px 18px;margin:10px 0 16px;overflow:hidden;text-align:center;transition:border-color .3s,box-shadow .3s}
 .eqcard:hover{border-color:color-mix(in srgb,var(--gold) 40%,var(--line));box-shadow:0 14px 30px -22px var(--gold)}
 .eqcard p{margin:.35em 0}
-.answer{position:relative;margin-top:34px;border-radius:22px;padding:24px 26px;background:linear-gradient(135deg,var(--gold-soft),var(--surface) 88%);border:1.5px solid var(--gold);box-shadow:0 22px 42px -26px var(--gold);overflow:hidden;animation:glow 2.4s ease-out .3s both}
+.answer{position:relative;margin-top:34px;border-radius:22px;padding:24px 26px;background:var(--surface);border:1px solid var(--line);border-left:3px solid var(--gold);box-shadow:var(--shadow);overflow:hidden}
 .answer::after{content:"";position:absolute;inset:0;background:linear-gradient(105deg,transparent 35%,rgba(255,255,255,.18) 50%,transparent 65%);transform:translateX(-100%);animation:sheen 1.8s var(--ease) .5s 1 both;pointer-events:none}
 @keyframes sheen{to{transform:translateX(100%)}}
 @keyframes glow{from{box-shadow:0 0 0 0 color-mix(in srgb,var(--gold) 45%,transparent),0 22px 42px -26px var(--gold)}to{box-shadow:0 0 0 10px transparent,0 22px 42px -26px var(--gold)}}
@@ -623,6 +623,59 @@ body.drawer-open{overflow:hidden}
 @media (prefers-reduced-motion:reduce){#splash .sp{animation:none}}
 .stat[data-jump]{cursor:pointer;transition:border-color .2s}
 .stat[data-jump]:hover,.stat[data-jump]:focus-visible{border-color:var(--gold)}
+
+/* ---- learning profile ---- */
+.pf{display:grid;gap:2px}
+.pf-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin-top:6px}
+.pf-3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.pf-opt{display:flex;align-items:center;gap:10px;border:1px solid var(--line);border-radius:13px;padding:11px 13px;background:var(--surface);cursor:pointer;font-weight:600;font-size:14px;transition:border-color .2s,background .2s}
+.pf-opt:has(input:checked){border-color:var(--gold);background:var(--gold-soft)}
+.pf-opt input{accent-color:var(--accent)}
+.pf-block{margin-top:18px}
+.pf-block[hidden],.pf [hidden]{display:none!important}
+.pf-sugg{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.pf-subj{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:8px}
+.pf-chip{display:flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:12px;padding:9px 11px;background:var(--surface);font-size:14px;font-weight:600;cursor:pointer}
+.pf-chip:has(input:checked){border-color:var(--accent);background:var(--accent-soft)}
+.pf-chip input{accent-color:var(--accent)}
+.dash-profile{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin:12px 0 14px;color:var(--muted);font-size:14px;font-weight:600}
+.subj2{display:flex;align-items:center;gap:16px;padding:18px 20px;border:1px solid var(--line);border-left:3px solid var(--accent);border-radius:18px;background:var(--surface);box-shadow:var(--shadow)}
+.subj2.st-sci{border-left-color:#2c6e6a}
+.subj2.st-art{border-left-color:#7a4f8e}
+.subj2.st-com{border-left-color:var(--gold)}
+.subj2-mono{width:44px;height:44px;border-radius:13px;display:grid;place-items:center;font-family:var(--serif);font-size:18px;font-weight:700;background:var(--accent-soft);color:var(--accent);flex-shrink:0}
+.subj2-body{flex:1;min-width:0}
+.subj2-body h4{margin:0;font-family:var(--serif);font-size:19px;font-weight:600}
+.subj2-body p{margin:4px 0 0;color:var(--muted);font-size:13.5px}
+.dash-tile .ti{display:none}
+@media (max-width:560px){.pf-3{grid-template-columns:1fr}.subj2{flex-wrap:wrap}}
+
+/* ---- professional pass: restrained surfaces, no decorative glyphs ---- */
+#profileDlg{overflow-y:auto;max-height:calc(100dvh - 24px)}
+#profileDlg .dlg{padding:24px 24px 28px}
+.dash-tile{padding:18px 20px;gap:14px}
+.dash-tile small{letter-spacing:.06em;text-transform:uppercase;font-size:11px;font-weight:700;color:var(--muted)}
+.dash-tile strong{font-family:var(--serif);font-size:30px;font-weight:600;letter-spacing:-.01em}
+.dash-tutor{box-shadow:none}
+.perk-ic,.sym{font-variant-numeric:lining-nums;letter-spacing:.02em}
+.eqcard:hover{box-shadow:none}
+.subj2{box-shadow:none}
+.subj2:hover{border-color:color-mix(in srgb,var(--accent) 35%,var(--line))}
+.pf-subj{max-height:none}
+
+/* ---- dashboard: calm surfaces and readable subject cards ---- */
+.subj-grid{grid-template-columns:repeat(auto-fill,minmax(240px,1fr))}
+.subj2{flex-direction:column;align-items:stretch;gap:16px;padding:20px}
+.subj2-mono{width:40px;height:40px;font-size:16px}
+.subj2-body{width:100%}
+.subj2-body h4{font-size:18px;line-height:1.25}
+.subj2 .btn{width:100%}
+.dash-tutor{background:var(--surface);color:var(--ink);border:1px solid var(--line);box-shadow:none}
+.dash-tutor small{color:var(--muted)}
+.dash-tutor strong{color:var(--ink);font-family:var(--serif);font-size:18px;font-weight:600}
+.dash-tutor .dt-go{color:var(--gold)}
+[data-theme=dark] .dash-tutor{background:var(--surface);color:var(--ink)}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .dash-tutor{background:var(--surface);color:var(--ink)}}
 </style>
 </head>
 <body>
@@ -673,10 +726,6 @@ body.drawer-open{overflow:hidden}
   <button class="nav-item" data-go="premium"><svg class="ic"><use href="#i-star"/></svg>Premium</button>
   <button class="nav-item" data-act="account-open"><svg class="ic"><use href="#i-user"/></svg>Account and Pro</button>
   <button class="nav-item" data-act="admin-open" id="adminNav" hidden><svg class="ic"><use href="#i-shield"/></svg>Private admin</button>
-  <button class="nav-item nav-soon" type="button" disabled><svg class="ic"><use href="#i-solve"/></svg>AI tutor<em>Soon</em></button>
-  <button class="nav-item nav-soon" type="button" disabled><svg class="ic"><use href="#i-about"/></svg>My progress<em>Soon</em></button>
-  <button class="nav-item nav-soon" type="button" disabled><svg class="ic"><use href="#i-explore"/></svg>Learning notebook<em>Soon</em></button>
-  <button class="nav-item nav-soon" type="button" disabled><svg class="ic"><use href="#i-cbt"/></svg>Study planner<em>Soon</em></button>
   <button class="nav-item side-upgrade" id="sideUpgrade" data-go="premium" hidden><svg class="ic"><use href="#i-star"/></svg><span>Upgrade to Pro<small>Unlock more features</small></span></button>
   <div class="spacer"></div>
   <button class="nav-item" data-act="theme" aria-label="Toggle theme"></button>
@@ -697,8 +746,8 @@ body.drawer-open{overflow:hidden}
     <div><p class="eyebrow">Your CBT dashboard</p><h1 class="dash-title" id="dashGreeting">Welcome back!</h1></div>
     <div class="dash-me"><span class="avatar" id="dashAvatar" aria-hidden="true">K</span></div>
   </div>
+  <div class="dash-profile" id="dashProfile" hidden></div>
   <button class="dash-tutor" type="button" data-go="solve">
-    <span class="dt-ic" aria-hidden="true">✦</span>
     <span class="dt-txt"><strong>Open Knexa AI tutor</strong><small>Ask any question, get a worked solution, then follow-up suggestions</small></span>
     <span class="dt-go" aria-hidden="true">→</span>
   </button>
@@ -709,10 +758,10 @@ body.drawer-open{overflow:hidden}
   </div>
   <div id="dashBody" hidden>
     <div class="dash-stats">
-      <div class="card dash-tile"><span class="ti" aria-hidden="true">▮</span><div><small>Total attempts</small><strong id="dashAttempts">0</strong></div></div>
-      <div class="card dash-tile"><span class="ti" aria-hidden="true">✓</span><div><small>Average score</small><strong id="dashAverage">—</strong></div></div>
-      <div class="card dash-tile"><span class="ti" aria-hidden="true">◷</span><div><small>Time spent</small><strong id="dashTime">0m</strong></div></div>
-      <div class="card dash-tile"><span class="ti" aria-hidden="true">★</span><div><small>Best score</small><strong id="dashBest">—</strong></div></div>
+      <div class="card dash-tile"><div><small>Total attempts</small><strong id="dashAttempts">0</strong></div></div>
+      <div class="card dash-tile"><div><small>Average score</small><strong id="dashAverage">—</strong></div></div>
+      <div class="card dash-tile"><div><small>Time spent</small><strong id="dashTime">0m</strong></div></div>
+      <div class="card dash-tile"><div><small>Best score</small><strong id="dashBest">—</strong></div></div>
     </div>
     <div class="dash-grid">
       <div class="dash-main">
@@ -772,7 +821,7 @@ body.drawer-open{overflow:hidden}
     <div class="card solcard" id="solCard">
       <div class="pad">
         <div class="solcard-head"><div><h2>Worked solution</h2><p class="hint" style="margin:3px 0 0">Step-by-step, with the reasoning shown</p></div></div>
-        <div id="solArea"><div class="empty"><div class="big">∑</div><h3>Your solution appears here</h3><span>Ask a question or add a photo to begin.</span></div></div>
+        <div id="solArea"><div class="empty"><h3>Your solution appears here</h3><span>Ask a question or add a photo to begin.</span></div></div>
       </div>
     </div>
   </div>
@@ -881,9 +930,9 @@ body.drawer-open{overflow:hidden}
       <div class="prem-cta"><button class="btn primary" type="button" data-act="prem-scroll">View Pro plans</button><span class="hint">Secure payment through Paystack · no automatic renewal</span></div>
     </div>
     <ul class="prem-perks">
-      <li><span class="perk-ic" aria-hidden="true">∑</span><div><b>Higher daily limits</b><small>Solve more questions each day without waiting for the reset.</small></div></li>
-      <li><span class="perk-ic" aria-hidden="true">▣</span><div><b>Photo solutions</b><small>Photograph a printed or handwritten question and receive a worked solution.</small></div></li>
-      <li><span class="perk-ic" aria-hidden="true">✓</span><div><b>Timed CBT exams</b><small>Practise under exam conditions with instant marking and explanations.</small></div></li>
+      <li><span class="perk-ic" aria-hidden="true">01</span><div><b>Higher daily limits</b><small>Solve more questions each day without waiting for the reset.</small></div></li>
+      <li><span class="perk-ic" aria-hidden="true">02</span><div><b>Photo solutions</b><small>Photograph a printed or handwritten question and receive a worked solution.</small></div></li>
+      <li><span class="perk-ic" aria-hidden="true">03</span><div><b>Timed CBT exams</b><small>Practise under exam conditions with instant marking and explanations.</small></div></li>
     </ul>
   </div>
 
@@ -918,9 +967,9 @@ body.drawer-open{overflow:hidden}
 <section class="view" data-view="about" id="view-about" hidden>
   <div class="pagehead"><p class="eyebrow">About</p><h1>Learning built around understanding.</h1><p class="lead">Knexa AI takes you from a question to a clear explanation, then from practice to confidence.</p></div>
   <div class="about">
-    <div class="card"><div class="sym">∑</div><h3 class="mt2">Step-by-step solving</h3><p>Structured working, the key principle and a verification step, all typeset clearly.</p></div>
-    <div class="card"><div class="sym">▣</div><h3 class="mt2">Camera and photos</h3><p>Photograph a printed or handwritten question and receive a worked solution.</p></div>
-    <div class="card"><div class="sym">✓</div><h3 class="mt2">Instant CBT marking</h3><p>See your score, topic breakdown, strengths, focus areas and explanations at once.</p></div>
+    <div class="card"><div class="sym">01</div><h3 class="mt2">Step-by-step solving</h3><p>Structured working, the key principle and a verification step, all typeset clearly.</p></div>
+    <div class="card"><div class="sym">02</div><h3 class="mt2">Camera and photos</h3><p>Photograph a printed or handwritten question and receive a worked solution.</p></div>
+    <div class="card"><div class="sym">03</div><h3 class="mt2">Instant CBT marking</h3><p>See your score, topic breakdown, strengths, focus areas and explanations at once.</p></div>
   </div>
   <div class="card pad mt"><h3>A tutor</h3><p class="muted" style="margin:0">Use Knexa AI as a personal tutor: ask why a step works, request a simpler explanation, and practise until the method feels natural.</p></div>
   <div class="card pad mt" id="pwaInstallCard">
@@ -1069,6 +1118,11 @@ body.drawer-open{overflow:hidden}
         <p class="hint" id="accountName" style="margin:4px 0 8px">Not set yet</p>
         <div class="row wrap"><input class="field" id="usernameInput" maxlength="25" minlength="3" required placeholder="Username" aria-label="Username" style="flex:1;min-width:180px"><button class="btn sm primary" type="submit">Save username</button></div>
       </form>
+      <div class="card pad mt" id="profileSettings" style="box-shadow:none">
+        <div class="lbl2">Learning profile</div>
+        <p class="hint" style="margin:4px 0 6px">Change your level, department, course, exam target or subjects. Each change is recorded for the admin.</p>
+        <div id="profileSettingsBody"></div>
+      </div>
       <div class="card pad mt" id="proStatusCard" hidden>
         <div class="row between"><div><div class="lbl2">Membership</div><h3 style="margin:4px 0 0">Knexa Pro</h3></div><span class="badge correct">PRO ACTIVE</span></div>
         <p class="hint mt2">Your premium learning access is active.</p>
@@ -1225,6 +1279,14 @@ body.drawer-open{overflow:hidden}
     </form>
   </div>
 </dialog>
+<dialog id="profileDlg" aria-labelledby="profileTitle" style="width:min(560px,calc(100% - 24px));max-height:calc(100vh - 32px)">
+  <div class="dlg">
+    <p class="eyebrow">Learning profile</p>
+    <h3 id="profileTitle" style="font-family:var(--serif);font-weight:600">Set up your learning profile</h3>
+    <p class="hint">Knexa uses this to choose your subjects and exam style. You can change it later in Account settings.</p>
+    <div id="profileDlgBody" class="mt"></div>
+  </div>
+</dialog>
 <div id="toast" role="status" aria-live="polite"></div>
 
 <script nonce="__NONCE__">
@@ -1289,6 +1351,7 @@ async function api(url,o={}){
   catch{throw new ApiError('Unable to reach Knexa AI. Check your connection and try again.',0)}
   let d={};try{d=await r.json()}catch{}
   if(!r.ok){
+    if(r.status===428)openProfileDialog();
     const msg=typeof d.detail==='string'?d.detail:'The request could not be completed. Please try again.';
     if(r.status===401&&!url.startsWith('/api/auth/')&&!o.quiet){
       if(tok)setToken(null);
@@ -1465,7 +1528,7 @@ async function runAction(a){
 
 function resetSolver(){
   S.solution=null;S.question='';$('#question').value='';$('#charCount').textContent='0 / 6000';clearImage();notice($('#solveError'),'');
-  $('#solArea').innerHTML='<div class="empty"><div class="big">∑</div><h3>Your solution appears here</h3><span>Ask a question or add a photo to begin.</span></div>';
+  $('#solArea').innerHTML='<div class="empty"><h3>Your solution appears here</h3><span>Ask a question or add a photo to begin.</span></div>';
 }
 $('#question').addEventListener('input',e=>{$('#charCount').textContent=e.target.value.length+' / 6000'});
 $('#question').addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key==='Enter')solve()});
@@ -1476,7 +1539,7 @@ const T={
   p:[['Mechanics','Motion, forces, energy','↗'],['Electricity','Circuits and current','Ω'],['Waves','Frequency and wavelength','〰'],['Optics','Lenses and reflection','◉'],['Thermodynamics','Heat and energy','T'],['Magnetism','Fields and induction','B']],
   c:[['Organic chemistry','Hydrocarbons, groups','C'],['Chemical bonding','Ionic, covalent, metallic','⚛'],['Acids and bases','pH and salts','pH'],['Stoichiometry','Moles and equations','mol'],['Electrochemistry','Redox and cells','e⁻']]
 };
-const tg=(id,a)=>{$(id).innerHTML=a.map(([n,d,s])=>`<button class="tcard" data-act="topic-card" data-t="${esc(n)}"><div class="sym">${esc(s)}</div><b>${esc(n)}</b><span class="d">${esc(d)}</span></button>`).join('')};
+const tg=(id,a)=>{$(id).innerHTML=a.map(([n,d,s])=>`<button class="tcard" data-act="topic-card" data-t="${esc(n)}"><div class="sym">${esc(n.split(/\s+/).map(w=>w[0]).join("").slice(0,2).toUpperCase())}</div><b>${esc(n)}</b><span class="d">${esc(d)}</span></button>`).join('')};
 tg('#gMath',T.m);tg('#gPhys',T.p);tg('#gChem',T.c);
 
 async function genTopic(){
@@ -1933,7 +1996,7 @@ async function refreshAccount(){
     if($('#proNotice'))$('#proNotice').hidden=true;
     $('#authForms').hidden=false;$('#signedPanel').hidden=true;
     $('#accountStatus').textContent='Create a Knexa ID automatically, or sign in with your existing one.';
-    $('#adminNav').hidden=true;$('#premHistory').innerHTML='<p class="hint">Sign in to see your payments.</p>';$('#paymentHistory').innerHTML='Sign in to see your payment history.';syncDrawer();renderPremium();return;
+    $('#adminNav').hidden=true;$('#profileSettingsBody').dataset.loaded='';renderLevelNotes();$('#premHistory').innerHTML='<p class="hint">Sign in to see your payments.</p>';$('#paymentHistory').innerHTML='Sign in to see your payment history.';syncDrawer();renderPremium();return;
   }
   try{
     accountData=await api('/api/me',{quiet:true});
@@ -1942,7 +2005,8 @@ async function refreshAccount(){
     $('#usernameInput').value=accountData.username||'';
     if(accountData.receipt_email&&!$('#premEmail').value)$('#premEmail').value=accountData.receipt_email;
     $('#sideUpgrade').hidden=accountData.plan==='pro';
-    if(accountData.needs_username)openNameDialog();
+    if(accountData.needs_username)openNameDialog();else if(accountData.profile_required)openProfileDialog();
+    mountProfileSettings();renderLevelNotes();
     $('#authForms').hidden=true;$('#signedPanel').hidden=false;
     $('#accountStatus').textContent=accountData.expiry_notice||'Your Knexa account is active.';
     $('#accountStatus').className=accountData.expiry_notice?'notice':'notice success';
@@ -2193,8 +2257,164 @@ $('#showLogin').addEventListener('click',syncTsBox);
 $('#showSignup').addEventListener('click',syncTsBox);
 $('#premEmail').addEventListener('input',()=>updateCheckout());
 
+/* ---------- Learning profile: onboarding (required) and settings ---------- */
+let profileOpts=null;
+async function getProfileOptions(){if(!profileOpts)profileOpts=await api('/api/profile/options',{quiet:true});return profileOpts}
+const LVL_TEXT={'Independent learner':'Independent learner (includes graduates and working adults)'};
+const checkedRadio=name=>(document.querySelector(`input[name="${name}"]:checked`)||{}).value||'';
+const profileStream=(level,dept)=>level==='Senior secondary'?dept:level;
+function learnSummary(p){if(!p)return '<span class="hint">Not set</span>';return esc([p.level,p.department||p.course,p.exam].filter(Boolean).join(' · '))}
+function profileFormHTML(prefix,p){
+  const lvl=p?.level||'',dept=p?.department||'',ex=p?.exam||'';
+  const levels=(profileOpts.levels||[]).map(l=>`<label class="pf-opt"><input type="radio" name="${prefix}level" value="${esc(l)}" ${l===lvl?'checked':''}><span>${esc(LVL_TEXT[l]||l)}</span></label>`).join('');
+  const depts=(profileOpts.departments||[]).map(d=>`<label class="pf-opt"><input type="radio" name="${prefix}dept" value="${esc(d)}" ${d===dept?'checked':''}><span>${esc(d)}</span></label>`).join('');
+  const exams=(profileOpts.exams||[]).map(x=>`<option value="${esc(x)}" ${x===ex?'selected':''}>${esc(x)}</option>`).join('');
+  return `<form id="${prefix}form" class="pf" novalidate>
+    <label class="lbl2" for="${prefix}name">Full name</label>
+    <input id="${prefix}name" class="field" maxlength="60" autocomplete="name" value="${esc(p?.name||'')}" placeholder="Your full name">
+    <div class="pf-block"><div class="lbl2">Level</div><div class="pf-grid">${levels}</div></div>
+    <div class="pf-block" data-show="senior" ${lvl==='Senior secondary'?'':'hidden'}><div class="lbl2">Department</div><div class="pf-grid pf-3">${depts}</div></div>
+    <div class="pf-block" data-show="university" ${lvl==='University'?'':'hidden'}>
+      <label class="lbl2" for="${prefix}course">Course</label>
+      <input id="${prefix}course" class="field" maxlength="80" autocomplete="off" value="${esc(p?.course||'')}" placeholder="Type your course">
+      <div class="pf-sugg" id="${prefix}sugg" hidden></div>
+      <button type="button" class="btn sm ghost" data-pf-usetyped="${prefix}">Use what I typed</button>
+    </div>
+    <div class="pf-block" data-show="exam" ${(!lvl||lvl==='Junior secondary')?'hidden':''}>
+      <label class="lbl2" for="${prefix}exam">Exam target</label>
+      <select id="${prefix}exam" class="field"><option value="">Choose an exam</option>${exams}</select>
+    </div>
+    <div class="pf-block">
+      <div class="lbl2">Subjects</div>
+      <p class="hint" style="margin:2px 0 10px">English Language is always included. Tick the subjects you study.</p>
+      <div class="pf-subj" id="${prefix}subjects"></div>
+      <div class="row wrap mt2"><input id="${prefix}custom" class="field" maxlength="40" placeholder="Add a subject you study" style="flex:1;min-width:180px"><button type="button" class="btn sm" data-pf-addsubj="${prefix}">Add subject</button></div>
+    </div>
+    <div id="${prefix}msg" aria-live="polite"></div>
+    <button class="btn primary block mt" type="submit" id="${prefix}save">Save profile</button>
+  </form>`;
+}
+function fillProfileSubjects(prefix,checkedList){
+  const box=$('#'+prefix+'subjects');if(!box||!profileOpts)return;
+  const level=checkedRadio(prefix+'level'),dept=checkedRadio(prefix+'dept');
+  if(!level){box.innerHTML='<p class="hint">Choose a level to see your subjects.</p>';return}
+  if(level==='Senior secondary'&&!dept){box.innerHTML='<p class="hint">Choose a department to see your subjects.</p>';return}
+  const stream=profileStream(level,dept);
+  const names=[...new Set([...(profileOpts.defaults[stream]||[]),...(profileOpts.options[stream]||[])])];
+  const want=new Set(checkedList.map(s=>s.toLowerCase()));
+  const customs=checkedList.filter(s=>!names.some(n=>n.toLowerCase()===s.toLowerCase()));
+  box.innerHTML=[...names,...customs].map(s=>{
+    const isEng=s===profileOpts.english;const on=isEng||want.has(s.toLowerCase());
+    return `<label class="pf-chip"><input type="checkbox" value="${esc(s)}" ${on?'checked':''} ${isEng?'disabled':''} ${customs.includes(s)?'data-custom="1"':''}><span>${esc(s)}</span></label>`;
+  }).join('');
+}
+function onProfileLevelChange(prefix){
+  const level=checkedRadio(prefix+'level'),dept=checkedRadio(prefix+'dept');
+  const f=$('#'+prefix+'form');
+  f.querySelector(`[data-show="senior"]`).hidden=level!=='Senior secondary';
+  f.querySelector(`[data-show="university"]`).hidden=level!=='University';
+  f.querySelector(`[data-show="exam"]`).hidden=!level||level==='Junior secondary';
+  if(!level||(level==='Senior secondary'&&!dept)){fillProfileSubjects(prefix,[]);return}
+  const stream=profileStream(level,dept);
+  const customChecked=Array.from($('#'+prefix+'subjects').querySelectorAll('input[data-custom]:checked')).map(i=>i.value);
+  fillProfileSubjects(prefix,[...(profileOpts.defaults[stream]||[]),...customChecked]);
+}
+function readProfileForm(prefix){
+  const subjects=Array.from(document.querySelectorAll('#'+prefix+'subjects input:checked')).map(i=>i.value);
+  return {name:($('#'+prefix+'name').value||'').trim(),level:checkedRadio(prefix+'level'),department:checkedRadio(prefix+'dept'),
+          course:($('#'+prefix+'course')?.value||'').trim(),exam:$('#'+prefix+'exam')?.value||'',subjects};
+}
+function mountProfileForm(container,prefix,p,onSaved){
+  container.innerHTML=profileFormHTML(prefix,p);
+  const f=$('#'+prefix+'form');
+  fillProfileSubjects(prefix,p?.subjects?.length?p.subjects:(profileOpts.defaults[profileStream(p?.level||'',p?.department||'')]||[]));
+  f.addEventListener('change',e=>{if(e.target.name===prefix+'level'||e.target.name===prefix+'dept')onProfileLevelChange(prefix)});
+  f.addEventListener('input',e=>{
+    if(e.target.id===prefix+'course'){
+      const q=e.target.value.trim().toLowerCase(),box=$('#'+prefix+'sugg');
+      if(q.length<2){box.hidden=true;box.innerHTML='';return}
+      const hits=(profileOpts.courses||[]).filter(c=>c.toLowerCase().includes(q)).slice(0,8);
+      box.innerHTML=hits.length?hits.map(c=>`<button type="button" class="chip" data-pf-course="${esc(c)}" data-prefix="${prefix}">${esc(c)}</button>`).join(''):'<p class="hint">Not in the list. Your typed course will be used.</p>';
+      box.hidden=false;
+    }
+  });
+  f.addEventListener('click',e=>{
+    const pick=e.target.closest('[data-pf-course]');
+    if(pick){$('#'+prefix+'course').value=pick.dataset.pfCourse;$('#'+prefix+'sugg').hidden=true;return}
+    if(e.target.closest('[data-pf-usetyped]')){$('#'+prefix+'sugg').hidden=true;return}
+    if(e.target.closest('[data-pf-addsubj]')){
+      const v=($('#'+prefix+'custom').value||'').trim().replace(/\s+/g,' ');
+      if(v.length<2){$('#'+prefix+'msg').innerHTML='<div class="notice error mt">Type the subject name first.</div>';return}
+      const current=Array.from(document.querySelectorAll('#'+prefix+'subjects input:checked')).map(i=>i.value);
+      fillProfileSubjects(prefix,[...current,v]);$('#'+prefix+'custom').value='';$('#'+prefix+'msg').innerHTML='';
+    }
+  });
+  f.addEventListener('submit',async e=>{
+    e.preventDefault();
+    const msg=$('#'+prefix+'msg'),btn=$('#'+prefix+'save');msg.innerHTML='';btn.disabled=true;btn.textContent='Saving…';
+    try{
+      const saved=await api('/api/me/profile',{method:'POST',body:readProfileForm(prefix)});
+      await refreshAccount();
+      onSaved(saved);
+    }catch(err){msg.innerHTML=`<div class="notice error mt">${esc(err.message)}</div>`}
+    finally{btn.disabled=false;btn.textContent='Save profile'}
+  });
+}
+async function openProfileDialog(){
+  const d=$('#profileDlg');if(d.open||!token())return;
+  try{
+    await getProfileOptions();
+    mountProfileForm($('#profileDlgBody'),'pd-',accountData?.learning_profile||null,()=>{
+      $('#profileDlg').close();toast('Learning profile saved.');loadDashboardIfVisible();
+    });
+    d.showModal();
+  }catch(err){toast(err.message)}
+}
+$('#profileDlg').addEventListener('cancel',e=>{if(accountData?.profile_required)e.preventDefault()});
+async function mountProfileSettings(force){
+  const box=$('#profileSettingsBody');if(!box)return;
+  if(!token()){box.innerHTML='<p class="hint">Sign in to set your learning profile.</p>';box.dataset.loaded='';return}
+  if(!accountData||(box.dataset.loaded&&!force))return;
+  try{
+    await getProfileOptions();
+    mountProfileForm(box,'ps-',accountData.learning_profile||null,()=>{
+      toast('Learning profile saved.');mountProfileSettings(true);loadDashboardIfVisible();
+    });
+    box.dataset.loaded='1';
+  }catch(err){box.innerHTML=`<p class="notice error">${esc(err.message)}</p>`}
+}
+function renderLevelNotes(){
+  const p=token()?accountData?.learning_profile:null;
+  for(const [lbl,sel] of [['label[for=level]','#level'],['label[for=examLevel]','#examLevel']]){
+    const l=document.querySelector(lbl),s=$(sel);if(!l||!s)continue;
+    s.hidden=!!p;l.hidden=!!p;
+    let n=l.parentElement.querySelector('.profile-level-note');
+    if(p){
+      if(!n){n=document.createElement('p');n.className='hint profile-level-note';l.after(n)}
+      n.textContent='Answers follow your profile: '+[p.level,p.department||p.course,p.exam].filter(Boolean).join(' · ')+'. Change it in Account settings.';
+    }else if(n)n.remove();
+  }
+}
+function renderDashProfile(){
+  const p=accountData?.learning_profile,el=$('#dashProfile');
+  if(!p){el.hidden=true;el.innerHTML='';return}
+  el.hidden=false;
+  el.innerHTML=`<span>${esc([p.level,p.department||p.course,p.exam].filter(Boolean).join(' · '))}</span><button class="btn sm ghost" type="button" id="dashEditProfile">Change in settings</button>`;
+}
+function profileBlock(d){
+  const p=d.learning_profile,changes=d.profile_changes||[];
+  const fmt=v=>Array.isArray(v)?(v.join(', ')||'—'):(v||'—');
+  const rows=changes.map(e=>`<li><div><strong>${esc(new Date(e.at*1000).toLocaleString())}</strong><small>${e.first_save?'First save':'Changed by user'}</small></div><div style="text-align:right">${e.changes.map(c=>`<small><b>${esc(c.field)}</b>: ${esc(fmt(c.old))} → ${esc(fmt(c.new))}</small>`).join('<br>')}</div></li>`).join('');
+  return `<h4 class="mt">Learning profile</h4>${p?`<div class="adm-profile-grid">
+      <div class="stat"><strong>${esc(p.name||'—')}</strong><span>Name</span></div>
+      <div class="stat"><strong>${esc(p.level||'—')}</strong><span>Level</span></div>
+      <div class="stat"><strong>${esc(p.department||p.course||'—')}</strong><span>${p.course?'Course':'Department'}</span></div>
+      <div class="stat"><strong>${esc(p.exam||'—')}</strong><span>Exam target</span></div>
+      <div class="stat" style="grid-column:1/-1"><strong>${esc((p.subjects||[]).join(', ')||'—')}</strong><span>Subjects</span></div></div>`:'<p class="hint">This user has not completed a learning profile yet.</p>'}
+    <h4 class="mt">Profile changes (${changes.length})</h4>${rows?`<ul class="hist-list">${rows}</ul>`:'<p class="hint">No profile changes recorded.</p>'}`;
+}
+
 /* ---------- Dashboard ---------- */
-const SUBJECTS=[{name:'Mathematics',cls:'s-math',ic:'∑'},{name:'Physics',cls:'s-phy',ic:'⚛'},{name:'Chemistry',cls:'s-chem',ic:'⚗'}];
 const fmtDur=s=>{s=Math.max(0,Math.round(Number(s)||0));const h=Math.floor(s/3600),m=Math.floor(s%3600/60);return h?`${h}h ${m}m`:`${m}m`};
 const pctTxt=v=>v==null?'—':`${Number(v).toFixed(Number(v)%1?1:0)}%`;
 const shortDate=t=>t?new Date(t).toLocaleDateString(undefined,{day:'numeric',month:'short',year:'numeric'}):'';
@@ -2215,11 +2435,14 @@ function renderDashboard(d){
   $('#dashAverage').textContent=pctTxt(s.average_score);
   $('#dashTime').textContent=fmtDur(s.time_spent_seconds);
   $('#dashBest').textContent=pctTxt(s.best_score);
-  $('#dashSubjects').innerHTML=SUBJECTS.map(sub=>{
-    const row=d.subjects.find(x=>x.name===sub.name)||{attempts:0,average:null};
+  renderDashProfile();
+  const streamCls={Science:'st-sci',Arts:'st-art',Commercial:'st-com'}[accountData?.learning_profile?.department||'']||'st-gen';
+  const rows=d.subjects||[];
+  $('#dashSubjects').innerHTML=rows.length?rows.map(row=>{
     const line=`${row.attempts} attempt${row.attempts===1?'':'s'}${row.average!=null?` · average ${pctTxt(row.average)}`:''}`;
-    return `<article class="card pad subj ${sub.cls}"><div class="subj-ic" aria-hidden="true">${sub.ic}</div><h4>${esc(sub.name)}</h4><p class="hint" style="margin:0">${esc(line)}</p><button class="btn sm" type="button" data-dash-start="${esc(sub.name)}">Start Exam →</button></article>`;
-  }).join('');
+    const mono=String(row.name).split(/\s+/).filter(Boolean).map(w=>w[0]).join('').slice(0,2).toUpperCase();
+    return `<article class="subj2 ${streamCls}"><span class="subj2-mono" aria-hidden="true">${esc(mono)}</span><div class="subj2-body"><h4>${esc(row.name)}</h4><p>${esc(line)}</p></div><button class="btn sm" type="button" data-dash-start="${esc(row.name)}">Start exam →</button></article>`;
+  }).join(''):'<p class="hint">Choose your subjects in settings to see them here.</p>';
   const a=d.active_exam,total=a?Number(a.total)||0:0,answered=a?Number(a.answered)||0:0;
   $('#dashRingText').textContent=a?`${answered} / ${total}`:'—';
   $('#dashAnswered').textContent=answered;
@@ -2235,6 +2458,7 @@ $('#view-dashboard').addEventListener('click',e=>{
   if(start){const t=$('#examTopic');if(t)t.value=start.dataset.dashStart;go('cbt');return}
   if(e.target.closest('#dashContinue')){go('cbt');return}
   if(e.target.closest('#dashSignIn')){openAccount();return}
+  if(e.target.closest('#dashEditProfile')){openAccount();return}
 });
 
 /* ---------- Username (required at first sign-in, changeable later) ---------- */
@@ -2249,7 +2473,7 @@ $('#nameForm').addEventListener('submit',async e=>{
   e.preventDefault();$('#nameMsg').textContent='';
   try{
     await saveUsername($('#nameInput').value);
-    $('#nameDlg').close();await refreshAccount();
+    $('#nameDlg').close();await refreshAccount();if(accountData?.profile_required)openProfileDialog();
     toast(`Welcome to Knexa, ${accountData?.username||''}.`);loadDashboardIfVisible();
   }catch(err){$('#nameMsg').innerHTML=`<div class="notice error mt">${esc(err.message)}</div>`}
 });
@@ -2264,9 +2488,9 @@ const DEVICE_HEAD='<thead><tr><th>User</th><th>Device</th><th>Browser</th><th>Fi
 const deviceRow=d=>`<tr><td><b>${esc(d.username||'—')}</b><small> ${esc(d.user_id||'')}</small></td><td>${esc(String(d.id).slice(0,8))}…</td><td>${esc(d.user_agent||'—')}</td><td>${esc(d.created_at?new Date(d.created_at).toLocaleString():'—')}</td><td>${esc(d.last_seen?new Date(d.last_seen).toLocaleString():'—')}</td><td><span class="badge ${d.status==='active'?'correct':'incorrect'}">${d.status==='active'?'Active':'Restricted'}</span>${d.restricted_reason?`<small> ${esc(d.restricted_reason)}</small>`:''}</td><td class="admin-row-actions">${d.status==='active'?`<button class="btn sm" data-restrict-device="${esc(d.id)}">Restrict device</button>`:`<button class="btn sm" data-restore-device="${esc(d.id)}">Restore device</button>`}</td></tr>`;
 const deviceTable=rows=>rows.length?`<table class="tbl">${DEVICE_HEAD}<tbody>${rows.map(deviceRow).join('')}</tbody></table>`:'<p class="hint">No devices match this view.</p>';
 function renderAdminUsers(users){
-  $('#adminUsers').innerHTML=users.length?`<table class="tbl"><thead><tr><th>Username</th><th>Contact email</th><th>Knexa ID</th><th>Plan</th><th>Status</th><th>Devices</th><th>Actions</th></tr></thead><tbody>${users.map(u=>{
+  $('#adminUsers').innerHTML=users.length?`<table class="tbl"><thead><tr><th>Username</th><th>Contact email</th><th>Knexa ID</th><th>Learning profile</th><th>Plan</th><th>Status</th><th>Devices</th><th>Actions</th></tr></thead><tbody>${users.map(u=>{
     const uid=esc(u.knexa_id||u.id),restricted=u.status&&u.status!=='active';
-    return `<tr><td>${esc(u.username||'—')}</td><td>${u.receipt_email?`<a href="mailto:${esc(u.receipt_email)}">${esc(u.receipt_email)}</a>`:'—'}</td><td><b>${uid}</b></td><td>${esc(u.subscription?.status||'free')}${u.subscription?.expires_at?`<small> until ${esc(shortDate(u.subscription.expires_at))}</small>`:''}</td><td><span class="badge ${restricted?'incorrect':'correct'}">${restricted?'Restricted':'Active'}</span>${restricted&&u.restricted_reason?`<small> ${esc(u.restricted_reason)}</small>`:''}</td><td>${Number(u.devices||0)}</td><td class="admin-row-actions"><button class="btn sm" data-user-profile="${uid}">Profile</button> <button class="btn sm" data-user-devices="${uid}">Devices</button> <button class="btn sm" data-grant-user="${uid}">Grant Pro</button> <button class="btn sm" data-revoke-user="${uid}">Revoke Pro</button> ${restricted?`<button class="btn sm" data-restore-user="${uid}">Restore</button>`:`<button class="btn sm" data-restrict-user="${uid}">Restrict</button>`}</td></tr>`;
+    return `<tr><td>${esc(u.username||'—')}</td><td>${u.receipt_email?`<a href="mailto:${esc(u.receipt_email)}">${esc(u.receipt_email)}</a>`:'—'}</td><td><b>${uid}</b></td><td>${learnSummary(u.learning_profile)}</td><td>${esc(u.subscription?.status||'free')}${u.subscription?.expires_at?`<small> until ${esc(shortDate(u.subscription.expires_at))}</small>`:''}</td><td><span class="badge ${restricted?'incorrect':'correct'}">${restricted?'Restricted':'Active'}</span>${restricted&&u.restricted_reason?`<small> ${esc(u.restricted_reason)}</small>`:''}</td><td>${Number(u.devices||0)}</td><td class="admin-row-actions"><button class="btn sm" data-user-profile="${uid}">Profile</button> <button class="btn sm" data-user-devices="${uid}">Devices</button> <button class="btn sm" data-grant-user="${uid}">Grant Pro</button> <button class="btn sm" data-revoke-user="${uid}">Revoke Pro</button> ${restricted?`<button class="btn sm" data-restore-user="${uid}">Restore</button>`:`<button class="btn sm" data-restrict-user="${uid}">Restrict</button>`}</td></tr>`;
   }).join('')}</tbody></table>`:'<p class="hint">No accounts match this search.</p>';
 }
 let adminFilter={plan:'',status:'',limited:false};
@@ -2326,6 +2550,7 @@ async function openUserProfile(uid){
       <div class="stat"><strong>${esc(u.status||'active')}</strong><span>Account status</span></div>
       <div class="stat"><strong>${Number(u.devices||0)}</strong><span>Devices</span></div>
     </div>
+    ${profileBlock(d)}
     <h4 class="mt">Payments (${d.payments.length})</h4>
     ${d.payments.length?paymentTable(d.payments):'<p class="hint">No payments for this account.</p>'}
     <h4 class="mt">Devices (${d.devices.length})</h4>
