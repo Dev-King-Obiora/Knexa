@@ -411,6 +411,10 @@ class UserRef(BaseModel):
     user_id: str = Field(min_length=8, max_length=32)
 
 
+class GrantPayload(UserRef):
+    message: str = Field(default="", max_length=200)
+
+
 def clean_text(s: Any, n: int) -> str:
     s = re.sub(r"[\x00-\x08\x0b-\x1f\x7f]", " ", str(s or ""))
     return re.sub(r"[ \t]+", " ", s).strip()[:n]
@@ -1874,7 +1878,7 @@ async def _user_row(uid: str, u: dict) -> dict:
 
 
 @app.get("/api/admin/users")
-async def admin_users(request: Request, q: str = ""):
+async def admin_users(request: Request, q: str = "", plan: str = ""):
     await _admin(request)
     term = " ".join(q.split()).strip().lower()[:60]
     user_ids = await _redis("SMEMBERS", "knexa:users") or []
@@ -1882,6 +1886,8 @@ async def admin_users(request: Request, q: str = ""):
     for uid in user_ids:
         u = await _rget(f"knexa:user:{uid}")
         if not u:
+            continue
+        if plan == "pro" and _plan(u) != "pro":
             continue
         if term and term not in (u.get("username") or "").lower() and term not in uid.lower():
             continue
@@ -1891,14 +1897,14 @@ async def admin_users(request: Request, q: str = ""):
 
 
 @app.get("/api/admin/payments")
-async def admin_payments(request: Request):
+async def admin_payments(request: Request, status: str = ""):
     await _admin(request)
     refs = await _redis("SMEMBERS", "knexa:payments") or []
     rows = []
     names: dict = {}
     for ref in refs:
         p = await _rget(f"knexa:payment:{ref}")
-        if p:
+        if p and (not status or p.get("status") == status):
             owner = str(p.get("user_id") or "")
             if owner not in names:
                 account = await _rget(f"knexa:user:{owner}") if owner else None
@@ -1952,7 +1958,7 @@ async def update_admin_settings(payload: AdminSettings, request: Request):
     return {"saved": True, "plans": _public_plans(), "free_cbt_daily": FREE_LIMITS["cbt"]}
 
 @app.post("/api/admin/subscription/grant")
-async def admin_grant_subscription(payload: UserRef, request: Request):
+async def admin_grant_subscription(payload: GrantPayload, request: Request):
     owner = await _admin(request)
     uid = payload.user_id.strip().upper()
     user = await _rget(f"knexa:user:{uid}")
@@ -1962,11 +1968,12 @@ async def admin_grant_subscription(payload: UserRef, request: Request):
     now = time.time()
     start = max(now, old_expiry)
     finish = start + PRO_PERIOD_SECONDS
+    notice_text = payload.message.strip()[:200] or "You have been granted Pro by admin."
     sub_id = "KSUB-ADMIN-" + secrets.token_hex(6).upper()
     outcome = await _patch_json(f"knexa:user:{uid}",
                                 {"subscription_id": sub_id, "subscription_starts_at": start,
                                  "subscription_expires_at": finish, "subscription_source": "admin",
-                                 "pro_notice_at": now, "pro_notice_text": "You have been granted Pro by admin."},
+                                 "pro_notice_at": now, "pro_notice_text": notice_text},
                                 {"subscription_expires_at": old_expiry})
     if outcome != "OK":
         raise HTTPException(409, "This account changed while granting access. Please try again.")

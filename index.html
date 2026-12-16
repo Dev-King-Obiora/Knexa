@@ -621,6 +621,8 @@ body.drawer-open{overflow:hidden}
 #splash .sp{transform-box:fill-box;transform-origin:center;animation:spJoin 2s var(--ease) both}
 @keyframes spJoin{0%{transform:translate(var(--x),var(--y)) scale(.3) rotate(var(--r));opacity:0}60%{transform:translate(0,0) scale(1.06) rotate(0);opacity:1}100%{transform:translate(0,0) scale(1);opacity:1}}
 @media (prefers-reduced-motion:reduce){#splash .sp{animation:none}}
+.stat[data-jump]{cursor:pointer;transition:border-color .2s}
+.stat[data-jump]:hover,.stat[data-jump]:focus-visible{border-color:var(--gold)}
 </style>
 </head>
 <body>
@@ -1096,6 +1098,7 @@ body.drawer-open{overflow:hidden}
       <button class="btn ghost sm" data-act="admin-close" aria-label="Close admin"><svg class="ic"><use href="#i-x"/></svg></button>
     </div>
     <p class="hint">Protected by server-side owner verification. Hiding this interface is not the security boundary.</p>
+    <div id="adminFilterBar" class="notice mt" hidden><span id="adminFilterText"></span> <button class="btn sm ghost" id="adminShowAll" type="button">Show all</button></div>
     <nav class="adm-tabs" role="tablist" aria-label="Control centre sections">
       <button class="adm-tab" type="button" role="tab" data-adm-tab="overview" aria-selected="true">Overview</button>
       <button class="adm-tab" type="button" role="tab" data-adm-tab="payments" aria-selected="false">Payments</button>
@@ -1200,6 +1203,7 @@ body.drawer-open{overflow:hidden}
       <p class="hint">Use only for a verified offline payment or a support correction. Every grant is audited.</p>
       <form id="grantForm" class="row wrap">
         <input id="grantUser" class="field" placeholder="Student's exact Knexa ID" aria-label="Student's exact Knexa ID" autocomplete="off" autocapitalize="characters" spellcheck="false" required style="flex:1;min-width:200px">
+        <input id="grantNotice" class="field" maxlength="200" placeholder="Message for the user (optional)" aria-label="Message for the user" style="flex:1;min-width:200px">
         <button class="btn" type="submit">Grant 1 month</button>
       </form>
     </div>
@@ -2027,12 +2031,12 @@ async function openAdmin(){
 const PRICE_FMT=n=>Number(n||0).toLocaleString('en-NG');
 async function refreshAdmin(){
   try{
-    const [o,p,s,users]=await Promise.all([api('/api/admin/overview'),api('/api/admin/payments'),api('/api/admin/settings'),api('/api/admin/users')]);
+    const [o,p,s,users]=await Promise.all([api('/api/admin/overview'),api(adminPaymentsUrl()),api('/api/admin/settings'),api(adminUsersUrl())]);
     $('#adminStats').innerHTML=`
-      <div class="stat"><strong>${o.users_count}</strong><span>Users</span></div>
-      <div class="stat g"><strong>${o.active_pro_count}</strong><span>Active Pro</span></div>
-      <div class="stat w"><strong>${o.pending_payments}</strong><span>Pending payments</span></div>
-      <div class="stat"><strong>${Object.values(s.plans||{}).filter(p=>p.enabled).length}/4</strong><span>Plans available</span></div>`;
+      <div class="stat" data-jump="users" role="button" tabindex="0"><strong>${o.users_count}</strong><span>Users</span></div>
+      <div class="stat g" data-jump="pro" role="button" tabindex="0"><strong>${o.active_pro_count}</strong><span>Active Pro</span></div>
+      <div class="stat w" data-jump="pending" role="button" tabindex="0"><strong>${o.pending_payments}</strong><span>Pending payments</span></div>
+      <div class="stat" data-jump="settings" role="button" tabindex="0"><strong>${Object.values(s.plans||{}).filter(p=>p.enabled).length}/4</strong><span>Plans available</span></div>`;
     $('#adminPayments').innerHTML=p.length?paymentTable(p):'<p class="hint">No payment records yet.</p>';
     Object.entries(s.plans||{}).forEach(([id,p])=>{
       $('#'+id+'Price').value=p.price_ngn;$('#'+id+'Enabled').checked=!!p.enabled;
@@ -2047,7 +2051,7 @@ function renderAdminUsers(users){
   $('#adminUsers').innerHTML=users.length?`<table class="tbl"><thead><tr><th>Knexa ID</th><th>Plan</th><th>Expiry</th><th>Action</th></tr></thead><tbody>${users.map(u=>`<tr><td><b>${esc(u.knexa_id||u.id)}</b></td><td>${esc(u.subscription?.status||'free')}</td><td>${esc(u.subscription?.expires_at||'—')}</td><td><button class="btn sm" data-grant-user="${esc(u.knexa_id||u.id)}">Grant 1 month</button> <button class="btn sm" data-revoke-user="${esc(u.knexa_id||u.id)}">Revoke Pro</button></td></tr>`).join('')}</tbody></table>`:'<p class="hint">No users found.</p>';
 }
 $('#refreshAdmin').addEventListener('click',refreshAdmin);
-$('#refreshUsers').addEventListener('click',async()=>{try{renderAdminUsers(await api('/api/admin/users'))}catch(e){adminMsg(e.message,true)}});
+$('#refreshUsers').addEventListener('click',async()=>{try{renderAdminUsers(await api(adminUsersUrl()))}catch(e){adminMsg(e.message,true)}});
 $('#adminUsers').addEventListener('click',async e=>{
   const grant=e.target.closest('[data-grant-user]'),revoke=e.target.closest('[data-revoke-user]');
   if(!grant&&!revoke)return;
@@ -2077,7 +2081,7 @@ $('#grantForm').addEventListener('submit',async e=>{
   e.preventDefault();
   if(!confirm('Grant this account one month of Pro access?'))return;
   try{
-    await api('/api/admin/subscription/grant',{method:'POST',body:{user_id:$('#grantUser').value.trim()}});
+    await api('/api/admin/subscription/grant',{method:'POST',body:{user_id:$('#grantUser').value.trim(),message:$('#grantNotice').value.trim()}});
     adminMsg('Pro access granted for one month.');e.target.reset();await refreshAdmin();
   }catch(err){adminMsg(err.message,true)}
 });
@@ -2265,9 +2269,26 @@ function renderAdminUsers(users){
     return `<tr><td>${esc(u.username||'—')}</td><td>${u.receipt_email?`<a href="mailto:${esc(u.receipt_email)}">${esc(u.receipt_email)}</a>`:'—'}</td><td><b>${uid}</b></td><td>${esc(u.subscription?.status||'free')}${u.subscription?.expires_at?`<small> until ${esc(shortDate(u.subscription.expires_at))}</small>`:''}</td><td><span class="badge ${restricted?'incorrect':'correct'}">${restricted?'Restricted':'Active'}</span>${restricted&&u.restricted_reason?`<small> ${esc(u.restricted_reason)}</small>`:''}</td><td>${Number(u.devices||0)}</td><td class="admin-row-actions"><button class="btn sm" data-user-profile="${uid}">Profile</button> <button class="btn sm" data-user-devices="${uid}">Devices</button> <button class="btn sm" data-grant-user="${uid}">Grant Pro</button> <button class="btn sm" data-revoke-user="${uid}">Revoke Pro</button> ${restricted?`<button class="btn sm" data-restore-user="${uid}">Restore</button>`:`<button class="btn sm" data-restrict-user="${uid}">Restrict</button>`}</td></tr>`;
   }).join('')}</tbody></table>`:'<p class="hint">No accounts match this search.</p>';
 }
-async function searchAdminUsers(q){renderAdminUsers(await api('/api/admin/users'+(q?'?q='+encodeURIComponent(q):'')))}
+let adminFilter={plan:'',status:''};
+function adminUsersUrl(q){const p=new URLSearchParams();if(q)p.set('q',q);if(adminFilter.plan)p.set('plan',adminFilter.plan);const s=p.toString();return '/api/admin/users'+(s?'?'+s:'')}
+function adminPaymentsUrl(){return '/api/admin/payments'+(adminFilter.status?'?status='+encodeURIComponent(adminFilter.status):'')}
+function renderAdminFilterBar(){
+  const label=adminFilter.plan==='pro'?'Showing Active Pro users only.':adminFilter.status==='pending'?'Showing pending payments only.':'';
+  $('#adminFilterBar').hidden=!label;$('#adminFilterText').textContent=label;
+}
+function jumpAdmin(target){
+  adminFilter={plan:target==='pro'?'pro':'',status:target==='pending'?'pending':''};
+  renderAdminFilterBar();
+  if(target==='settings'){showAdminTab('settings');return}
+  showAdminTab(target==='pending'?'payments':'users');
+  refreshAdmin();
+}
+async function searchAdminUsers(q){renderAdminUsers(await api(adminUsersUrl(q)))}
 $('#adminSearchForm').addEventListener('submit',async e=>{e.preventDefault();try{await searchAdminUsers($('#adminSearch').value.trim())}catch(err){adminMsg(err.message,true)}});
 $('#adminSearchClear').addEventListener('click',async()=>{$('#adminSearch').value='';try{await searchAdminUsers('')}catch(err){adminMsg(err.message,true)}});
+$('#adminStats').addEventListener('click',e=>{const t=e.target.closest('[data-jump]');if(t)jumpAdmin(t.dataset.jump)});
+$('#adminStats').addEventListener('keydown',e=>{const t=e.target.closest('[data-jump]');if(t&&(e.key==='Enter'||e.key===' ')){e.preventDefault();jumpAdmin(t.dataset.jump)}});
+$('#adminShowAll').addEventListener('click',()=>{adminFilter={plan:'',status:''};renderAdminFilterBar();refreshAdmin()});
 async function loadUserDevices(uid){
   const rows=await api(`/api/admin/users/${encodeURIComponent(uid)}/devices`);
   $('#adminDevices').innerHTML=`<p class="hint">Devices for <b>${esc(uid)}</b></p>`+deviceTable(rows);
