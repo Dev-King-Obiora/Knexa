@@ -1622,7 +1622,7 @@ async def auth_refresh(request: Request):
 
 
 # ----------------------------------------------------------------------------- learning profile
-PROFILE_VERSION = 2
+PROFILE_VERSION = 3
 PROFILE_LEVELS = ["Senior secondary", "University", "Independent learner"]
 PROFILE_GROUPS = ["Science", "Arts", "Commercial"]
 PROFILE_EXAMS = ["JAMB", "WAEC", "NECO", "JUPEB", "IJMB", "SAT", "GCE", "Post-UTME"]
@@ -1672,6 +1672,11 @@ LEVEL_DEPTH = {
     "Senior secondary": "Use clear textbook explanations suited to a senior secondary learner preparing for exams.",
     "University": "Give rigorous, complete derivations and justify each step at undergraduate level.",
     "Independent learner": "Give full working with intuition and checks, at the depth of a motivated adult learner.",
+}
+GROUP_TUTOR = {
+    "Science": "Specialise in science and mathematics: define variables, show units, check orders of magnitude, and use equations or diagrams where they help.",
+    "Arts": "Specialise in arts, humanities and languages: explain with context, sources and argument structure, and use clear examples from literature, history, government or language use. Essay-style answers show a thesis and supporting points.",
+    "Commercial": "Specialise in commerce, accounting, economics and business: use proper accounting layouts (ledgers, T-accounts, journal entries), reason through economics clearly, and use business examples with amounts in naira where relevant.",
 }
 IDENTITY_TEXT = "I am Knexa AI, your personal tutor."
 IDENTITY_RE = re.compile(r"\b(who are (you|u)|who r u|what('s| is) your name|your name|who (made|created|built|developed) you|introduce yourself|what are you)\b", re.I)
@@ -1724,8 +1729,6 @@ def clean_learning_profile(p: ProfilePayload) -> dict[str, Any]:
         chosen = list(GROUP_SUBJECTS[group]["defaults"])
     if ENGLISH.lower() not in {c.lower() for c in chosen}:
         chosen.insert(0, ENGLISH)
-    if course and course.lower() not in {c.lower() for c in chosen}:
-        chosen.insert(1, course)
     if len(chosen) > 12:
         raise HTTPException(400, "Choose up to 12 subjects.")
     return {"v": PROFILE_VERSION, "name": name, "level": level, "department": group, "course": course,
@@ -1766,7 +1769,8 @@ def _learner_context(profile: Optional[dict]) -> str:
     if not _profile_valid(profile):
         return ""
     level = profile.get("level", "")
-    lines = [f"Learner level: {level}.", f"Subject group: {profile['department']}."]
+    lines = [f"Learner level: {level}.", f"Subject group: {profile['department']}.",
+             GROUP_TUTOR.get(profile["department"], "")]
     if profile.get("course"):
         lines.append(f"Course (data): {profile['course']}.")
     if profile.get("exam"):

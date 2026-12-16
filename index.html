@@ -2431,12 +2431,23 @@ function renderProfileUI(){
   if(chips)chips.innerHTML=p?p.subjects.map(s=>`<button class="chip" data-act="subj" data-t="${esc(s)}">${esc(s)}</button>`).join(''):'<p class="hint">Sign in and complete your profile to see your subjects.</p>';
   renderExplore();
 }
+/* Fixed suggestion topics per subject. Science subjects use the built-in lists above. */
+const SUBJECT_TOPICS={
+  'English Language':[['Comprehension','Reading and inference'],['Summary writing','Précis and key points'],['Lexis and structure','Vocabulary and grammar'],['Essay writing','Argument and expression']],
+  'Literature in English':[['Poetry analysis','Themes and imagery'],['Drama','Characters and conflict'],['Prose','Narrative and character'],['Figures of speech','Metaphor, simile, irony']],
+  'Government':[['Democracy and elections','Electoral systems'],['Arms of government','Executive, legislature, judiciary'],['The constitution','Rights and duties'],['International organisations','UN, AU, ECOWAS']],
+  'History':[['Colonial Nigeria','Colonial rule and its effects'],['Independence movements','Nationalism and the road to freedom'],['World wars','Causes and impact'],['Trade and empires','Trade routes and empires']],
+  'Economics':[['Demand and supply','Market price and equilibrium'],['Elasticity','Price and income responsiveness'],['National income','GDP and the circular flow'],['Inflation','Causes and control']],
+  'Commerce':[['Trade and aids to trade','Banking, transport, insurance'],['Banking services','Accounts and loans'],['Insurance','Principles and types'],['Retail and wholesale','Channels of distribution']],
+  'Financial Accounting':[['Double entry','Debit and credit rules'],['Final accounts','Trading, profit and loss, balance sheet'],['Depreciation','Methods and entries'],['Bank reconciliation','Matching the bank statement']],
+  'Business Studies':[['Forms of business','Sole trader, partnership, company'],['Marketing mix','Product, price, place, promotion'],['Human resources','Recruitment and training'],['Business finance','Sources of capital']],
+};
 function renderExplore(){
   const box=$('#exploreSubjects');if(!box)return;
   const p=currentProfile();
   if(!p){box.innerHTML='<p class="hint">Sign in and complete your profile to see your subjects.</p>';return}
   box.innerHTML=p.subjects.map(sub=>{
-    const preset=sub==='Mathematics'?T.m:sub==='Physics'?T.p:sub==='Chemistry'?T.c:null;
+    const preset=sub==='Mathematics'?T.m:sub==='Physics'?T.p:sub==='Chemistry'?T.c:SUBJECT_TOPICS[sub]?SUBJECT_TOPICS[sub].map(([n,d])=>[n,d,'']):null;
     const body=preset?`<div class="tgrid">${preset.map(([n,d])=>`<button class="tcard" data-act="topic-card" data-t="${esc(n)}"><div class="sym">${esc(initials(n))}</div><b>${esc(n)}</b><span class="d">${esc(d)}</span></button>`).join('')}</div>`
       :`<button class="btn sm" type="button" data-act="topic-card" data-t="${esc(sub)}">Practise ${esc(sub)} →</button>`;
     return `<div class="ex-sec"><div class="label">${esc(sub)}</div>${body}</div>`;
