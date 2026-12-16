@@ -687,6 +687,7 @@ body.drawer-open{overflow:hidden}
 </header>
 
 <main class="page">
+<div id="proNotice" class="notice success mt" hidden><span id="proNoticeText"></span> <button class="btn sm ghost" id="proNoticeClose" type="button">Close</button></div>
 
 <!-- SOLVE -->
 <section class="view dash" data-view="dashboard" id="view-dashboard" hidden>
@@ -1052,7 +1053,7 @@ body.drawer-open{overflow:hidden}
         <div class="row between wrap">
           <div><div class="lbl2">Signed in as</div><strong id="accountEmail"></strong>
             <p class="hint" id="planLabel" style="margin:4px 0 0"></p>
-            <p class="hint" id="accountIds" style="margin:2px 0 0"></p></div>
+            <p class="hint" id="accountIds" style="margin:2px 0 0"></p><button class="btn sm ghost mt2" id="copyAccountId" type="button" hidden>Copy Knexa ID</button></div>
           <span class="badge plan" id="planBadge">FREE</span>
         </div>
         <div class="row mt wrap">
@@ -1782,12 +1783,13 @@ function authModeSet(mode){
 function showCredentials(d){
   $('#accountMsg').innerHTML=`<div class="notice success mt">
     <b>Your Knexa account is ready.</b>
-    <p style="margin:10px 0 0"><b>Knexa ID</b><br><code>${esc(d.knexa_id)}</code></p>
+    <p style="margin:10px 0 0"><b>Knexa ID</b><br><code>${esc(d.knexa_id)}</code> <button class="btn sm" id="copyKnexaId" type="button">Copy Knexa ID</button></p>
     <p style="margin:8px 0 0"><b>Access code</b><br><code>${esc(d.access_code)}</code></p>
     <p style="margin:8px 0 0"><b>Private recovery code</b><br><code>${esc(d.recovery_code)}</code></p>
     <p style="margin:10px 0 0"><b>Important:</b> save all three in a password manager or a secure offline place. The recovery code is shown only once, and Knexa cannot retrieve it for you.</p>
     <button class="btn mt2" id="copyKnexaCredentials" type="button">Copy credentials</button></div>`;
   $('#copyKnexaCredentials').addEventListener('click',()=>copyCredentials(d));
+  $('#copyKnexaId').addEventListener('click',e=>copyText(d.knexa_id,e.currentTarget));
 }
 function copyCredentials(d){
   const value=`Knexa ID: ${d.knexa_id}\nAccess code: ${d.access_code}\nPrivate recovery code: ${d.recovery_code}`;
@@ -1901,15 +1903,37 @@ $('#premPayBtn').addEventListener('click',async()=>{
   }catch(e){premMsg(e.message,true);updateCheckout()}
 });
 
+let proNoticeClosed=false;
+async function copyText(text,btn){
+  let ok=false;
+  try{await navigator.clipboard.writeText(text);ok=true}
+  catch{
+    const ta=document.createElement('textarea');ta.value=text;ta.setAttribute('readonly','');ta.style.position='fixed';ta.style.opacity='0';
+    document.body.appendChild(ta);ta.select();try{ok=document.execCommand('copy')}catch{}ta.remove();
+  }
+  if(btn){const old=btn.textContent;btn.textContent=ok?'Copied':'Copy failed';setTimeout(()=>{btn.textContent=old},1800)}
+  return ok;
+}
+function renderAccountExtras(){
+  const n=accountData?.pro_notice,box=$('#proNotice');
+  if(box){$('#proNoticeText').textContent=n?n.message:'';box.hidden=!n||proNoticeClosed}
+  const cb=$('#copyAccountId');
+  if(cb){cb.hidden=!accountData?.knexa_id;cb.onclick=()=>copyText(accountData?.knexa_id||'',cb)}
+  if(accountData?.knexa_id)store.set('km_knexa_id',accountData.knexa_id);
+}
+$('#proNoticeClose').addEventListener('click',()=>{proNoticeClosed=true;$('#proNotice').hidden=true});
 async function refreshAccount(){
   if(!token()){
     accountData=null;
+    const rememberedId=store.get('km_knexa_id');if(rememberedId&&!$('#authKnexaId').value)$('#authKnexaId').value=rememberedId;
+    if($('#proNotice'))$('#proNotice').hidden=true;
     $('#authForms').hidden=false;$('#signedPanel').hidden=true;
     $('#accountStatus').textContent='Create a Knexa ID automatically, or sign in with your existing one.';
     $('#adminNav').hidden=true;$('#premHistory').innerHTML='<p class="hint">Sign in to see your payments.</p>';$('#paymentHistory').innerHTML='Sign in to see your payment history.';syncDrawer();renderPremium();return;
   }
   try{
     accountData=await api('/api/me',{quiet:true});
+    renderAccountExtras();
     $('#accountName').textContent=accountData.username?`Username: ${accountData.username}`:'Not set yet';
     $('#usernameInput').value=accountData.username||'';
     if(accountData.receipt_email&&!$('#premEmail').value)$('#premEmail').value=accountData.receipt_email;

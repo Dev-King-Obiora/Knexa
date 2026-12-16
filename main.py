@@ -1351,6 +1351,18 @@ def _plan(user: dict) -> str:
     return "pro" if float(user.get("subscription_expires_at") or 0) > time.time() else "free"
 
 
+PRO_NOTICE_SECONDS = 10 * 60
+
+
+def _pro_notice(user: dict) -> Optional[dict]:
+    """A Pro grant notice that is shown on every visit for 10 minutes after the grant, then stops."""
+    granted_at = float(user.get("pro_notice_at") or 0)
+    if not granted_at or time.time() >= granted_at + PRO_NOTICE_SECONDS:
+        return None
+    return {"message": user.get("pro_notice_text") or "You have been granted Pro by admin.",
+            "until": _utc_iso(granted_at + PRO_NOTICE_SECONDS)}
+
+
 async def _profile(user: dict) -> dict:
     await _load_settings(force=True)
     active = _plan(user) == "pro"
@@ -1364,6 +1376,7 @@ async def _profile(user: dict) -> dict:
     return {"user_id": user["knexa_id"], "knexa_id": user["knexa_id"], "plan": "pro" if active else "free",
             "username": user.get("username") or None, "needs_username": not user.get("username"),
             "receipt_email": user.get("receipt_email") or None,
+            "pro_notice": _pro_notice(user),
             "subscription": sub, "is_admin": bool(OWNER_KNEXA_ID and user["knexa_id"] == OWNER_KNEXA_ID),
             "limits": dict(FREE_LIMITS),
             "expiry_notice": (f"Your Pro access expires in {days_left} day(s). Renew to keep Pro access."
@@ -1952,7 +1965,8 @@ async def admin_grant_subscription(payload: UserRef, request: Request):
     sub_id = "KSUB-ADMIN-" + secrets.token_hex(6).upper()
     outcome = await _patch_json(f"knexa:user:{uid}",
                                 {"subscription_id": sub_id, "subscription_starts_at": start,
-                                 "subscription_expires_at": finish, "subscription_source": "admin"},
+                                 "subscription_expires_at": finish, "subscription_source": "admin",
+                                 "pro_notice_at": now, "pro_notice_text": "You have been granted Pro by admin."},
                                 {"subscription_expires_at": old_expiry})
     if outcome != "OK":
         raise HTTPException(409, "This account changed while granting access. Please try again.")
