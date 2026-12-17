@@ -226,6 +226,7 @@ textarea{min-height:156px;resize:vertical;line-height:1.6}
 .tcard .d{font-size:12.5px;color:var(--muted)}
 .sym{width:40px;height:40px;border-radius:13px;display:grid;place-items:center;background:var(--gold-soft);color:var(--gold);font-family:var(--serif);font-weight:600;font-size:19px;transition:transform .3s var(--ease)}
 .tcard:hover .sym{transform:scale(1.08) rotate(-4deg)}
+.sym .ic{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .ctrl{display:grid;grid-template-columns:1fr 170px auto;gap:10px}
 
 /* ---------- CBT setup ---------- */
@@ -739,6 +740,18 @@ body.drawer-open{overflow:hidden}
 <symbol id="i-about" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></symbol>
 <symbol id="i-camera" viewBox="0 0 24 24"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></symbol>
 <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+<symbol id="i-pen" viewBox="0 0 24 24"><path d="M4 20l4-1 11-11-3-3L5 16l-1 4zM14 6l3 3"/></symbol>
+<symbol id="i-book" viewBox="0 0 24 24"><path d="M4 4h6a2 2 0 012 2v14a2 2 0 00-2-2H4zM20 4h-6a2 2 0 00-2 2v14a2 2 0 012-2h6z"/></symbol>
+<symbol id="i-landmark" viewBox="0 0 24 24"><path d="M3 10l9-6 9 6M5 10v8M9 10v8M15 10v8M19 10v8M3 20h18"/></symbol>
+<symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 010 18M12 3a14 14 0 000 18"/></symbol>
+<symbol id="i-heart" viewBox="0 0 24 24"><path d="M12 20s-7-4.4-7-10a4 4 0 017-2.6A4 4 0 0119 10c0 5.6-7 10-7 10z"/></symbol>
+<symbol id="i-calc" viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h8M8 12h2M14 12h2M8 16h2M14 16h2"/></symbol>
+<symbol id="i-atom" viewBox="0 0 24 24"><circle cx="12" cy="12" r="2"/><ellipse cx="12" cy="12" rx="9" ry="4"/><ellipse cx="12" cy="12" rx="9" ry="4" transform="rotate(60 12 12)"/><ellipse cx="12" cy="12" rx="9" ry="4" transform="rotate(-60 12 12)"/></symbol>
+<symbol id="i-flask" viewBox="0 0 24 24"><path d="M9 3h6M10 3v6l-5 9a2 2 0 002 3h10a2 2 0 002-3l-5-9V3"/></symbol>
+<symbol id="i-leaf" viewBox="0 0 24 24"><path d="M5 19c0-8 5-13 14-14 0 9-5 14-14 14zM5 19l7-7"/></symbol>
+<symbol id="i-chart" viewBox="0 0 24 24"><path d="M4 20V4M4 20h16M8 16v-4M12 16V8M16 16v-6"/></symbol>
+<symbol id="i-coins" viewBox="0 0 24 24"><circle cx="9" cy="9" r="6"/><path d="M15 9a6 6 0 11-6 6"/></symbol>
+<symbol id="i-briefcase" viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5h6v2M3 12h18"/></symbol>
 <symbol id="i-image" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></symbol>
 <symbol id="i-moon" viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></symbol>
 <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></symbol>
@@ -861,12 +874,7 @@ body.drawer-open{overflow:hidden}
       </select>
       <div class="row between mt"><button class="btn ghost" data-act="clear">Clear</button><button class="btn primary" id="solveBtn" data-act="solve">Solve question</button></div>
       <div id="solveError"></div>
-      <div class="mt"><div class="label">Try a sample</div><div class="chips">
-        <button class="chip" data-act="sample" data-q="Solve 3x + 7 = 22 and verify the answer.">Linear equation</button>
-        <button class="chip" data-act="sample" data-q="A car travels 150 km in 2.5 hours. Calculate its average speed.">Average speed</button>
-        <button class="chip" data-act="sample" data-q="Explain the difference between ionic and covalent bonding with examples.">Bonding</button>
-        <button class="chip" data-act="sample" data-q="Differentiate y = 3x^2 + 4x - 5 with respect to x.">Differentiation</button>
-      </div></div>
+      <div class="mt"><div class="label">Try a sample</div><div class="chips" id="sampleChips"></div></div>
     </div>
 
     <div class="card solcard" id="solCard">
@@ -1600,7 +1608,9 @@ const T={
   p:[['Mechanics','Motion, forces, energy','↗'],['Electricity','Circuits and current','Ω'],['Waves','Frequency and wavelength','〰'],['Optics','Lenses and reflection','◉'],['Thermodynamics','Heat and energy','T'],['Magnetism','Fields and induction','B']],
   c:[['Organic chemistry','Hydrocarbons, groups','C'],['Chemical bonding','Ionic, covalent, metallic','⚛'],['Acids and bases','pH and salts','pH'],['Stoichiometry','Moles and equations','mol'],['Electrochemistry','Redox and cells','e⁻']]
 };
-const tg=(id,a)=>{$(id).innerHTML=a.map(([n,d,s])=>`<button class="tcard" data-act="topic-card" data-t="${esc(n)}"><div class="sym">${esc(n.split(/\s+/).map(w=>w[0]).join("").slice(0,2).toUpperCase())}</div><b>${esc(n)}</b><span class="d">${esc(d)}</span></button>`).join('')};
+const SUBJ_ICON={'English Language':'pen','Literature in English':'book','Government':'landmark','History':'globe','Christian Religious Studies':'heart','Mathematics':'calc','Physics':'atom','Chemistry':'flask','Biology':'leaf','Economics':'chart','Commerce':'coins','Financial Accounting':'calc','Business Studies':'briefcase'};
+const subjIcon=s=>`<svg class="ic" aria-hidden="true"><use href="#i-${SUBJ_ICON[s]||'book'}"/></svg>`;
+const tg=(id,a)=>{$(id).innerHTML=a.map(([n,d,s])=>`<button class="tcard" data-act="topic-card" data-t="${esc(n)}"><div class="sym">${subjIcon('')}</div><b>${esc(n)}</b><span class="d">${esc(d)}</span></button>`).join('')};
 
 async function genTopic(){
   const topic=$('#customTopic').value.trim();
@@ -2341,7 +2351,7 @@ function profileFormHTML(prefix,p){
   const o=profileOpts,lvl=p?.level||'',grp=p?.department||'',ex=p?.exam||'';
   const levels=o.levels.map(l=>`<label class="pick"><input type="radio" name="${prefix}level" value="${esc(l)}" ${l===lvl?'checked':''}><span class="pick-t">${esc(l)}</span><span class="pick-d">${esc(LEVEL_INFO[l]||'')}</span></label>`).join('');
   const groups=o.groups.map(g=>`<label class="pick"><input type="radio" name="${prefix}dept" value="${esc(g)}" ${g===grp?'checked':''}><span class="pick-t">${esc(g)}</span><span class="pick-d">${esc(GROUP_INFO[g]||'')}</span></label>`).join('');
-  const exams=o.exams.map(x=>`<option value="${esc(x)}" ${x===ex?'selected':''}>${esc(x)}</option>`).join('');
+  const exams=o.exams.map(x=>`<option value="${esc(x)}" ${x===ex?'selected':''}>${x==='None'?'None (not preparing for an exam)':esc(x)}</option>`).join('');
   return `<form id="${prefix}form" class="pf" novalidate>
     <div class="pf-step"><label class="lbl2" for="${prefix}name">Full name</label>
       <input id="${prefix}name" class="field" maxlength="60" autocomplete="name" value="${esc(p?.name||'')}" placeholder="Your full name"></div>
@@ -2355,7 +2365,7 @@ function profileFormHTML(prefix,p){
     <div class="pf-step" data-step="group" ${lvl?'':'hidden'}><div class="lbl2">Subject group</div><div class="pf-grid pf-3">${groups}</div></div>
     <div class="pf-step" data-step="exam" ${grp?'':'hidden'}>
       <label class="lbl2" for="${prefix}exam">Exam target</label>
-      <select id="${prefix}exam" class="field"><option value="">Choose an exam</option>${exams}</select>
+      <select id="${prefix}exam" class="field">${exams}</select>
     </div>
     <div class="pf-step" data-step="subjects" ${(grp&&ex)?'':'hidden'}>
       <div class="lbl2">Your subjects</div>
@@ -2459,8 +2469,20 @@ async function mountProfileSettings(force){
   }catch(err){box.innerHTML=`<p class="notice error">${esc(err.message)}</p>`}
 }
 /* Per-student layout: colours, hidden internal selectors, practice topics and CBT subjects follow the profile */
+const SAMPLES={
+  Science:[["Linear equation","Solve 3x + 7 = 22 and verify the answer."],["Average speed","A car travels 150 km in 2.5 hours. Calculate its average speed."],["Bonding","Explain the difference between ionic and covalent bonding with examples."],["Differentiation","Differentiate y = 3x^2 + 4x - 5 with respect to x."]],
+  Arts:[["Figures of speech","Identify the figure of speech in: The wind whispered through the trees."],["Democracy","Explain the meaning of democracy and give two features of it in plain language."],["Summarise a passage","Summarise the main idea of a short passage in three simple sentences."],["Causes of WWI","Give the main causes of the First World War in simple points."]],
+  Commercial:[["Demand and supply","Explain how demand and supply set the price of a product, with an example."],["Accounting equation","Explain the accounting equation and give a simple example of a business transaction."],["Sources of finance","List the main sources of finance for a small business and explain one of them."],["Functions of money","Explain the functions of money in an economy."]]
+};
+function renderSamples(){
+  const box=$('#sampleChips');if(!box)return;
+  const p=currentProfile();
+  const list=SAMPLES[p&&p.department]||SAMPLES.Science;
+  box.innerHTML=list.map(([label,q])=>`<button class="chip" data-act="sample" data-q="${esc(q)}">${esc(label)}</button>`).join('');
+}
 function renderProfileUI(){
   const p=currentProfile();
+  renderSamples();
   if(p)document.documentElement.dataset.stream=streamKey(p);else delete document.documentElement.dataset.stream;
   for(const [lbl,sel] of [['label[for=level]','#level'],['label[for=examLevel]','#examLevel']]){
     const l=document.querySelector(lbl),s=$(sel);if(l)l.hidden=!!p;if(s)s.hidden=!!p;
@@ -2486,7 +2508,7 @@ function renderExplore(){
   if(!p){box.innerHTML='<p class="hint">Sign in and complete your profile to see your subjects.</p>';return}
   box.innerHTML=p.subjects.map(sub=>{
     const preset=sub==='Mathematics'?T.m:sub==='Physics'?T.p:sub==='Chemistry'?T.c:SUBJECT_TOPICS[sub]?SUBJECT_TOPICS[sub].map(([n,d])=>[n,d,'']):null;
-    const body=preset?`<div class="tgrid">${preset.map(([n,d])=>`<button class="tcard" data-act="topic-card" data-t="${esc(n)}"><div class="sym">${esc(initials(n))}</div><b>${esc(n)}</b><span class="d">${esc(d)}</span></button>`).join('')}</div>`
+    const body=preset?`<div class="tgrid">${preset.map(([n,d])=>`<button class="tcard" data-act="topic-card" data-t="${esc(n)}"><div class="sym">${subjIcon(sub)}</div><b>${esc(n)}</b><span class="d">${esc(d)}</span></button>`).join('')}</div>`
       :`<button class="btn sm" type="button" data-act="topic-card" data-t="${esc(sub)}">Practise ${esc(sub)} →</button>`;
     return `<div class="ex-sec"><div class="label">${esc(sub)}</div>${body}</div>`;
   }).join('');

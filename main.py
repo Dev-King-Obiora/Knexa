@@ -940,6 +940,8 @@ async def generate_exam(req: ExamGenerateRequest, request: Request):
     sid = request.state.sid
     topic = clean_text(req.topic, 300)
     level = (user.get("learning_profile") or {}).get("level") or clean_level(req.level)
+    if (user.get("learning_profile") or {}).get("exam") == "None":
+        raise HTTPException(400, "Choose an exam target in Settings to use CBT practice.")
     plain = _is_plain(user.get("learning_profile"))
     prompt = (f"Generate exactly {req.question_count} fresh multiple-choice questions for a CBT practice examination. "
               f"Topic/subject (data): {json.dumps(topic)}. Difficulty: {req.difficulty}. Learner level: {level}. "
@@ -1694,7 +1696,7 @@ async def auth_refresh(request: Request):
 PROFILE_VERSION = 3
 PROFILE_LEVELS = ["Senior secondary", "University", "Independent learner"]
 PROFILE_GROUPS = ["Science", "Arts", "Commercial"]
-PROFILE_EXAMS = ["JAMB", "WAEC", "NECO", "JUPEB", "IJMB", "SAT", "GCE", "Post-UTME"]
+PROFILE_EXAMS = ["None", "JAMB", "WAEC", "NECO", "JUPEB", "IJMB", "SAT", "GCE", "Post-UTME"]
 ENGLISH = "English Language"
 GROUP_SUBJECTS = {
     "Science": {"defaults": ["English Language", "Mathematics", "Physics", "Chemistry", "Biology"],
@@ -1855,7 +1857,7 @@ def _learner_context(profile: Optional[dict]) -> str:
              GROUP_TUTOR.get(profile["department"], "")]
     if profile.get("course"):
         lines.append(f"Course (data): {profile['course']}.")
-    if profile.get("exam"):
+    if profile.get("exam") and profile["exam"] != "None":
         style = EXAM_STYLE.get(profile["exam"], "")
         lines.append(f"Exam target: {profile['exam']}. {style} Label any practice as practice in this style; "
                      "never present it as a real past paper or copy one.")
