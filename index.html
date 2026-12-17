@@ -1020,6 +1020,7 @@ body.drawer-open{overflow:hidden}
     <div class="card"><div class="sym">03</div><h3 class="mt2">Instant CBT marking</h3><p>See your score, topic breakdown, strengths, focus areas and explanations at once.</p></div>
   </div>
   <div class="card pad mt"><h3>A tutor</h3><p class="muted" style="margin:0">Use Knexa AI as a personal tutor: ask why a step works, request a simpler explanation, and practise until the method feels natural.</p></div>
+  <div class="card pad mt" id="privacyNote"><h3>Sign-up security check</h3><p class="muted" style="margin:0">New accounts are protected by Cloudflare Turnstile, an invisible check with no visible challenge. Cloudflare processes limited technical data for this check. See the <a href="https://cloudflare.com/turnstile-privacy-policy/" target="_blank" rel="noopener noreferrer">Turnstile Privacy Addendum</a>.</p></div>
   <div class="card pad mt" id="pwaInstallCard">
     <div class="row between wrap"><div><p class="eyebrow">Your learning space</p><h2>Install Knexa AI</h2><p class="lead" style="font-size:14px;margin-top:6px">Add Knexa to your device for a focused, app-like experience from your home screen or desktop.</p></div><button class="btn primary" id="installBtn" type="button">Install Knexa</button></div>
     <p class="hint mt2" id="installStatus" aria-live="polite">Installation options will appear here based on your browser.</p>
@@ -1135,7 +1136,7 @@ body.drawer-open{overflow:hidden}
         <div id="createFields" hidden><p class="hint">Knexa creates your unique ID, access code and private recovery code automatically. Save them securely when they appear.</p></div>
         <button class="btn primary block mt" id="authSubmit" type="submit">Sign in</button>
         <button class="btn ghost block mt2" id="showRecovery" type="button">Recover account or reset access code</button>
-        <div id="tsBox" class="mt" hidden></div>
+        <div id="tsBox" aria-hidden="true" style="position:absolute;width:0;height:0;overflow:hidden"></div>
       </form>
       <form id="recoveryForm" class="mt" hidden>
         <h3>Secure account recovery</h3>
@@ -2119,8 +2120,7 @@ $('#authForm').addEventListener('submit',async e=>{
   if(sbtn){sbtn.disabled=true;sbtn.textContent=authMode==='signup'?'Creating your Knexa ID…':'Signing you in…'}
   try{
     if(authMode==='signup'){
-      const tsToken=(TS_SITE&&window.turnstile&&tsWidget!==null)?window.turnstile.getResponse(tsWidget):'';
-      if(TS_SITE&&!tsToken)throw new Error('Please complete the security check first.');
+      const tsToken=TS_SITE?await getTurnstileToken():'';
       let d;
       try{d=await api('/api/auth/create',{method:'POST',body:{turnstile_token:tsToken}})}
       catch(err){if(TS_SITE&&tsWidget!==null)window.turnstile.reset(tsWidget);throw err}
@@ -2296,17 +2296,26 @@ setTheme(document.documentElement.dataset.theme==='dark'?'dark':'light');
 const EMAIL_RE=/^[a-z0-9._%+\-]+@[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?)*\.[a-z]{2,24}$/;
 const emailOK=v=>{const x=String(v||'').trim().toLowerCase();return x.length>=3&&x.length<=254&&!x.includes('..')&&EMAIL_RE.test(x)};
 let TS_SITE='',tsWidget=null;
-function syncTsBox(){const box=$('#tsBox');if(box)box.hidden=!TS_SITE||authMode!=='signup'}
+function syncTsBox(){/* invisible widget: nothing to show or hide */}
 function mountTurnstile(){
   let tries=0;
   const tick=()=>{
     if(window.turnstile&&$('#tsBox')){
-      if(tsWidget===null)tsWidget=window.turnstile.render('#tsBox',{sitekey:TS_SITE,theme:'auto'});
+      if(tsWidget===null)tsWidget=window.turnstile.render('#tsBox',{sitekey:TS_SITE,size:'invisible',callback:t=>{if(tsPending){tsPending.res(t);tsPending=null}},'error-callback':()=>{if(tsPending){tsPending.rej(new Error('The security check could not finish. Please try again.'));tsPending=null}}});
       syncTsBox();return;
     }
     if(++tries<100)setTimeout(tick,150);
   };
   tick();
+}
+let tsPending=null;
+function getTurnstileToken(){
+  return new Promise((res,rej)=>{
+    if(!window.turnstile||tsWidget===null){rej(new Error('The security check is still loading. Please try again in a moment.'));return}
+    const timer=setTimeout(()=>{if(tsPending){tsPending.rej(new Error('The security check timed out. Please try again.'));tsPending=null}},20000);
+    tsPending={res:t=>{clearTimeout(timer);res(t)},rej:e=>{clearTimeout(timer);rej(e)}};
+    try{window.turnstile.execute(tsWidget)}catch(err){clearTimeout(timer);tsPending=null;rej(err)}
+  });
 }
 async function initConfig(){
   try{const c=await api('/api/config',{quiet:true});TS_SITE=c.turnstile_site_key||''}catch{TS_SITE=''}

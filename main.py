@@ -1237,7 +1237,7 @@ def _new_recovery_code() -> str:
 
 def _token_for(user_id: str, credential_version: int = 0, device_id: str = "") -> str:
     payload = {"sub": user_id, "cv": int(credential_version), "dev": device_id or "", "iat": int(time.time()),
-               "exp": int(time.time()) + 60 * 60 * 24 * 30}
+               "exp": int(time.time()) + 60 * 60 * 24 * 7}
     body = base64.urlsafe_b64encode(json.dumps(payload, separators=(",", ":")).encode()).decode().rstrip("=")
     sig = hmac.new(TOKEN_KEY, body.encode(), hashlib.sha256).digest()
     return body + "." + base64.urlsafe_b64encode(sig).decode().rstrip("=")
@@ -1655,7 +1655,7 @@ async def auth_login(payload: LoginPayload, request: Request):
     await _redis("DEL", key)
     device_id = await _create_device(knexa_id, request)
     return {"access_token": _token_for(knexa_id, int(user.get("credential_version", 0)), device_id),
-            "token_type": "bearer", "expires_in": 2592000}
+            "token_type": "bearer", "expires_in": 604800}
 
 
 @app.post("/api/auth/recover")
@@ -1687,7 +1687,7 @@ async def auth_recover(payload: RecoverPayload, request: Request):
 async def auth_refresh(request: Request):
     user = await _auth_user(request)
     return {"access_token": _token_for(user["knexa_id"], int(user.get("credential_version", 0)), request.state.device_id),
-            "token_type": "bearer", "expires_in": 2592000}
+            "token_type": "bearer", "expires_in": 604800}
 
 
 # ----------------------------------------------------------------------------- learning profile
