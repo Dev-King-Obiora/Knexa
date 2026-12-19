@@ -922,6 +922,10 @@ body.drawer-open{overflow:hidden}
         <label class="label mt" for="examTopic">Or describe it</label>
         <textarea id="examTopic" rows="2" maxlength="300"></textarea>
       </div>
+      <div class="block-s" id="examTargetBlock" hidden><h3>Practise for</h3>
+        <label class="label" for="examTarget">Exam style for this session</label>
+        <select id="examTarget" class="field"><option value="General">General (no exam style)</option><option>JAMB</option><option>WAEC</option><option>NECO</option><option>JUPEB</option><option>IJMB</option><option>SAT</option><option>GCE</option><option>Post-UTME</option></select>
+      </div>
       <div class="block-s"><h3>2. Questions, time and difficulty</h3>
         <div class="row wrap mt">
           <div><label class="label" for="examCount">Number of questions</label><input id="examCount" class="field" type="number" min="5" max="50" step="1" value="20" inputmode="numeric" aria-describedby="examCountHelp"><small id="examCountHelp" class="hint">Any number from 5 to 50.</small></div>
@@ -1141,9 +1145,9 @@ body.drawer-open{overflow:hidden}
       <form id="authForm" class="mt">
         <div id="loginFields">
           <label class="label" for="authKnexaId">Knexa ID</label>
-          <input id="authKnexaId" class="field" required autocomplete="username" maxlength="32" placeholder="KNX-ABCD-2345">
+          <input id="authKnexaId" name="username" class="field" required autocomplete="username" maxlength="32" placeholder="KNX-ABCD-2345">
           <label class="label mt" for="authAccessCode">Private access code</label>
-          <input id="authAccessCode" type="password" class="field" required minlength="8" autocomplete="current-password">
+          <input id="authAccessCode" name="password" type="password" class="field" required minlength="8" autocomplete="current-password">
         </div>
         <div id="createFields" hidden><p class="hint">Knexa creates your unique ID, access code and private recovery code automatically. Save them securely when they appear.</p></div>
         <button class="btn primary block mt" id="authSubmit" type="submit">Sign in</button>
@@ -1642,7 +1646,6 @@ sumUpdate();
 
 async function startExam(){
   if(S.examBusy)return;
-  if((currentProfile()||{}).exam==='None'){notice($('#examErr'),'Choose an exam target in Settings to use CBT practice.');return}
   const topic=$('#examTopic').value.trim();
   if(!topic){notice($('#examErr'),'Choose a subject or describe what you want to practise.');return}
   const count=Number($('#examCount').value);
@@ -1651,7 +1654,7 @@ async function startExam(){
   S.examBusy=true;$('#startBtn').disabled=true;
   busyBox($('#examErr'),`Building and checking your ${count} questions. The timer has not started yet…`);
   try{
-    const ex=await api('/api/exam/generate',{method:'POST',body:{topic,difficulty:$('#examDiff').value,duration_minutes:mins,question_count:count,level:$('#examLevel').value}});
+    const ex=await api('/api/exam/generate',{method:'POST',body:{topic,exam_target:(($('#examTarget')||{}).value)||'',difficulty:$('#examDiff').value,duration_minutes:mins,question_count:count,level:$('#examLevel').value}});
     const st=await api(`/api/exam/${ex.exam_id}/start`,{method:'POST',body:{}});
     notice($('#examErr'),'');loadExam(st);
   }catch(e){notice($('#examErr'),e.message)}
@@ -1929,8 +1932,10 @@ function showCredentials(d){
     <p style="margin:8px 0 0"><b>Access code</b><br><code>${esc(d.access_code)}</code></p>
     <p style="margin:8px 0 0"><b>Private recovery code</b><br><code>${esc(d.recovery_code)}</code></p>
     <p style="margin:10px 0 0"><b>Important:</b> save all three in a password manager or a secure offline place. The recovery code is shown only once, and Knexa cannot retrieve it for you.</p>
-    <button class="btn mt2" id="copyKnexaCredentials" type="button">Copy credentials</button></div>`;
+    <button class="btn mt2" id="copyKnexaCredentials" type="button">Copy credentials</button>
+    <button class="btn primary block mt2" id="credContinue" type="button">Saved them. Continue</button></div>`;
   $('#copyKnexaCredentials').addEventListener('click',()=>copyCredentials(d));
+  $('#credContinue').addEventListener('click',()=>{const dlg=$('#accountDlg');if(dlg&&dlg.open)dlg.close();toast('Welcome to Knexa.')});
   $('#copyKnexaId').addEventListener('click',e=>copyText(d.knexa_id,e.currentTarget));
 }
 function copyCredentials(d){
@@ -2140,7 +2145,7 @@ $('#authForm').addEventListener('submit',async e=>{
       try{d=await api('/api/auth/create',{method:'POST',body:{turnstile_token:tsToken}})}
       catch(err){if(TS_SITE&&tsWidget!==null)window.turnstile.reset(tsWidget);throw err}
       setToken(d.access_token);
-      await refreshAccount();showCredentials(d);
+      await refreshAccount();showCredentials(d);$('#authForm').hidden=true;
     }else{
       const d=await api('/api/auth/login',{method:'POST',body:{knexa_id:$('#authKnexaId').value.trim(),access_code:$('#authAccessCode').value}});
       setToken(d.access_token);await refreshAccount();accountMsg('Welcome back. Your Knexa account is ready.');
@@ -2496,8 +2501,9 @@ function renderProfileUI(){
   const chips=$('#subjChips');
   if(chips)chips.innerHTML=p?p.subjects.map(s=>`<button class="chip" data-act="subj" data-t="${esc(s)}">${subjIcon(s)}${esc(s)}</button>`).join(''):'<p class="hint">Sign in and complete your profile to see your subjects.</p>';
   const noExam=!!(p&&p.exam==='None');
-  const nn=$('#noExamNotice');if(nn)nn.hidden=!noExam;
-  const sb=$('#startBtn');if(sb)sb.disabled=noExam;
+  const tb=$('#examTargetBlock');if(tb)tb.hidden=!noExam;
+  const nn=$('#noExamNotice');if(nn)nn.hidden=true;
+  const sb=$('#startBtn');if(sb)sb.disabled=false;
   renderExplore();
 }
 /* Fixed suggestion topics per subject. Science subjects use the built-in lists above. */

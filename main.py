@@ -360,6 +360,7 @@ class ExamGenerateRequest(BaseModel):
     duration_minutes: int = Field(ge=1, le=180)
     question_count: int = Field(default=20, ge=5, le=50)
     level: str = Field(default="Secondary school", max_length=80)
+    exam_target: str = Field(default="", max_length=20)
 
 
 class AnswerRequest(BaseModel):
@@ -938,18 +939,18 @@ def public_exam(ex: dict[str, Any]) -> dict[str, Any]:
 async def generate_exam(req: ExamGenerateRequest, request: Request):
     user = await _auth_user(request)
     _require_profile(user)
-    if (user.get("learning_profile") or {}).get("exam") == "None":
-        raise HTTPException(400, "Choose an exam target in Settings to use CBT practice.")
     user = await _require_ai(request, "cbt", heavy=True)
     sid = request.state.sid
     topic = clean_text(req.topic, 300)
     level = (user.get("learning_profile") or {}).get("level") or clean_level(req.level)
-    if (user.get("learning_profile") or {}).get("exam") == "None":
-        raise HTTPException(400, "Choose an exam target in Settings to use CBT practice.")
+    prof = dict(user.get("learning_profile") or {})
+    if prof.get("exam") == "None":
+        chosen = req.exam_target.strip()
+        prof["exam"] = chosen if chosen in PROFILE_EXAMS and chosen != "None" else "General"
     plain = _is_plain(user.get("learning_profile"))
     prompt = (f"Generate exactly {req.question_count} fresh multiple-choice questions for a CBT practice examination. "
               f"Topic/subject (data): {json.dumps(topic)}. Difficulty: {req.difficulty}. Learner level: {level}. "
-              f"{_learner_context(user.get('learning_profile'))} "
+              f"{_learner_context(prof)} "
               f"Duration: {req.duration_minutes} minutes. Each item must be on-topic and unambiguous, with exactly four "
               "distinct options keyed A, B, C, D, one correct_answer letter, a concise explanation, topic, difficulty, "
               f"and an optional pitfall chosen from: {', '.join(PITFALLS)}. Do not use 'all/none of the above' options. "
@@ -1861,7 +1862,7 @@ def _learner_context(profile: Optional[dict]) -> str:
              GROUP_TUTOR.get(profile["department"], "")]
     if profile.get("course"):
         lines.append(f"Course (data): {profile['course']}.")
-    if profile.get("exam") and profile["exam"] != "None":
+    if profile.get("exam") and profile["exam"] not in ("None", "General"):
         style = EXAM_STYLE.get(profile["exam"], "")
         lines.append(f"Exam target: {profile['exam']}. {style} Label any practice as practice in this style; "
                      "never present it as a real past paper or copy one.")
