@@ -936,6 +936,10 @@ def public_exam(ex: dict[str, Any]) -> dict[str, Any]:
 
 @app.post("/api/exam/generate")
 async def generate_exam(req: ExamGenerateRequest, request: Request):
+    user = await _auth_user(request)
+    _require_profile(user)
+    if (user.get("learning_profile") or {}).get("exam") == "None":
+        raise HTTPException(400, "Choose an exam target in Settings to use CBT practice.")
     user = await _require_ai(request, "cbt", heavy=True)
     sid = request.state.sid
     topic = clean_text(req.topic, 300)
