@@ -235,14 +235,12 @@ if _cors_origins:
 # Scripts and styles are pinned to the exact KaTeX release (path-level, not the whole CDN).
 # Scripts: nonce. Styles: 'unsafe-inline' is required because KaTeX writes inline style attributes;
 # browsers ignore 'unsafe-inline' whenever a nonce is present, so the style directive has no nonce.
-# Turnstile (bot check) is allowed only when a site key is configured.
 _KATEX = "https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/"
-_TS = "https://challenges.cloudflare.com"
 CSP = ("default-src 'none'; "
-       f"script-src 'self' 'nonce-{{nonce}}' {_KATEX}{' ' + _TS if TURNSTILE_SITE_KEY else ''}; "
+       f"script-src 'self' 'nonce-{{nonce}}' {_KATEX}; "
        f"style-src 'self' 'unsafe-inline' {_KATEX}katex.min.css https://fonts.googleapis.com; "
        f"font-src {_KATEX}fonts/ https://fonts.gstatic.com data:; "
-       f"frame-src {_TS if TURNSTILE_SITE_KEY else chr(39) + 'none' + chr(39)}; "
+       "frame-src 'none'; "
        "img-src 'self' blob: data:; media-src 'self' blob:; connect-src 'self'; "
        "worker-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'; object-src 'none'")
 
@@ -252,12 +250,8 @@ def _sign(sid: str) -> str:
 
 
 def _render_index(request: Request) -> str:
-    """Fill the per-response CSP nonce and, when configured, the Turnstile loader."""
-    ts = ""
-    if TURNSTILE_SITE_KEY:
-        ts = (f'<script nonce="{request.state.nonce}" async defer '
-              'src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit"></script>')
-    return INDEX_HTML.replace("__TURNSTILE_SCRIPT__", ts).replace("__NONCE__", request.state.nonce)
+    """Fill the per-response CSP nonce."""
+    return INDEX_HTML.replace("__NONCE__", request.state.nonce)
 
 
 def _read_sid(request: Request) -> Optional[str]:
@@ -370,7 +364,7 @@ class AnswerRequest(BaseModel):
 
 
 class CreateAccountPayload(BaseModel):
-    turnstile_token: str = Field(default="", max_length=2048)
+    pass
 
 
 class LoginPayload(BaseModel):
@@ -1314,24 +1308,6 @@ def valid_email(value: str) -> bool:
     return bool(_EMAIL_RE.fullmatch(value))
 
 
-async def verify_turnstile(request: Request, token: str) -> None:
-    """Bot check for account creation. Enforced only when TURNSTILE_SECRET_KEY is configured."""
-    if not TURNSTILE_SECRET_KEY:
-        return
-    if not token or len(token) > 2048:
-        raise HTTPException(400, "Please complete the security check and try again.")
-    async with httpx.AsyncClient(timeout=10) as client:
-        response = await client.post("https://challenges.cloudflare.com/turnstile/v0/siteverify",
-                                     data={"secret": TURNSTILE_SECRET_KEY, "response": token,
-                                           "remoteip": client_ip(request)})
-    try:
-        ok = bool(response.json().get("success"))
-    except Exception:
-        ok = False
-    if not ok:
-        raise HTTPException(400, "The security check failed. Please try again.")
-
-
 # Atomic account creation: the account and its login index are claimed together.
 CREATE_ACCOUNT_LUA = r"""
 if redis.call('EXISTS', KEYS[1]) == 1 or redis.call('EXISTS', KEYS[2]) == 1 then
@@ -1641,7 +1617,6 @@ async def public_plans():
 async def auth_create(request: Request, payload: CreateAccountPayload = CreateAccountPayload()):
     await _throttle("create", request, ACCOUNTS_PER_HOUR, 3600,
                     "Too many new accounts were created from this network. Please try again later.")
-    await verify_turnstile(request, payload.turnstile_token)
     credentials = await _create_account_record()
     device_id = await _create_device(credentials["knexa_id"], request)
     return {"message": "Your Knexa account is ready. Save these credentials somewhere private; they are shown only once.",
