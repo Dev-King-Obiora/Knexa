@@ -369,6 +369,9 @@ dialog::backdrop{background:rgba(6,12,22,.6);backdrop-filter:blur(5px);animation
 @media(max-width:860px){
   .shell{display:block}
   .side{display:none}
+  .promo-tag{border:1px solid #c9a95c;background:rgba(201,169,92,.14);color:inherit;border-radius:999px;padding:6px 12px;font:600 13px system-ui,inherit;white-space:nowrap;cursor:pointer;margin-left:auto;margin-right:10px}
+  @keyframes swipeL{from{transform:translateX(40px);opacity:.4}to{transform:none;opacity:1}}
+  @keyframes swipeR{from{transform:translateX(-40px);opacity:.4}to{transform:none;opacity:1}}
   .mtop{display:flex;align-items:center;justify-content:space-between;gap:10px;position:sticky;top:0;z-index:20;padding:calc(12px + env(safe-area-inset-top)) 16px 12px;background:color-mix(in srgb,var(--surface) 88%,transparent);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
   .mtop .brand{padding:0;font-size:17px}
   .mtop .brand small{display:none}
@@ -793,6 +796,7 @@ body.drawer-open{overflow:hidden}
 <div class="main">
 <header class="mtop">
   <div class="brand"><div class="mark" aria-hidden="true"><svg><use href="#i-knexa"/></svg></div><span>Knexa AI</span></div>
+  <button class="promo-tag" id="promoTag" type="button" hidden></button>
   <button class="icon-btn" id="menuBtn" type="button" data-act="drawer-open" aria-label="Open menu" aria-expanded="false" aria-controls="drawer"><svg class="ic" aria-hidden="true"><use href="#i-menu"/></svg></button>
 </header>
 
@@ -805,7 +809,6 @@ body.drawer-open{overflow:hidden}
     <div><p class="eyebrow">Your CBT dashboard</p><h1 class="dash-title" id="dashGreeting">Welcome back!</h1></div>
     <div class="dash-me"><span class="avatar" id="dashAvatar" aria-hidden="true">K</span></div>
   </div>
-  <div id="promoMini" class="notice" hidden></div>
   <p class="dash-intro" id="dashIntro"></p>
   <div class="dash-profile" id="dashProfile" hidden></div>
   <button class="dash-tutor" type="button" data-go="solve">
@@ -1317,6 +1320,28 @@ body.drawer-open{overflow:hidden}
     </div>
 
     <div class="card pad mt">
+      <div class="row between wrap"><h3>New-user promos</h3><button class="btn sm" id="refreshPromos" type="button">Refresh</button></div>
+      <div id="adminPromos" class="tbl-wrap mt"><p class="hint">Loading promos…</p></div>
+      <form id="promoForm" class="mt" style="display:grid;gap:8px">
+        <h4>Start a new promo</h4>
+        <p class="hint">Only one promo runs at a time. People who already claimed a slot keep its price, even if you later pause or end the promo.</p>
+        <label class="label" for="promoName">Promo name</label>
+        <input id="promoName" class="field" maxlength="60" required placeholder="Exam season launch">
+        <label class="label" for="promoPlan">Plan</label>
+        <select id="promoPlan" class="field"><option value="monthly">Monthly</option><option value="quarterly">Quarterly</option><option value="half_yearly">Half-Yearly</option><option value="annual">Annual</option></select>
+        <label class="label" for="promoPrice">Promo price (₦)</label>
+        <input id="promoPrice" class="field" type="number" min="100" step="1" required>
+        <label class="label" for="promoCap">Number of slots</label>
+        <input id="promoCap" class="field" type="number" min="1" max="10000" step="1" required>
+        <label class="label" for="promoWindow">Days to pay after signing up</label>
+        <input id="promoWindow" class="field" type="number" min="1" max="60" step="1" value="7" required>
+        <label class="label" for="promoRun">Run for how many days (0 = until the slots run out)</label>
+        <input id="promoRun" class="field" type="number" min="0" max="365" step="1" value="0" required>
+        <button class="btn primary" type="submit">Start promo</button>
+      </form>
+    </div>
+
+    <div class="card pad mt">
       <h3>Grant Pro manually</h3>
       <p class="hint">Use only for a verified offline payment or a support correction. Every grant is audited.</p>
       <form id="grantForm" class="row wrap">
@@ -1439,11 +1464,13 @@ const VIEWS=['dashboard','solve','explore','cbt','about','premium'];
 let currentView=null;
 function route(){
   const v=location.hash.slice(1),n=VIEWS.includes(v)?v:'solve';
+  const dir=swipeDir;swipeDir=0;
   $$('.view').forEach(s=>{
     const show=s.dataset.view===n;
     if(show&&s.hidden){s.hidden=false;s.style.animation='none';void s.offsetWidth;s.style.animation=''}
     else s.hidden=!show;
   });
+  if(dir){const nv=document.querySelector(`.view[data-view="${n}"]`);if(nv){nv.style.animation='none';void nv.offsetWidth;nv.style.animation=`${dir>0?'swipeL':'swipeR'} .22s ease`}}
   $$('[data-go]').forEach(b=>b.dataset.go===n?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));
   // Scroll to the top only when the view changes, so in-page jumps (help, install) are not undone.
   if(n!==currentView){window.scrollTo(0,0);currentView=n}
@@ -1943,20 +1970,18 @@ function showCredentials(d){
   $('#copyKnexaId').addEventListener('click',e=>copyText(d.knexa_id,e.currentTarget));
   $('#copyAccessCode').addEventListener('click',e=>copyText(d.access_code,e.currentTarget));
 }
-// Small promo strip on the dashboard. Numbers come from the server; hidden when no spots are left or the user is on Pro.
+// Promo tag in the top bar, shown on every screen while spots are left. Numbers come from the server.
 function renderPromoMini(){
-  const el=$('#promoMini');if(!el)return;
+  const el=$('#promoTag');if(!el)return;
   if(!plansReady){loadPlans();return}
   const pr=planPromo;
   const show=!!pr&&Number(pr.left)>0&&!isPro();
   el.hidden=!show;
-  if(!show){el.innerHTML='';return}
-  const signedIn=!!token();
-  el.style.cssText='display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;font-size:14px;padding:10px 12px;margin:0 0 12px';
-  el.innerHTML=`<span><b>New user promo:</b> ${moneyNGN(pr.price_ngn)} for 1 month · ${Number(pr.left)} spots left · pay within ${Number(pr.pay_window_days)} days</span>`
-    +(signedIn?'':'<button class="btn sm primary" id="promoSignUp" type="button">Sign up now</button>');
-  const b=$('#promoSignUp');if(b)b.addEventListener('click',()=>{openAccount();authModeSet('signup')});
+  if(!show){el.textContent='';return}
+  el.textContent=`Promo ${moneyNGN(pr.price_ngn)} · ${Number(pr.left)} left`;
+  el.title='New user promo';
 }
+$('#promoTag').addEventListener('click',()=>{if(token()){go('premium')}else{openAccount();authModeSet('signup')}});
 function copyCredentials(d){
   const value=`Knexa ID: ${d.knexa_id}\nAccess code: ${d.access_code}\nPrivate recovery code: ${d.recovery_code}`;
   if(navigator.clipboard?.writeText)navigator.clipboard.writeText(value).then(()=>toast('Credentials copied. Store them securely.')).catch(()=>toast('Copy unavailable. Write these details down securely.'));
@@ -2163,6 +2188,44 @@ function switchAccount(){
 }
 $('#showLogin').addEventListener('click',()=>authModeSet('login'));
 $('#showSignup').addEventListener('click',()=>authModeSet('signup'));
+// Swipe left or right on the screen to move between the main tabs, like WhatsApp.
+let swipeDir=0;
+(function(){
+  const ORDER=['dashboard','solve','explore','cbt','about'];
+  const views=()=>[...document.querySelectorAll('.view')];
+  const current=()=>{const v=views().find(x=>!x.hidden);return v?v.dataset.view:''};
+  const host=views()[0]?.parentElement;if(!host)return;
+  const NO_SWIPE='pre, table, .tbl-wrap, input, textarea, select, [contenteditable], [data-noswipe], .katex';
+  let sx=0,sy=0,st=0,active=null,tracking=false;
+  host.addEventListener('touchstart',e=>{
+    if(e.touches.length!==1||document.querySelector('dialog[open]')||e.target.closest(NO_SWIPE)||!ORDER.includes(current())){tracking=false;return}
+    tracking=true;sx=e.touches[0].clientX;sy=e.touches[0].clientY;st=Date.now();active=views().find(x=>!x.hidden)||null;
+  },{passive:true});
+  host.addEventListener('touchmove',e=>{
+    if(!tracking||!active)return;
+    const dx=e.touches[0].clientX-sx,dy=e.touches[0].clientY-sy;
+    if(Math.abs(dy)>Math.abs(dx)){tracking=false;active.style.transform='';return}
+    active.style.transition='none';active.style.transform=`translateX(${Math.max(-140,Math.min(140,dx))}px)`;
+  },{passive:true});
+  host.addEventListener('touchend',e=>{
+    if(!tracking||!active)return;
+    tracking=false;
+    const v=active;active=null;
+    const dx=(e.changedTouches[0]?.clientX??sx)-sx;
+    const quick=Date.now()-st<500;
+    const i=ORDER.indexOf(current());
+    const next=dx<0?i+1:i-1;
+    const commit=(Math.abs(dx)>60||(quick&&Math.abs(dx)>30))&&next>=0&&next<ORDER.length;
+    if(commit){
+      v.style.transition='';v.style.transform='';
+      swipeDir=dx<0?1:-1;
+      go(ORDER[next]);
+    }else{
+      v.style.transition='transform .2s ease';v.style.transform='translateX(0)';
+      setTimeout(()=>{v.style.transition='';v.style.transform=''},220);
+    }
+  },{passive:true});
+})();
 // Pasting the ID and access code together into the ID box fills both boxes.
 $('#authKnexaId').addEventListener('paste',e=>{
   const text=(e.clipboardData||window.clipboardData)?.getData('text')||'';
@@ -2227,9 +2290,42 @@ async function refreshAdmin(){
     });
     $('#setText').value=s.free_ai_text_daily;$('#setImage').value=s.free_ai_image_daily;
     $('#setPractice').value=s.free_practice_daily;$('#setCbt').value=s.free_cbt_daily;
+    loadAdminPromos();
     renderAdminUsers(users);
   }catch(e){adminMsg(e.message,true)}
 }
+function renderAdminPromos(list){
+  const rows=list.map(p=>`<tr><td><b>${esc(p.name)}</b><br><small>${esc(p.plan_id)} · ${moneyNGN(p.price_ngn)} · ${Number(p.claims)}/${Number(p.cap)} used · ${Number(p.pay_window_days)} days to pay</small></td><td>${esc(p.status)}</td><td class="row wrap" style="gap:6px">${p.status==='Running'?`<button class="btn sm" data-promo-pause="${esc(p.id)}" type="button">Pause</button>`:(p.status==='Paused'?`<button class="btn sm" data-promo-resume="${esc(p.id)}" type="button">Resume</button>`:'')}${p.status!=='Ended'?`<button class="btn sm ghost" data-promo-end="${esc(p.id)}" type="button">End</button>`:''}</td></tr>`).join('');
+  $('#adminPromos').innerHTML=list.length?`<table class="tbl"><thead><tr><th>Promo</th><th>Status</th><th>Action</th></tr></thead><tbody>${rows}</tbody></table>`:'<p class="hint">No promos yet. The launch promo runs until its slots are used.</p>';
+}
+async function loadAdminPromos(){try{const d=await api('/api/admin/promos');renderAdminPromos(d.promos||[])}catch(e){adminMsg(e.message,true)}}
+$('#refreshPromos').addEventListener('click',loadAdminPromos);
+$('#adminPromos').addEventListener('click',async e=>{
+  const t=e.target.closest('[data-promo-pause],[data-promo-resume],[data-promo-end]');if(!t)return;
+  const ds=t.dataset;
+  try{
+    if(ds.promoEnd){
+      if(!confirm('End this promo now? This cannot be undone.'))return;
+      await api(`/api/admin/promos/${encodeURIComponent(ds.promoEnd)}/end`,{method:'POST',body:{}});
+      adminMsg('Promo ended.');
+    }else{
+      const on=!!ds.promoResume;
+      await api(`/api/admin/promos/${encodeURIComponent(ds.promoPause||ds.promoResume)}/status`,{method:'POST',body:{active:on}});
+      adminMsg(on?'Promo resumed.':'Promo paused.');
+    }
+    await loadAdminPromos();await loadPlans();
+  }catch(err){adminMsg(err.message,true)}
+});
+$('#promoForm').addEventListener('submit',async e=>{
+  e.preventDefault();
+  try{
+    await api('/api/admin/promos',{method:'POST',body:{name:$('#promoName').value.trim(),plan_id:$('#promoPlan').value,
+      price_ngn:Number($('#promoPrice').value),cap:Number($('#promoCap').value),
+      pay_window_days:Number($('#promoWindow').value),run_days:Number($('#promoRun').value)}});
+    adminMsg('Promo started.');e.target.reset();$('#promoWindow').value=7;$('#promoRun').value=0;
+    await loadAdminPromos();await loadPlans();
+  }catch(err){adminMsg(err.message,true)}
+});
 function renderAdminUsers(users){
   $('#adminUsers').innerHTML=users.length?`<table class="tbl"><thead><tr><th>Knexa ID</th><th>Plan</th><th>Expiry</th><th>Action</th></tr></thead><tbody>${users.map(u=>`<tr><td><b>${esc(u.knexa_id||u.id)}</b></td><td>${esc(u.subscription?.status||'free')}</td><td>${esc(u.subscription?.expires_at||'—')}</td><td><button class="btn sm" data-grant-user="${esc(u.knexa_id||u.id)}">Grant 1 month</button> <button class="btn sm" data-revoke-user="${esc(u.knexa_id||u.id)}">Revoke Pro</button></td></tr>`).join('')}</tbody></table>`:'<p class="hint">No users found.</p>';
 }

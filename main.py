@@ -1387,21 +1387,63 @@ return 0
 """
 
 
-async def _promo_claim() -> int:
-    """Atomically take the next promo slot. Returns the slot number, or 0 when all slots are taken."""
-    return int(await _redis("EVAL", PROMO_CLAIM_LUA, "1", PROMO_COUNTER_KEY, str(PROMO_CAP)) or 0)
+def _default_promos() -> list:
+    """The launch promo, built from the constants above until the owner creates promos."""
+    return [{"id": "launch", "name": "New user launch", "plan_id": PROMO_PLAN_ID, "price_ngn": PROMO_PRICE_NGN,
+             "cap": PROMO_CAP, "pay_window_days": PROMO_PAY_WINDOW_SECONDS // 86400,
+             "starts_at": 0, "ends_at": 0, "active": True, "created_at": 0}]
 
 
-async def _promo_release(slot: int) -> None:
-    await _redis("EVAL", PROMO_RELEASE_LUA, "1", PROMO_COUNTER_KEY, str(slot))
+async def _promo_list() -> list:
+    stored = await _rget("knexa:promos")
+    return stored if isinstance(stored, list) and stored else _default_promos()
+
+
+def _promo_counter_key(promo: dict) -> str:
+    # The launch promo keeps the original counter so its live count is not reset.
+    return PROMO_COUNTER_KEY if promo["id"] == "launch" else f"{PROMO_COUNTER_KEY}:{promo['id']}"
+
+
+def _promo_runnable(promo: dict, now: float) -> bool:
+    ends = float(promo.get("ends_at") or 0)
+    return bool(promo.get("active")) and now >= float(promo.get("starts_at") or 0) and (not ends or now < ends)
+
+
+async def _promo_claims(promo: dict) -> int:
+    return int(await _redis("GET", _promo_counter_key(promo)) or 0)
+
+
+async def _active_promo() -> Optional[dict]:
+    """The one promo that is running now: active, inside its dates, and not full."""
+    now = time.time()
+    for promo in await _promo_list():
+        if promo.get("plan_id") in PLAN_SETTINGS and _promo_runnable(promo, now):
+            if await _promo_claims(promo) < int(promo["cap"]):
+                return promo
+    return None
+
+
+async def _promo_claim(promo: dict) -> int:
+    """Atomically take the next slot for this promo. Returns the slot number, or 0 when full."""
+    return int(await _redis("EVAL", PROMO_CLAIM_LUA, "1", _promo_counter_key(promo), str(int(promo["cap"]))) or 0)
+
+
+async def _promo_release(promo: dict, slot: int) -> None:
+    await _redis("EVAL", PROMO_RELEASE_LUA, "1", _promo_counter_key(promo), str(slot))
 
 
 def _promo_active(user: dict) -> bool:
     return int(user.get("promo_slot") or 0) > 0 and time.time() < float(user.get("promo_expires_at") or 0)
 
 
-def _promo_applies(user: dict, plan_id: str, configured: dict) -> bool:
-    return plan_id == PROMO_PLAN_ID and _promo_active(user) and PROMO_PRICE_NGN < int(configured["price_ngn"])
+def _promo_price_for(user: dict, plan_id: str, configured: dict) -> Optional[int]:
+    """The price this user's claimed slot gives for this plan, or None for the normal price."""
+    if not _promo_active(user) or user.get("promo_plan_id") != plan_id:
+        return None
+    price = int(user.get("promo_price_ngn") or 0)
+    if price <= 0 or price >= int(configured["price_ngn"]):
+        return None
+    return price
 
 
 async def _create_account_record(extra: Optional[dict] = None):
@@ -1642,9 +1684,14 @@ async def _activate_payment(reference: str) -> dict:
 @app.get("/api/plans")
 async def public_plans():
     await _load_settings(force=True)
-    claims = int(await _redis("GET", PROMO_COUNTER_KEY) or 0)
-    promo = {"cap": PROMO_CAP, "left": max(0, PROMO_CAP - claims), "plan_id": PROMO_PLAN_ID,
-             "price_ngn": PROMO_PRICE_NGN, "pay_window_days": PROMO_PAY_WINDOW_SECONDS // 86400}
+    running = await _active_promo()
+    promo = None
+    if running:
+        claims = await _promo_claims(running)
+        promo = {"id": running["id"], "name": running["name"], "cap": int(running["cap"]),
+                 "left": max(0, int(running["cap"]) - claims), "plan_id": running["plan_id"],
+                 "price_ngn": int(running["price_ngn"]), "pay_window_days": int(running["pay_window_days"]),
+                 "ends_at": float(running.get("ends_at") or 0)}
     # Limits mirror the quota engine: a Pro member gets the higher of the free and Pro allowance.
     return {"plans": [p for p in _public_plans() if p["enabled"]],
             "promo": promo,
@@ -1656,13 +1703,18 @@ async def public_plans():
 async def auth_create(request: Request, payload: CreateAccountPayload = CreateAccountPayload()):
     await _throttle("create", request, ACCOUNTS_PER_HOUR, 3600,
                     "Too many new accounts were created from this network. Please try again later.")
-    slot = await _promo_claim()
-    extra = {"promo_slot": slot, "promo_expires_at": time.time() + PROMO_PAY_WINDOW_SECONDS} if slot else None
+    promo = await _active_promo()
+    slot = await _promo_claim(promo) if promo else 0
+    extra = None
+    if slot:
+        extra = {"promo_id": promo["id"], "promo_slot": slot,
+                 "promo_expires_at": time.time() + int(promo["pay_window_days"]) * 86400,
+                 "promo_plan_id": promo["plan_id"], "promo_price_ngn": int(promo["price_ngn"])}
     try:
         credentials = await _create_account_record(extra)
     except BaseException:
         if slot:
-            await _promo_release(slot)
+            await _promo_release(promo, slot)
         raise
     device_id = await _create_device(credentials["knexa_id"], request)
     return {"message": "Your Knexa account is ready. Save these credentials somewhere private; they are shown only once.",
@@ -1928,8 +1980,8 @@ async def save_my_profile(payload: ProfilePayload, request: Request):
 async def my_account(request: Request):
     user = await _auth_user(request)
     data = await _profile(user)
-    data["promo"] = {"eligible": _promo_active(user), "price_ngn": PROMO_PRICE_NGN,
-                     "plan_id": PROMO_PLAN_ID, "expires_at": float(user.get("promo_expires_at") or 0)}
+    data["promo"] = {"eligible": _promo_active(user), "price_ngn": int(user.get("promo_price_ngn") or 0),
+                     "plan_id": user.get("promo_plan_id") or "", "expires_at": float(user.get("promo_expires_at") or 0)}
     return data
 
 
@@ -2051,8 +2103,9 @@ async def paystack_initialize(payload: PaystackInitPayload, request: Request):
         raise HTTPException(503, "Payments are not configured yet: PUBLIC_APP_URL must be set on the server.")
     await _expire_stale_payments(user["knexa_id"])
     # The server selects and stores the authoritative amount and term. Client prices are never accepted.
-    promo = _promo_applies(user, plan_id, configured)
-    price_ngn = PROMO_PRICE_NGN if promo else int(configured["price_ngn"])
+    promo_price = _promo_price_for(user, plan_id, configured)
+    promo = promo_price is not None
+    price_ngn = promo_price if promo else int(configured["price_ngn"])
     amount = price_ngn * 100
     duration_months = int(defaults["months"])
     duration_seconds = duration_months * PRO_PERIOD_SECONDS
@@ -2282,6 +2335,103 @@ async def update_admin_settings(payload: AdminSettings, request: Request):
     _SETTINGS_TS = time.time()
     await _audit(owner["knexa_id"], "settings.update", "plans", "")
     return {"saved": True, "plans": _public_plans(), "free_cbt_daily": FREE_LIMITS["cbt"]}
+
+class PromoCreate(BaseModel):
+    name: str = Field(min_length=3, max_length=60)
+    plan_id: str = Field(min_length=3, max_length=20)
+    price_ngn: int = Field(ge=100, le=1000000)
+    cap: int = Field(ge=1, le=10000)
+    pay_window_days: int = Field(ge=1, le=60)
+    run_days: int = Field(default=0, ge=0, le=365)
+
+
+class PromoStatus(BaseModel):
+    active: bool
+
+
+def _promo_view(promo: dict, claims: int) -> dict:
+    now = time.time()
+    ends = float(promo.get("ends_at") or 0)
+    if ends and now >= ends:
+        status = "Ended"
+    elif not promo.get("active"):
+        status = "Paused"
+    elif now < float(promo.get("starts_at") or 0):
+        status = "Scheduled"
+    elif claims >= int(promo["cap"]):
+        status = "Full"
+    else:
+        status = "Running"
+    return {**promo, "claims": claims, "status": status}
+
+
+@app.get("/api/admin/promos")
+async def admin_promos(request: Request):
+    await _admin(request)
+    out = []
+    for promo in await _promo_list():
+        out.append(_promo_view(promo, await _promo_claims(promo)))
+    return {"promos": out}
+
+
+@app.post("/api/admin/promos")
+async def create_promo(payload: PromoCreate, request: Request):
+    owner = await _admin(request)
+    if payload.plan_id not in PLAN_SETTINGS:
+        raise HTTPException(422, "Choose a plan that exists.")
+    plan_price = int(PLAN_SETTINGS[payload.plan_id]["price_ngn"])
+    if payload.price_ngn >= plan_price:
+        raise HTTPException(422, f"The promo price must be below the plan price of N{plan_price:,}.")
+    if await _active_promo():
+        raise HTTPException(409, "Another promo is running. Pause or end it before starting a new one.")
+    now = time.time()
+    promo = {"id": "p" + secrets.token_hex(3), "name": clean_text(payload.name, 60), "plan_id": payload.plan_id,
+             "price_ngn": payload.price_ngn, "cap": payload.cap, "pay_window_days": payload.pay_window_days,
+             "starts_at": now, "ends_at": now + payload.run_days * 86400 if payload.run_days else 0,
+             "active": True, "created_at": now}
+    if len(promo["name"]) < 3:
+        raise HTTPException(422, "Give the promo a name.")
+    promos = await _promo_list()
+    promos.append(promo)
+    await _rset("knexa:promos", promos)
+    await _audit(owner["knexa_id"], "promo.create", promo["id"], f"{promo['name']} N{payload.price_ngn} x{payload.cap}")
+    return {"saved": True, "promo": _promo_view(promo, 0)}
+
+
+@app.post("/api/admin/promos/{pid}/status")
+async def set_promo_status(pid: str, payload: PromoStatus, request: Request):
+    owner = await _admin(request)
+    promos = await _promo_list()
+    promo = next((p for p in promos if p["id"] == pid), None)
+    if not promo:
+        raise HTTPException(404, "Promo not found.")
+    now = time.time()
+    ends = float(promo.get("ends_at") or 0)
+    if payload.active:
+        if ends and now >= ends:
+            raise HTTPException(409, "This promo has ended and cannot be restarted.")
+        running = await _active_promo()
+        if running and running["id"] != pid:
+            raise HTTPException(409, "Another promo is running. Pause or end it first.")
+    promo["active"] = payload.active
+    await _rset("knexa:promos", promos)
+    await _audit(owner["knexa_id"], "promo.resume" if payload.active else "promo.pause", pid, promo["name"])
+    return {"saved": True, "promo": _promo_view(promo, await _promo_claims(promo))}
+
+
+@app.post("/api/admin/promos/{pid}/end")
+async def end_promo(pid: str, request: Request):
+    owner = await _admin(request)
+    promos = await _promo_list()
+    promo = next((p for p in promos if p["id"] == pid), None)
+    if not promo:
+        raise HTTPException(404, "Promo not found.")
+    promo["active"] = False
+    promo["ends_at"] = time.time()
+    await _rset("knexa:promos", promos)
+    await _audit(owner["knexa_id"], "promo.end", pid, promo["name"])
+    return {"saved": True, "promo": _promo_view(promo, await _promo_claims(promo))}
+
 
 @app.post("/api/admin/subscription/grant")
 async def admin_grant_subscription(payload: GrantPayload, request: Request):
