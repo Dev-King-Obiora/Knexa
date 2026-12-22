@@ -805,6 +805,7 @@ body.drawer-open{overflow:hidden}
     <div><p class="eyebrow">Your CBT dashboard</p><h1 class="dash-title" id="dashGreeting">Welcome back!</h1></div>
     <div class="dash-me"><span class="avatar" id="dashAvatar" aria-hidden="true">K</span></div>
   </div>
+  <div id="promoMini" class="notice" hidden></div>
   <p class="dash-intro" id="dashIntro"></p>
   <div class="dash-profile" id="dashProfile" hidden></div>
   <button class="dash-tutor" type="button" data-go="solve">
@@ -1140,6 +1141,7 @@ body.drawer-open{overflow:hidden}
         <button class="btn primary" id="showLogin" type="button">Sign in</button>
         <button class="btn" id="showSignup" type="button">Create Knexa ID</button>
       </div>
+      <p class="hint mt2" id="modeHint">Already have a Knexa ID? Sign in with your ID and private access code.</p>
       <form id="authForm" class="mt">
         <div id="loginFields">
           <label class="label" for="authKnexaId">Knexa ID</label>
@@ -1921,12 +1923,17 @@ function authModeSet(mode){
   $('#showRecovery').hidden=mode==='signup';
   $('#authKnexaId').required=mode==='login';
   $('#authAccessCode').required=mode==='login';
+  $('#modeHint').textContent=mode==='login'
+    ?'Already have a Knexa ID? Sign in with your ID and private access code.'
+    :'New to Knexa? We will create your ID, access code and recovery code for you.';
 }
 function showCredentials(d){
   $('#accountMsg').innerHTML=`<div class="notice success mt">
     <b>Your Knexa account is ready.</b>
-    <p style="margin:10px 0 0"><b>Knexa ID</b><br><code>${esc(d.knexa_id)}</code> <button class="btn sm" id="copyKnexaId" type="button">Copy Knexa ID</button></p>
-    <p style="margin:8px 0 0"><b>Access code</b><br><code>${esc(d.access_code)}</code></p>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px">
+      <div style="border:1px solid rgba(127,127,127,.35);border-radius:12px;padding:10px;min-width:0;display:flex;flex-direction:column"><b>Knexa ID</b><code style="display:block;overflow-wrap:anywhere;margin:6px 0">${esc(d.knexa_id)}</code><button class="btn sm" id="copyKnexaId" type="button" style="margin-top:auto;align-self:flex-start">Copy ID</button></div>
+      <div style="border:1px solid rgba(127,127,127,.35);border-radius:12px;padding:10px;min-width:0;display:flex;flex-direction:column"><b>Private access code</b><code style="display:block;overflow-wrap:anywhere;margin:6px 0">${esc(d.access_code)}</code><button class="btn sm" id="copyAccessCode" type="button" style="margin-top:auto;align-self:flex-start">Copy code</button></div>
+    </div>
     <p style="margin:8px 0 0"><b>Private recovery code</b><br><code>${esc(d.recovery_code)}</code></p>
     <p style="margin:10px 0 0"><b>Important:</b> save all three in a password manager or a secure offline place. The recovery code is shown only once, and Knexa cannot retrieve it for you.</p>
     <button class="btn mt2" id="copyKnexaCredentials" type="button">Copy credentials</button>
@@ -1934,6 +1941,21 @@ function showCredentials(d){
   $('#copyKnexaCredentials').addEventListener('click',()=>copyCredentials(d));
   $('#credContinue').addEventListener('click',()=>{const dlg=$('#accountDlg');if(dlg&&dlg.open)dlg.close();toast('Welcome to Knexa.')});
   $('#copyKnexaId').addEventListener('click',e=>copyText(d.knexa_id,e.currentTarget));
+  $('#copyAccessCode').addEventListener('click',e=>copyText(d.access_code,e.currentTarget));
+}
+// Small promo strip on the dashboard. Numbers come from the server; hidden when no spots are left or the user is on Pro.
+function renderPromoMini(){
+  const el=$('#promoMini');if(!el)return;
+  if(!plansReady){loadPlans();return}
+  const pr=planPromo;
+  const show=!!pr&&Number(pr.left)>0&&!isPro();
+  el.hidden=!show;
+  if(!show){el.innerHTML='';return}
+  const signedIn=!!token();
+  el.style.cssText='display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;font-size:14px;padding:10px 12px;margin:0 0 12px';
+  el.innerHTML=`<span><b>New user promo:</b> ${moneyNGN(pr.price_ngn)} for 1 month · ${Number(pr.left)} spots left · pay within ${Number(pr.pay_window_days)} days</span>`
+    +(signedIn?'':'<button class="btn sm primary" id="promoSignUp" type="button">Sign up now</button>');
+  const b=$('#promoSignUp');if(b)b.addEventListener('click',()=>{openAccount();authModeSet('signup')});
 }
 function copyCredentials(d){
   const value=`Knexa ID: ${d.knexa_id}\nAccess code: ${d.access_code}\nPrivate recovery code: ${d.recovery_code}`;
@@ -2036,7 +2058,7 @@ async function loadPlans(){
     plansError='';
   }catch(e){availablePlans=[];planLimits=null;planPromo=null;plansError=e.message||'Pricing is temporarily unavailable.'}
   plansReady=true;
-  renderPremium();
+  renderPremium();renderPromoMini();
 }
 async function loadPremium(){
   renderPremium();
@@ -2078,7 +2100,7 @@ function renderAccountExtras(){
 $('#proNoticeClose').addEventListener('click',()=>{proNoticeClosed=true;$('#proNotice').hidden=true});
 async function refreshAccount(){
   if(!token()){
-    accountData=null;
+    accountData=null;renderPromoMini();
     const rememberedId=store.get('km_knexa_id');if(rememberedId&&!$('#authKnexaId').value)$('#authKnexaId').value=rememberedId;
     if($('#proNotice'))$('#proNotice').hidden=true;
     $('#authForms').hidden=false;$('#signedPanel').hidden=true;
@@ -2093,7 +2115,7 @@ async function refreshAccount(){
     if(accountData.receipt_email&&!$('#premEmail').value)$('#premEmail').value=accountData.receipt_email;
     $('#sideUpgrade').hidden=accountData.plan==='pro';
     if(accountData.needs_username)openNameDialog();else if(accountData.profile_required)openProfileDialog();
-    mountProfileSettings();renderProfileUI();
+    mountProfileSettings();renderProfileUI();renderPromoMini();
     $('#authForms').hidden=true;$('#signedPanel').hidden=false;
     $('#accountStatus').textContent=accountData.expiry_notice||'Your Knexa account is active.';
     $('#accountStatus').className=accountData.expiry_notice?'notice':'notice success';
@@ -2141,6 +2163,20 @@ function switchAccount(){
 }
 $('#showLogin').addEventListener('click',()=>authModeSet('login'));
 $('#showSignup').addEventListener('click',()=>authModeSet('signup'));
+// Pasting the ID and access code together into the ID box fills both boxes.
+$('#authKnexaId').addEventListener('paste',e=>{
+  const text=(e.clipboardData||window.clipboardData)?.getData('text')||'';
+  const idM=text.match(/KNX-[A-Z0-9]{4}-[A-Z0-9]{4}/i);
+  if(!idM)return;
+  const rest=text.replace(idM[0],' ').replace(/KNX-REC-\S+/gi,' ')
+    .replace(/(private\s+)?(recovery\s+code|access\s+code|knexa\s+id)\s*:?/gi,' ')
+    .replace(/[\s,;|:]+/g,' ').trim();
+  if(rest.length<8)return;
+  e.preventDefault();
+  $('#authKnexaId').value=idM[0].toUpperCase();
+  $('#authAccessCode').value=rest;
+  $('#authAccessCode').focus();
+});
 $('#authForm').addEventListener('submit',async e=>{
   e.preventDefault();accountMsg('');
   const sbtn=e.target.querySelector('button[type=submit]'),sbLabel=sbtn?sbtn.textContent:'';
