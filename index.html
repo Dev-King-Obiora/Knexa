@@ -207,7 +207,7 @@ textarea{min-height:156px;resize:vertical;line-height:1.6}
 
 /* ---------- Math typography ---------- */
 .katex{font-size:1.08em;color:inherit;overflow-wrap:anywhere}
-.katex-display{margin:.85em 0;overflow:visible;padding:4px 0;text-align:center}
+.katex-display{margin:.85em 0;overflow-x:auto;overflow-y:hidden;max-width:100%;padding:4px 0;text-align:center}
 .prose .katex,.theorem .katex,.answer .katex,.qtext .katex,.bigq .katex,.qq .katex{font-size:1.1em}
 .opt .t .katex{font-size:1.08em}
 .katex-display>.katex{white-space:normal}
@@ -365,7 +365,7 @@ dialog::backdrop{background:rgba(6,12,22,.6);backdrop-filter:blur(5px);animation
 #toast.show{opacity:1;transform:translate(-50%,0)}
 
 /* ---------- Responsive ---------- */
-@media(max-width:1100px){.grid2{grid-template-columns:1fr}.solcard{position:static}}
+@media(max-width:1100px){.grid2{grid-template-columns:minmax(0,1fr)}.grid2>*{min-width:0}.solcard{position:static}}
 @media(max-width:860px){
   .shell{display:block}
   .side{display:none}
@@ -1438,6 +1438,8 @@ function math(el){
 }
 /* Escaped text → paragraphs and line breaks. Maths stays intact for KaTeX. */
 const rich=t=>String(t??'').split(/\n\s*\n/).map(p=>p.trim()).filter(Boolean).map(p=>`<p>${esc(p).replace(/\n/g,'<br>')}</p>`).join('');
+/* Like rich(), but bare LaTeX in a paragraph (no $ or \( delimiters) is wrapped so KaTeX typesets it. */
+const richM=t=>String(t??'').split(/\n\s*\n/).map(p=>p.trim()).filter(Boolean).map(p=>`<p>${esc(autoMath(p)).replace(/\n/g,'<br>')}</p>`).join('');
 
 function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('show');clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove('show'),3800)}
 function notice(el,msg,type='error'){el.innerHTML=msg?`<div class="notice ${type}" role="alert">${esc(msg)}</div>`:''}
@@ -1578,7 +1580,7 @@ function renderSolution(s){
       <div class="step-num" aria-hidden="true">${i+1}</div>
       <div class="step-body">
         <h4 class="step-title">${esc(st.title)}</h4>
-        ${st.working?`<div class="eqcard">${rich(st.working)}</div>`:''}
+        ${st.working?`<div class="eqcard">${richM(st.working)}</div>`:''}
         ${st.explanation?`<div class="prose">${rich(st.explanation)}</div>`:''}
       </div>
     </article>`).join('');
@@ -1590,7 +1592,7 @@ function renderSolution(s){
       ${steps?sec('Step-by-step working',`<div class="steps">${steps}</div>`):''}
       <section class="answer" aria-label="Final answer">
         <div class="answer-tag">${icon('check')} Final answer</div>
-        <div class="answer-body">${rich(s.final_answer)}</div>
+        <div class="answer-body">${richM(s.final_answer)}</div>
       </section>
       ${s.verification?sec('Verification',`<div class="verify">${rich(s.verification)}</div>`):''}
       ${s.notes&&s.notes!=='similar_question'?`<div class="notice">${esc(s.notes)}</div>`:''}
