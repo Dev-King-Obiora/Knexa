@@ -102,6 +102,13 @@ PAYSTACK_SECRET_KEY = os.getenv("PAYSTACK_SECRET_KEY", "")
 PUBLIC_APP_URL = os.getenv("PUBLIC_APP_URL", "").rstrip("/")
 OWNER_KNEXA_ID = os.getenv("OWNER_KNEXA_ID", "").strip().upper()
 PRO_PERIOD_SECONDS = 30 * 86400  # legacy one-month fallback and owner-granted access
+# New-user promo: the first PROMO_CAP accounts created get the monthly plan at PROMO_PRICE_NGN.
+# A promo slot must be used (paid) within PROMO_PAY_WINDOW_SECONDS of sign-up.
+PROMO_CAP = 10
+PROMO_PRICE_NGN = 2000
+PROMO_PLAN_ID = "monthly"
+PROMO_PAY_WINDOW_SECONDS = 7 * 86400
+PROMO_COUNTER_KEY = "knexa:promo:claims"
 PLAN_DEFAULTS = {
     "monthly": {"name": "Monthly", "months": 1, "price_ngn": 5000,
                 "description": "Flexible access to every Knexa Pro learning feature.", "promo_label": ""},
@@ -1369,7 +1376,35 @@ return cjson.encode({activated=true, duplicate=false, subscription_id=subid, exp
 """
 
 
-async def _create_account_record():
+PROMO_CLAIM_LUA = r"""
+local n = tonumber(redis.call('GET', KEYS[1]) or '0')
+if n >= tonumber(ARGV[1]) then return 0 end
+return redis.call('INCR', KEYS[1])
+"""
+PROMO_RELEASE_LUA = r"""
+if tonumber(redis.call('GET', KEYS[1]) or '0') == tonumber(ARGV[1]) then return redis.call('DECR', KEYS[1]) end
+return 0
+"""
+
+
+async def _promo_claim() -> int:
+    """Atomically take the next promo slot. Returns the slot number, or 0 when all slots are taken."""
+    return int(await _redis("EVAL", PROMO_CLAIM_LUA, "1", PROMO_COUNTER_KEY, str(PROMO_CAP)) or 0)
+
+
+async def _promo_release(slot: int) -> None:
+    await _redis("EVAL", PROMO_RELEASE_LUA, "1", PROMO_COUNTER_KEY, str(slot))
+
+
+def _promo_active(user: dict) -> bool:
+    return int(user.get("promo_slot") or 0) > 0 and time.time() < float(user.get("promo_expires_at") or 0)
+
+
+def _promo_applies(user: dict, plan_id: str, configured: dict) -> bool:
+    return plan_id == PROMO_PLAN_ID and _promo_active(user) and PROMO_PRICE_NGN < int(configured["price_ngn"])
+
+
+async def _create_account_record(extra: Optional[dict] = None):
     access_code = _new_access_code()
     recovery_code = _new_recovery_code()
     for _ in range(8):
@@ -1377,7 +1412,7 @@ async def _create_account_record():
         user = {"knexa_id": knexa_id, "created_at": time.time(),
                 "access_hash": _credential_hash(access_code), "recovery_hash": _credential_hash(recovery_code),
                 "subscription_id": None, "subscription_starts_at": None, "subscription_expires_at": 0,
-                "status": "active", "credential_version": 0}
+                "status": "active", "credential_version": 0, **(extra or {})}
         result = await _redis("EVAL", CREATE_ACCOUNT_LUA, "3",
                               f"knexa:user:{knexa_id}", f"knexa:login:{knexa_id}", "knexa:users",
                               json.dumps(user, separators=(",", ":")), knexa_id, knexa_id)
@@ -1607,8 +1642,12 @@ async def _activate_payment(reference: str) -> dict:
 @app.get("/api/plans")
 async def public_plans():
     await _load_settings(force=True)
+    claims = int(await _redis("GET", PROMO_COUNTER_KEY) or 0)
+    promo = {"cap": PROMO_CAP, "left": max(0, PROMO_CAP - claims), "plan_id": PROMO_PLAN_ID,
+             "price_ngn": PROMO_PRICE_NGN, "pay_window_days": PROMO_PAY_WINDOW_SECONDS // 86400}
     # Limits mirror the quota engine: a Pro member gets the higher of the free and Pro allowance.
     return {"plans": [p for p in _public_plans() if p["enabled"]],
+            "promo": promo,
             "free_limits": dict(FREE_LIMITS),
             "pro_limits": {k: max(FREE_LIMITS[k], PRO_BASE_LIMITS[k]) for k in FREE_LIMITS}}
 
@@ -1617,7 +1656,14 @@ async def public_plans():
 async def auth_create(request: Request, payload: CreateAccountPayload = CreateAccountPayload()):
     await _throttle("create", request, ACCOUNTS_PER_HOUR, 3600,
                     "Too many new accounts were created from this network. Please try again later.")
-    credentials = await _create_account_record()
+    slot = await _promo_claim()
+    extra = {"promo_slot": slot, "promo_expires_at": time.time() + PROMO_PAY_WINDOW_SECONDS} if slot else None
+    try:
+        credentials = await _create_account_record(extra)
+    except BaseException:
+        if slot:
+            await _promo_release(slot)
+        raise
     device_id = await _create_device(credentials["knexa_id"], request)
     return {"message": "Your Knexa account is ready. Save these credentials somewhere private; they are shown only once.",
             **credentials, "access_token": _token_for(credentials["knexa_id"], 0, device_id), "token_type": "bearer"}
@@ -1880,7 +1926,11 @@ async def save_my_profile(payload: ProfilePayload, request: Request):
 
 @app.get("/api/me")
 async def my_account(request: Request):
-    return await _profile(await _auth_user(request))
+    user = await _auth_user(request)
+    data = await _profile(user)
+    data["promo"] = {"eligible": _promo_active(user), "price_ngn": PROMO_PRICE_NGN,
+                     "plan_id": PROMO_PLAN_ID, "expires_at": float(user.get("promo_expires_at") or 0)}
+    return data
 
 
 SUBJECT_CARDS = [("Mathematics", ("math", "algebra", "calculus", "trigonometr", "geometr", "statistic")),
@@ -2001,14 +2051,16 @@ async def paystack_initialize(payload: PaystackInitPayload, request: Request):
         raise HTTPException(503, "Payments are not configured yet: PUBLIC_APP_URL must be set on the server.")
     await _expire_stale_payments(user["knexa_id"])
     # The server selects and stores the authoritative amount and term. Client prices are never accepted.
-    amount = int(configured["price_ngn"]) * 100
+    promo = _promo_applies(user, plan_id, configured)
+    price_ngn = PROMO_PRICE_NGN if promo else int(configured["price_ngn"])
+    amount = price_ngn * 100
     duration_months = int(defaults["months"])
     duration_seconds = duration_months * PRO_PERIOD_SECONDS
     reference = "KNX-" + secrets.token_urlsafe(20).replace("-", "A").replace("_", "B")
     payment = {"id": "KPAY-" + secrets.token_hex(8).upper(), "user_id": user["knexa_id"], "reference": reference,
                "channel": "paystack", "plan_id": plan_id, "plan_name": defaults["name"],
                "duration_months": duration_months, "duration_seconds": duration_seconds,
-               "price_ngn": int(configured["price_ngn"]), "amount_kobo": amount, "currency": "NGN", "status": "pending",
+               "price_ngn": price_ngn, "promo": promo, "amount_kobo": amount, "currency": "NGN", "status": "pending",
                "created_at": time.time(), "customer_email": email}
     if await _redis("SET", f"knexa:payment:{reference}", json.dumps(payment, separators=(",", ":")), "NX") != "OK":
         raise HTTPException(503, "Could not reserve a payment reference. Please retry.")
@@ -2030,7 +2082,7 @@ async def paystack_initialize(payload: PaystackInitPayload, request: Request):
         await _rset(f"knexa:payment:{reference}", payment)
         raise HTTPException(502, "Paystack could not start checkout. Please retry.")
     return {"authorization_url": data["data"]["authorization_url"], "reference": reference,
-            "plan_id": plan_id, "amount_ngn": int(configured["price_ngn"])}
+            "plan_id": plan_id, "amount_ngn": price_ngn, "promo": promo}
 
 async def _expire_stale_payments(user_id: str) -> None:
     """Mark abandoned checkouts as expired so they stop accumulating and can never activate late."""

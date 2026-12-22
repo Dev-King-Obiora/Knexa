@@ -1363,7 +1363,7 @@ const store={get(k){try{return localStorage.getItem(k)}catch{return null}},set(k
 const token=()=>{try{return localStorage.getItem('km_access_token')||sessionStorage.getItem('km_access_token')}catch{return null}};
 const setToken=v=>{try{v?localStorage.setItem('km_access_token',v):localStorage.removeItem('km_access_token');sessionStorage.removeItem('km_access_token')}catch{}};
 const S={image:null,imgUrl:null,busy:false,solution:null,question:'',exam:null,examId:null,idx:0,answers:{},review:new Set(),deadline:0,timer:null,submitting:false,examBusy:false,results:null,filter:'all',topicQ:null,dur:20,shot:null,shotUrl:null};
-let availablePlans=[],selectedPlan='monthly',installPrompt=null,planLimits=null,plansReady=false,plansError='';
+let availablePlans=[],selectedPlan='monthly',installPrompt=null,planLimits=null,planPromo=null,plansReady=false,plansError='';
 
 /* ---------- maths ----------
    KaTeX renders $…$, $$…$$, \(…\) and \[…\]. Bare LaTeX (e.g. \frac{4}{3}) is wrapped
@@ -1959,13 +1959,15 @@ function renderPlans(){
   }
   if(!availablePlans.some(p=>p.plan_id===selectedPlan))selectedPlan=recommendedId();
   const rec=recommendedId();
-  root.innerHTML=availablePlans.map(p=>{
+  const pb=planPromo&&planPromo.left>0&&availablePlans.some(p=>p.plan_id===planPromo.plan_id)
+    ?`<div class="notice mt2" style="grid-column:1/-1" role="status"><b>New user promo:</b> the first ${Number(planPromo.cap)} people to sign up pay ${moneyNGN(planPromo.price_ngn)} for one month. ${Number(planPromo.left)} left. Pay within ${Number(planPromo.pay_window_days)} days of signing up.</div>`:'';
+  root.innerHTML=pb+availablePlans.map(p=>{
     const sel=p.plan_id===selectedPlan,isRec=p.plan_id===rec,months=Number(p.duration_months)||1;
     const tag=p.promo_label||(isRec?'Recommended':'');
     return `<label class="prem-plan${sel?' sel':''}${isRec?' rec':''}">
       <input type="radio" name="premPlan" value="${esc(p.plan_id)}"${sel?' checked':''}>
       <span class="pp-top"><span class="pp-name">${esc(p.name)}</span>${tag?`<span class="pp-tag">${esc(tag)}</span>`:''}</span>
-      <span class="pp-price">${moneyNGN(p.price_ngn)}</span>
+      <span class="pp-price">${promoPriceFor(p)!==null?`<s class="pp-was">${moneyNGN(p.price_ngn)}</s> ${planPriceText(p)}`:moneyNGN(p.price_ngn)}</span>
       <span class="pp-period">${esc(p.duration_label)}</span>
       <span class="pp-equiv">${months>1?`About ${moneyNGN(perMonth(p))} per month`:'Flexible, one month at a time'}</span>
       <span class="pp-desc">${esc(p.description)}</span>
@@ -1977,11 +1979,11 @@ function renderPlans(){
 }
 function updateCheckout(){
   const btn=$('#premPayBtn'),sel=availablePlans.find(p=>p.plan_id===selectedPlan);
-  $('#premSelected').textContent=sel?`${sel.name} · ${moneyNGN(sel.price_ngn)} for ${sel.duration_label}`:'No plan selected';
+  $('#premSelected').textContent=sel?`${sel.name} · ${planPriceText(sel)} for ${sel.duration_label}`:'No plan selected';
   if(!sel){btn.disabled=true;btn.textContent='Plans unavailable';return}
   if(!token()){btn.disabled=false;btn.textContent='Sign in to continue';return}
   if(isPro()){btn.disabled=true;btn.textContent='Pro is already active';return}
-  btn.disabled=false;btn.textContent=`Continue with Paystack · ${moneyNGN(sel.price_ngn)}`;
+  btn.disabled=false;btn.textContent=`Continue with Paystack · ${planPriceText(sel)}`;
 }
 function renderPremStatus(){
   const root=$('#premStatus');if(!root)return;
@@ -2018,13 +2020,21 @@ function renderCompare(){
     row('Renewal','Not applicable','Not automatic');
 }
 function renderPremium(){renderPremStatus();renderCompare();renderPlans()}
+// New-user promo price for a plan, or null. Only for signed-in users the server marked eligible.
+function promoPriceFor(p){
+  const pr=planPromo;
+  if(!pr||!accountData?.promo?.eligible||p.plan_id!==pr.plan_id||!(Number(pr.price_ngn)<Number(p.price_ngn)))return null;
+  return Number(pr.price_ngn);
+}
+function planPriceText(p){const x=promoPriceFor(p);return moneyNGN(x!==null?x:p.price_ngn)}
 async function loadPlans(){
   try{
     const d=await api('/api/plans',{quiet:true});
     availablePlans=Array.isArray(d.plans)?d.plans:[];
+    planPromo=d.promo||null;
     planLimits={free_limits:d.free_limits||null,pro_limits:d.pro_limits||null};
     plansError='';
-  }catch(e){availablePlans=[];planLimits=null;plansError=e.message||'Pricing is temporarily unavailable.'}
+  }catch(e){availablePlans=[];planLimits=null;planPromo=null;plansError=e.message||'Pricing is temporarily unavailable.'}
   plansReady=true;
   renderPremium();
 }
@@ -2711,7 +2721,7 @@ updateCheckout=function(){
   if(!sel||!token()||isPro())return;
   if(!emailOK($('#premEmail').value)){btn.disabled=true;btn.textContent='Enter your receipt email to continue';$('#premEmailHint').textContent='Required. Paystack sends your receipt to this address.';return}
   $('#premEmailHint').textContent='Paystack sends your receipt to this address.';
-  btn.disabled=false;btn.textContent=`Continue with Paystack · ${moneyNGN(sel.price_ngn)}`;
+  btn.disabled=false;btn.textContent=`Continue with Paystack · ${planPriceText(sel)}`;
 };
 
 route();
