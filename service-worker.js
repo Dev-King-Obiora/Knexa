@@ -1,10 +1,11 @@
 'use strict';
 
-const CACHE_NAME = 'knexa-shell-v4';
+const CACHE_NAME = 'knexa-shell-v5';
 const SHELL_URLS = [
   '/',
   '/index.html',
   '/manifest.json',
+  '/promo-banner.jpg',
   '/offline.html',
   '/icons/knexa.svg',
   '/icons/knexa-192.png',

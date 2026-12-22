@@ -104,7 +104,7 @@ OWNER_KNEXA_ID = os.getenv("OWNER_KNEXA_ID", "").strip().upper()
 PRO_PERIOD_SECONDS = 30 * 86400  # legacy one-month fallback and owner-granted access
 # New-user promo: the first PROMO_CAP accounts created get the monthly plan at PROMO_PRICE_NGN.
 # A promo slot must be used (paid) within PROMO_PAY_WINDOW_SECONDS of sign-up.
-PROMO_CAP = 10
+PROMO_CAP = 20
 PROMO_PRICE_NGN = 2000
 PROMO_PLAN_ID = "monthly"
 PROMO_PAY_WINDOW_SECONDS = 7 * 86400
@@ -2349,6 +2349,13 @@ class PromoStatus(BaseModel):
     active: bool
 
 
+class PromoUpdate(BaseModel):
+    price_ngn: int = Field(ge=100, le=1000000)
+    cap: int = Field(ge=1, le=10000)
+    pay_window_days: int = Field(ge=1, le=60)
+    run_days: int = Field(default=0, ge=0, le=365)
+
+
 def _promo_view(promo: dict, claims: int) -> dict:
     now = time.time()
     ends = float(promo.get("ends_at") or 0)
@@ -2417,6 +2424,37 @@ async def set_promo_status(pid: str, payload: PromoStatus, request: Request):
     await _rset("knexa:promos", promos)
     await _audit(owner["knexa_id"], "promo.resume" if payload.active else "promo.pause", pid, promo["name"])
     return {"saved": True, "promo": _promo_view(promo, await _promo_claims(promo))}
+
+
+@app.post("/api/admin/promos/{pid}/update")
+async def update_promo(pid: str, payload: PromoUpdate, request: Request):
+    """Change a promo while it runs. Price and window changes only affect people who sign up afterwards."""
+    owner = await _admin(request)
+    promos = await _promo_list()
+    promo = next((p for p in promos if p["id"] == pid), None)
+    if not promo:
+        raise HTTPException(404, "Promo not found.")
+    now = time.time()
+    ends = float(promo.get("ends_at") or 0)
+    if ends and now >= ends:
+        raise HTTPException(409, "This promo has ended and can no longer be changed.")
+    if promo.get("plan_id") not in PLAN_SETTINGS:
+        raise HTTPException(422, "This promo's plan no longer exists.")
+    plan_price = int(PLAN_SETTINGS[promo["plan_id"]]["price_ngn"])
+    if payload.price_ngn >= plan_price:
+        raise HTTPException(422, f"The promo price must be below the plan price of N{plan_price:,}.")
+    claims = await _promo_claims(promo)
+    if payload.cap < claims:
+        raise HTTPException(422, f"Slots cannot go below the {claims} already claimed.")
+    before = f"N{promo['price_ngn']} x{promo['cap']} {promo['pay_window_days']}d"
+    promo["price_ngn"] = payload.price_ngn
+    promo["cap"] = payload.cap
+    promo["pay_window_days"] = payload.pay_window_days
+    promo["ends_at"] = now + payload.run_days * 86400 if payload.run_days else 0
+    await _rset("knexa:promos", promos)
+    await _audit(owner["knexa_id"], "promo.edit", pid,
+                 f"{before} -> N{payload.price_ngn} x{payload.cap} {payload.pay_window_days}d")
+    return {"saved": True, "promo": _promo_view(promo, claims)}
 
 
 @app.post("/api/admin/promos/{pid}/end")

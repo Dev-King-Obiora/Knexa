@@ -369,11 +369,14 @@ dialog::backdrop{background:rgba(6,12,22,.6);backdrop-filter:blur(5px);animation
 @media(max-width:860px){
   .shell{display:block}
   .side{display:none}
-  .promo-tag{border:1px solid #c9a95c;background:rgba(201,169,92,.14);color:inherit;border-radius:999px;padding:6px 12px;font:600 13px system-ui,inherit;white-space:nowrap;cursor:pointer;margin-left:auto;margin-right:10px}
-  @keyframes swipeL{from{transform:translateX(40px);opacity:.4}to{transform:none;opacity:1}}
-  @keyframes swipeR{from{transform:translateX(-40px);opacity:.4}to{transform:none;opacity:1}}
+  @keyframes swipeIn{from{transform:translateX(var(--sw-from,30%));opacity:.3}to{transform:none;opacity:1}}
+  .promo-banner{display:block;width:calc(100% - 32px);max-width:640px;margin:10px auto 0;aspect-ratio:2240/448;position:relative;border:0;padding:0;border-radius:14px;overflow:hidden;background:#14183f url('promo-banner.jpg') center/cover no-repeat;cursor:pointer;container-type:inline-size;color:#fff;text-align:left;box-shadow:0 6px 18px rgba(0,0,0,.25)}
+  .promo-banner[hidden]{display:none}
+  .pb-text{position:absolute;left:27%;right:4%;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:1cqw}
+  .pb-title{font-size:4.6cqw;line-height:1.1;font-weight:800}
+  .pb-sub{font-size:3.6cqw;line-height:1.2;font-weight:700;color:#ffb98a}
   .mtop{display:flex;align-items:center;justify-content:space-between;gap:10px;position:sticky;top:0;z-index:20;padding:calc(12px + env(safe-area-inset-top)) 16px 12px;background:color-mix(in srgb,var(--surface) 88%,transparent);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
-  .mtop .brand{padding:0;font-size:17px}
+  .mtop .brand{padding:0;font-size:17px;min-width:0;flex:0 1 auto;overflow:hidden;white-space:nowrap}
   .mtop .brand small{display:none}
   .mtop .mark{width:36px;height:36px;border-radius:11px}
   .mtop .mark svg{width:27px;height:27px}
@@ -796,9 +799,9 @@ body.drawer-open{overflow:hidden}
 <div class="main">
 <header class="mtop">
   <div class="brand"><div class="mark" aria-hidden="true"><svg><use href="#i-knexa"/></svg></div><span>Knexa AI</span></div>
-  <button class="promo-tag" id="promoTag" type="button" hidden></button>
   <button class="icon-btn" id="menuBtn" type="button" data-act="drawer-open" aria-label="Open menu" aria-expanded="false" aria-controls="drawer"><svg class="ic" aria-hidden="true"><use href="#i-menu"/></svg></button>
 </header>
+<button class="promo-banner" id="promoBanner" type="button" hidden><span class="pb-text"><span class="pb-title" id="pbTitle"></span><span class="pb-sub" id="pbSub"></span></span></button>
 
 <main class="page">
 <div id="proNotice" class="notice success mt" hidden><span id="proNoticeText"></span> <button class="btn sm ghost" id="proNoticeClose" type="button">Close</button></div>
@@ -1322,6 +1325,19 @@ body.drawer-open{overflow:hidden}
     <div class="card pad mt">
       <div class="row between wrap"><h3>New-user promos</h3><button class="btn sm" id="refreshPromos" type="button">Refresh</button></div>
       <div id="adminPromos" class="tbl-wrap mt"><p class="hint">Loading promos…</p></div>
+      <form id="promoEdit" class="mt" style="display:grid;gap:8px" hidden>
+        <h4 id="promoEditTitle">Edit promo</h4>
+        <p class="hint">Price and window changes apply to people who sign up after you save. Slots cannot go below the number already used.</p>
+        <label class="label" for="peCap">Number of slots</label>
+        <input id="peCap" class="field" type="number" min="1" max="10000" step="1" required>
+        <label class="label" for="pePrice">Promo price (₦)</label>
+        <input id="pePrice" class="field" type="number" min="100" step="1" required>
+        <label class="label" for="peWindow">Days to pay after signing up</label>
+        <input id="peWindow" class="field" type="number" min="1" max="60" step="1" required>
+        <label class="label" for="peRun">Days until the promo ends (0 = until the slots run out)</label>
+        <input id="peRun" class="field" type="number" min="0" max="365" step="1" required>
+        <div class="row wrap" style="gap:8px"><button class="btn primary" type="submit">Save changes</button><button class="btn ghost" id="peCancel" type="button">Cancel</button></div>
+      </form>
       <form id="promoForm" class="mt" style="display:grid;gap:8px">
         <h4>Start a new promo</h4>
         <p class="hint">Only one promo runs at a time. People who already claimed a slot keep its price, even if you later pause or end the promo.</p>
@@ -1470,7 +1486,7 @@ function route(){
     if(show&&s.hidden){s.hidden=false;s.style.animation='none';void s.offsetWidth;s.style.animation=''}
     else s.hidden=!show;
   });
-  if(dir){const nv=document.querySelector(`.view[data-view="${n}"]`);if(nv){nv.style.animation='none';void nv.offsetWidth;nv.style.animation=`${dir>0?'swipeL':'swipeR'} .22s ease`}}
+  if(dir){const nv=document.querySelector(`.view[data-view="${n}"]`);if(nv){nv.style.setProperty('--sw-from',dir>0?'30%':'-30%');nv.style.animation='none';void nv.offsetWidth;nv.style.animation='swipeIn .22s cubic-bezier(.2,.7,.2,1)'}}
   $$('[data-go]').forEach(b=>b.dataset.go===n?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));
   // Scroll to the top only when the view changes, so in-page jumps (help, install) are not undone.
   if(n!==currentView){window.scrollTo(0,0);currentView=n}
@@ -1972,16 +1988,19 @@ function showCredentials(d){
 }
 // Promo tag in the top bar, shown on every screen while spots are left. Numbers come from the server.
 function renderPromoMini(){
-  const el=$('#promoTag');if(!el)return;
+  const el=$('#promoBanner');if(!el)return;
   if(!plansReady){loadPlans();return}
   const pr=planPromo;
   const show=!!pr&&Number(pr.left)>0&&!isPro();
   el.hidden=!show;
-  if(!show){el.textContent='';return}
-  el.textContent=`Promo ${moneyNGN(pr.price_ngn)} · ${Number(pr.left)} left`;
-  el.title='New user promo';
+  if(!show)return;
+  const plan=availablePlans.find(x=>x.plan_id===pr.plan_id);
+  const pct=plan&&Number(plan.price_ngn)>0?Math.round((1-Number(pr.price_ngn)/Number(plan.price_ngn))*100):0;
+  $('#pbTitle').textContent=(pct>0?`${pct}% OFF @ `:'')+`${moneyNGN(pr.price_ngn)}/month`;
+  $('#pbSub').textContent=`First ${Number(pr.cap)} users · ${Number(pr.left)} slots left`;
+  el.setAttribute('aria-label',`${$('#pbTitle').textContent}. ${$('#pbSub').textContent}. Register now`);
 }
-$('#promoTag').addEventListener('click',()=>{if(token()){go('premium')}else{openAccount();authModeSet('signup')}});
+$('#promoBanner').addEventListener('click',()=>{if(token()){go('premium')}else{openAccount();authModeSet('signup')}});
 function copyCredentials(d){
   const value=`Knexa ID: ${d.knexa_id}\nAccess code: ${d.access_code}\nPrivate recovery code: ${d.recovery_code}`;
   if(navigator.clipboard?.writeText)navigator.clipboard.writeText(value).then(()=>toast('Credentials copied. Store them securely.')).catch(()=>toast('Copy unavailable. Write these details down securely.'));
@@ -2197,6 +2216,7 @@ let swipeDir=0;
   const host=views()[0]?.parentElement;if(!host)return;
   const NO_SWIPE='pre, table, .tbl-wrap, input, textarea, select, [contenteditable], [data-noswipe], .katex';
   let sx=0,sy=0,st=0,active=null,tracking=false;
+  host.style.touchAction='pan-y';
   host.addEventListener('touchstart',e=>{
     if(e.touches.length!==1||document.querySelector('dialog[open]')||e.target.closest(NO_SWIPE)||!ORDER.includes(current())){tracking=false;return}
     tracking=true;sx=e.touches[0].clientX;sy=e.touches[0].clientY;st=Date.now();active=views().find(x=>!x.hidden)||null;
@@ -2217,12 +2237,16 @@ let swipeDir=0;
     const next=dx<0?i+1:i-1;
     const commit=(Math.abs(dx)>60||(quick&&Math.abs(dx)>30))&&next>=0&&next<ORDER.length;
     if(commit){
-      v.style.transition='';v.style.transform='';
-      swipeDir=dx<0?1:-1;
-      go(ORDER[next]);
+      // Slide the current tab off in the swipe direction, then switch. The new tab slides in from the same side.
+      const dir=dx<0?1:-1;let done=false;
+      const finish=()=>{if(done)return;done=true;v.style.transition='';v.style.transform='';v.style.opacity='';swipeDir=dir;go(ORDER[next])};
+      v.style.transition='transform .16s ease-out, opacity .16s ease-out';
+      v.style.transform=`translateX(${dir>0?-100:100}%)`;v.style.opacity='.3';
+      v.addEventListener('transitionend',finish,{once:true});
+      setTimeout(finish,220);
     }else{
-      v.style.transition='transform .2s ease';v.style.transform='translateX(0)';
-      setTimeout(()=>{v.style.transition='';v.style.transform=''},220);
+      v.style.transition='transform .18s ease-out';v.style.transform='translateX(0)';
+      setTimeout(()=>{v.style.transition='';v.style.transform=''},200);
     }
   },{passive:true});
 })();
@@ -2294,15 +2318,28 @@ async function refreshAdmin(){
     renderAdminUsers(users);
   }catch(e){adminMsg(e.message,true)}
 }
+let promoRows={};
+let editingPromo=null;
+function openPromoEdit(id){
+  const p=promoRows[id];if(!p)return;
+  editingPromo=id;
+  $('#promoEditTitle').textContent='Edit: '+p.name;
+  $('#peCap').value=p.cap;$('#pePrice').value=p.price_ngn;$('#peWindow').value=p.pay_window_days;
+  $('#peRun').value=p.ends_at?Math.max(1,Math.ceil((Number(p.ends_at)-Date.now()/1000)/86400)):0;
+  $('#promoEdit').hidden=false;
+  $('#promoEdit').scrollIntoView({behavior:'smooth',block:'center'});
+}
 function renderAdminPromos(list){
-  const rows=list.map(p=>`<tr><td><b>${esc(p.name)}</b><br><small>${esc(p.plan_id)} · ${moneyNGN(p.price_ngn)} · ${Number(p.claims)}/${Number(p.cap)} used · ${Number(p.pay_window_days)} days to pay</small></td><td>${esc(p.status)}</td><td class="row wrap" style="gap:6px">${p.status==='Running'?`<button class="btn sm" data-promo-pause="${esc(p.id)}" type="button">Pause</button>`:(p.status==='Paused'?`<button class="btn sm" data-promo-resume="${esc(p.id)}" type="button">Resume</button>`:'')}${p.status!=='Ended'?`<button class="btn sm ghost" data-promo-end="${esc(p.id)}" type="button">End</button>`:''}</td></tr>`).join('');
+  promoRows=Object.fromEntries(list.map(p=>[p.id,p]));
+  const rows=list.map(p=>`<tr><td><b>${esc(p.name)}</b><br><small>${esc(p.plan_id)} · ${moneyNGN(p.price_ngn)} · ${Number(p.claims)}/${Number(p.cap)} used · ${Number(p.pay_window_days)} days to pay</small></td><td>${esc(p.status)}</td><td class="row wrap" style="gap:6px">${p.status==='Running'?`<button class="btn sm" data-promo-pause="${esc(p.id)}" type="button">Pause</button>`:(p.status==='Paused'?`<button class="btn sm" data-promo-resume="${esc(p.id)}" type="button">Resume</button>`:'')}${p.status!=='Ended'?`<button class="btn sm" data-promo-edit="${esc(p.id)}" type="button">Edit</button> <button class="btn sm ghost" data-promo-end="${esc(p.id)}" type="button">End</button>`:''}</td></tr>`).join('');
   $('#adminPromos').innerHTML=list.length?`<table class="tbl"><thead><tr><th>Promo</th><th>Status</th><th>Action</th></tr></thead><tbody>${rows}</tbody></table>`:'<p class="hint">No promos yet. The launch promo runs until its slots are used.</p>';
 }
 async function loadAdminPromos(){try{const d=await api('/api/admin/promos');renderAdminPromos(d.promos||[])}catch(e){adminMsg(e.message,true)}}
 $('#refreshPromos').addEventListener('click',loadAdminPromos);
 $('#adminPromos').addEventListener('click',async e=>{
-  const t=e.target.closest('[data-promo-pause],[data-promo-resume],[data-promo-end]');if(!t)return;
+  const t=e.target.closest('[data-promo-pause],[data-promo-resume],[data-promo-end],[data-promo-edit]');if(!t)return;
   const ds=t.dataset;
+  if(ds.promoEdit){openPromoEdit(ds.promoEdit);return}
   try{
     if(ds.promoEnd){
       if(!confirm('End this promo now? This cannot be undone.'))return;
@@ -2315,6 +2352,17 @@ $('#adminPromos').addEventListener('click',async e=>{
     }
     await loadAdminPromos();await loadPlans();
   }catch(err){adminMsg(err.message,true)}
+});
+$('#peCancel').addEventListener('click',()=>{editingPromo=null;$('#promoEdit').hidden=true});
+$('#promoEdit').addEventListener('submit',async e=>{
+  e.preventDefault();if(!editingPromo)return;
+  try{
+    await api(`/api/admin/promos/${encodeURIComponent(editingPromo)}/update`,{method:'POST',body:{
+      price_ngn:Number($('#pePrice').value),cap:Number($('#peCap').value),
+      pay_window_days:Number($('#peWindow').value),run_days:Number($('#peRun').value)}});
+    toast('Promo updated');editingPromo=null;$('#promoEdit').hidden=true;
+    await loadAdminPromos();await loadPlans();
+  }catch(err){toast(err.message||'Could not save')}
 });
 $('#promoForm').addEventListener('submit',async e=>{
   e.preventDefault();
