@@ -360,6 +360,9 @@ dialog::backdrop{background:rgba(6,12,22,.6);backdrop-filter:blur(5px);animation
 .tbl th{font-size:10.5px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);font-weight:800;text-align:left}
 .tbl th,.tbl td{padding:11px 9px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
 .tbl tr:last-child td{border-bottom:0}
+.doc-tbl{min-width:520px;font-size:14px;font-family:system-ui,-apple-system,'Segoe UI',sans-serif}
+.doc-tbl th{text-transform:none;letter-spacing:.02em;font-size:12.5px;white-space:nowrap}
+.doc-tbl td{white-space:nowrap}
 .tbl button{margin:2px}
 #toast{position:fixed;left:50%;bottom:100px;transform:translate(-50%,24px);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:14px;font-size:14px;opacity:0;pointer-events:none;transition:opacity .3s,transform .4s var(--ease);z-index:60;max-width:90vw;box-shadow:var(--shadow-lg)}
 #toast.show{opacity:1;transform:translate(-50%,0)}
@@ -1437,9 +1440,30 @@ function math(el){
   }
 }
 /* Escaped text → paragraphs and line breaks. Maths stays intact for KaTeX. */
-const rich=t=>String(t??'').split(/\n\s*\n/).map(p=>p.trim()).filter(Boolean).map(p=>`<p>${esc(p).replace(/\n/g,'<br>')}</p>`).join('');
+/* Pipe tables written as text ("a | b" rows with a "---" line under the header) become real tables. Other text is unchanged. */
+const pipeSep=l=>/^\s*\|?\s*:?-{2,}:?\s*(\|\s*:?-{2,}:?\s*)+\|?\s*$/.test(l);
+const pipeCells=l=>l.trim().replace(/^\|/,'').replace(/\|$/,'').split('|').map(c=>c.trim());
+const isPipeHead=(lines,i)=>lines[i].includes('|')&&i+1<lines.length&&pipeSep(lines[i+1]);
+function pipeBlocks(p,plain,cell){
+  const lines=p.split('\n');
+  if(!lines.some((_,i)=>isPipeHead(lines,i)))return `<p>${plain(p)}</p>`;
+  let out='',buf=[];
+  const flush=()=>{if(buf.length){out+=`<p>${buf.map(l=>esc(l)).join('<br>')}</p>`;buf=[]}};
+  for(let i=0;i<lines.length;i++){
+    if(isPipeHead(lines,i)){
+      flush();
+      const head=pipeCells(lines[i]);const rows=[];let j=i+2;
+      while(j<lines.length&&lines[j].includes('|')&&lines[j].trim()){rows.push(pipeCells(lines[j]));j++}
+      out+=`<div class="tbl-wrap"><table class="tbl doc-tbl"><thead><tr>${head.map(h=>`<th>${cell(h)}</th>`).join('')}</tr></thead><tbody>${rows.map(r=>`<tr>${head.map((h,c)=>`<td data-label="${esc(h)}">${cell(r[c]??'')}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+      i=j-1;continue;
+    }
+    buf.push(lines[i]);
+  }
+  flush();return out;
+}
+const rich=t=>String(t??'').split(/\n\s*\n/).map(p=>p.trim()).filter(Boolean).map(p=>pipeBlocks(p,x=>esc(x).replace(/\n/g,'<br>'),x=>esc(x))).join('');
 /* Like rich(), but bare LaTeX in a paragraph (no $ or \( delimiters) is wrapped so KaTeX typesets it. */
-const richM=t=>String(t??'').split(/\n\s*\n/).map(p=>p.trim()).filter(Boolean).map(p=>`<p>${esc(autoMath(p)).replace(/\n/g,'<br>')}</p>`).join('');
+const richM=t=>String(t??'').split(/\n\s*\n/).map(p=>p.trim()).filter(Boolean).map(p=>pipeBlocks(p,x=>esc(autoMath(x)).replace(/\n/g,'<br>'),x=>esc(autoMath(x)))).join('');
 
 function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('show');clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove('show'),3800)}
 function notice(el,msg,type='error'){el.innerHTML=msg?`<div class="notice ${type}" role="alert">${esc(msg)}</div>`:''}
@@ -1578,7 +1602,7 @@ const sec=(label,html)=>`<section class="tb-sec"><div class="tb-label">${label}<
 const tableHtml=t=>{
   const head=t.headers.map(h=>`<th>${esc(h)}</th>`).join('');
   const body=t.rows.map(r=>`<tr>${r.map((c,i)=>`<td data-label="${esc(t.headers[i]||'')}">${esc(c)}</td>`).join('')}</tr>`).join('');
-  return `${t.title?`<p class="hint">${esc(t.title)}</p>`:''}<div class="tbl-wrap"><table class="tbl"><thead><tr>${head}</tr></thead><tbody>${body}</tbody></table></div>`;
+  return `${t.title?`<p class="hint">${esc(t.title)}</p>`:''}<div class="tbl-wrap"><table class="tbl doc-tbl"><thead><tr>${head}</tr></thead><tbody>${body}</tbody></table></div>`;
 };
 function renderSolution(s){
   const steps=(s.steps||[]).map((st,i)=>`

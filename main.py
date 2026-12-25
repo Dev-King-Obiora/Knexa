@@ -562,6 +562,7 @@ TABLES
 - Use a table only when it genuinely helps, such as a ledger, T-account, trial balance, or a comparison of several figures.
 - At most one table, at most 6 columns and 8 rows. Each row must have the same number of cells as the headers.
 - Put numbers in cells as plain values. Any maths inside a cell uses $...$.
+- Never draw a table with | characters in the text. Always use the "table" field.
 
 MATH FORMATTING (rendered with KaTeX)
 - Inline maths uses single dollars: $y = 3x^{2} + 4x - 5$
