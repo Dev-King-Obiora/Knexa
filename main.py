@@ -554,7 +554,14 @@ CORE RULES
 JSON SHAPE (exact keys)
 {"title": string, "understanding": string, "principle": string,
  "steps": [{"title": string, "working": string, "explanation": string}],
- "final_answer": string, "verification": string, "notes": string}
+ "final_answer": string, "verification": string, "notes": string,
+ "table": null or {"title": string, "headers": [string], "rows": [[string]]}}
+
+TABLES
+- Most answers need no table: set "table" to null.
+- Use a table only when it genuinely helps, such as a ledger, T-account, trial balance, or a comparison of several figures.
+- At most one table, at most 6 columns and 8 rows. Each row must have the same number of cells as the headers.
+- Put numbers in cells as plain values. Any maths inside a cell uses $...$.
 
 MATH FORMATTING (rendered with KaTeX)
 - Inline maths uses single dollars: $y = 3x^{2} + 4x - 5$
@@ -643,6 +650,26 @@ def _plain_obj(value: Any) -> Any:
     return value
 
 
+def _clean_table(raw: Any) -> Optional[dict[str, Any]]:
+    """Optional table for a solution. Anything malformed is dropped, so a bad table never breaks an answer."""
+    if not isinstance(raw, dict):
+        return None
+    headers, rows = raw.get("headers"), raw.get("rows")
+    if not isinstance(headers, list) or not isinstance(rows, list):
+        return None
+    heads = [clean_math_text(h, 80) if isinstance(h, str) else "" for h in headers[:6]]
+    if not any(heads):
+        return None
+    out = []
+    for row in rows[:8]:
+        if isinstance(row, list) and len(row) == len(heads):
+            out.append([clean_math_text(c, 160) if isinstance(c, str) else "" for c in row])
+    if not out:
+        return None
+    title = clean_text(raw.get("title", "") if isinstance(raw.get("title", ""), str) else "", 120)
+    return {"title": title, "headers": heads, "rows": out}
+
+
 def clean_solution(obj: dict[str, Any], plain: bool = False) -> dict[str, Any]:
     if plain:
         obj = _plain_obj(obj)
@@ -660,7 +687,8 @@ def clean_solution(obj: dict[str, Any], plain: bool = False) -> dict[str, Any]:
     return {"title": clean_text(d("title", 180, "Worked solution"), 180),
             "understanding": d("understanding", 2500), "principle": d("principle", 1500),
             "steps": norm, "final_answer": d("final_answer", 2500, "Please retry this question."),
-            "verification": d("verification", 2000), "notes": clean_math_text(obj.get("notes", ""), 1500)}
+            "verification": d("verification", 2000), "notes": clean_math_text(obj.get("notes", ""), 1500),
+            "table": _clean_table(obj.get("table"))}
 
 
 # ----------------------------------------------------------------------------- pages
@@ -1824,8 +1852,8 @@ LEVEL_DEPTH = {
 }
 GROUP_TUTOR = {
     "Science": "Specialise in science and mathematics: define variables, show units, check orders of magnitude, and use equations or diagrams where they help.",
-    "Arts": "Specialise in arts, humanities and languages: explain with context, sources and argument structure, and use clear examples from literature, history, government or language use. Essay-style answers show a thesis and supporting points.",
-    "Commercial": "Specialise in commerce, accounting, economics and business: use proper accounting layouts (ledgers, T-accounts, journal entries), reason through economics clearly, and use business examples with amounts in naira where relevant.",
+    "Arts": "Specialise in arts, humanities and languages: explain with context, sources and argument structure, and use clear examples from literature, history, government or language use. Essay-style answers show a thesis and supporting points. For a Mathematics question, solve it with plain-language numbered steps and do not use essay structure or ledgers.",
+    "Commercial": "Specialise in commerce, accounting, economics and business. Use accounting layouts (ledgers, T-accounts, journal entries) only when the question is about accounting, bookkeeping or business finance. For any other subject, such as Mathematics, Government or English, never use ledgers or T-accounts: solve it with that subject's own methods. Use business examples with amounts in naira only where they fit the question naturally.",
 }
 IDENTITY_TEXT = "I am Knexa AI, your personal tutor."
 IDENTITY_RE = re.compile(r"\b(who are (you|u)|who r u|what('s| is) your name|your name|who (made|created|built|developed) you|introduce yourself|what are you)\b", re.I)

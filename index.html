@@ -1574,6 +1574,12 @@ function capture(){
 function setBusy(b){S.busy=b;$$('#solveBtn,[data-a]').forEach(x=>x.disabled=b)}
 const sec=(label,html)=>`<section class="tb-sec"><div class="tb-label">${label}</div>${html}</section>`;
 
+/* Optional table from the solution (already cleaned and size-limited by the server). */
+const tableHtml=t=>{
+  const head=t.headers.map(h=>`<th>${esc(h)}</th>`).join('');
+  const body=t.rows.map(r=>`<tr>${r.map((c,i)=>`<td data-label="${esc(t.headers[i]||'')}">${esc(c)}</td>`).join('')}</tr>`).join('');
+  return `${t.title?`<p class="hint">${esc(t.title)}</p>`:''}<div class="tbl-wrap"><table class="tbl"><thead><tr>${head}</tr></thead><tbody>${body}</tbody></table></div>`;
+};
 function renderSolution(s){
   const steps=(s.steps||[]).map((st,i)=>`
     <article class="step" style="animation-delay:${i*90}ms">
@@ -1590,6 +1596,7 @@ function renderSolution(s){
       ${s.understanding?sec('Understanding the question',`<div class="prose">${rich(s.understanding)}</div>`):''}
       ${s.principle?sec('Key principle',`<div class="theorem">${rich(s.principle)}</div>`):''}
       ${steps?sec('Step-by-step working',`<div class="steps">${steps}</div>`):''}
+      ${s.table&&Array.isArray(s.table.headers)&&Array.isArray(s.table.rows)&&s.table.rows.length?sec('Table',tableHtml(s.table)):''}
       <section class="answer" aria-label="Final answer">
         <div class="answer-tag">${icon('check')} Final answer</div>
         <div class="answer-body">${richM(s.final_answer)}</div>
